@@ -19,6 +19,7 @@ Singleton {
     property alias clock: adapter.clock
     property alias menu: adapter.menu
     property alias tray: adapter.tray
+    property alias quick: adapter.quick
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -61,7 +62,7 @@ Singleton {
                 property list<string> screens: []
                 property list<string> start: []
                 property list<string> center: ["launcher", "search", "tasks"]
-                property list<string> end: ["tray", "clock"]
+                property list<string> end: ["tray", "status", "clock"]
             }
 
             property JsonObject tasks: JsonObject {
@@ -83,6 +84,13 @@ Singleton {
             property JsonObject tray: JsonObject {
                 // Íconos siempre a la vista; el resto va al drawer.
                 property list<string> visible: []
+            }
+
+            property JsonObject quick: JsonObject {
+                // Botones del panel, en orden.
+                property list<string> tiles: ["wifi", "bluetooth", "airplane", "nightlight", "dnd", "power"]
+                property bool brightness: true
+                property bool media: true
             }
 
             property JsonObject clock: JsonObject {

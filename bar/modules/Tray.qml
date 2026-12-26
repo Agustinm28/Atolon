@@ -38,14 +38,10 @@ Grid {
         height: root.bar.vertical ? 28 : root.bar.cell
         highlighted: popup.open && popup.fromDrawer
         onClicked: {
-            if (popup.open || Date.now() - popup.closedAt < 250) {
-                popup.open = false;
-                return;
-            }
             popup.fromDrawer = true;
             popup.item = null;
             popup.target = chevron;
-            popup.open = true;
+            popup.toggle();
         }
 
         Symbol {
@@ -76,8 +72,6 @@ Grid {
         id: popup
 
         property bool fromDrawer: true
-        // El mismo clic que cierra el popup no debe volver a abrirlo.
-        property double closedAt: 0
         // Ícono cuyo menú se muestra; null: la cuadrícula del drawer.
         property var item: null
 
@@ -85,7 +79,6 @@ Grid {
         target: chevron
         grabFocus: true
         canvas: Qt.size(280, Math.min(560, root.bar.screen.height - root.bar.strip - 24))
-        onOpenChanged: if (!open) closedAt = Date.now()
 
         Loader {
             active: popup.open

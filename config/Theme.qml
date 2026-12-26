@@ -29,6 +29,8 @@ Singleton {
     readonly property color text: tokens.text
     readonly property color textMuted: tokens.textMuted
     readonly property color accent: Config.accent || tokens.accent
+    // Texto legible sobre el color de acento.
+    readonly property color accentText: accent.r * 0.299 + accent.g * 0.587 + accent.b * 0.114 > 0.55 ? "#1b1b1b" : "#ffffff"
     readonly property color attention: tokens.attention
     readonly property color popup: tokens.popup
     readonly property int radius: tokens.radius

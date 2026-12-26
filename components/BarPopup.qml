@@ -48,6 +48,13 @@ PopupWindow {
         radius: Theme.radius
     }
 
+    // Para el botón que abre el popup: el mismo clic que lo cierra desde afuera
+    // no debe volver a abrirlo.
+    property double closedAt: 0
+    function toggle(): void {
+        open = !open && Date.now() - closedAt >= 250;
+    }
+
     // El compositor puede cerrarlo al hacer clic afuera.
     onClosed: open = false
 
@@ -59,7 +66,11 @@ PopupWindow {
         holding = next;
         bar.holds += next ? 1 : -1;
     }
-    onOpenChanged: syncHold()
+    onOpenChanged: {
+        if (!open)
+            closedAt = Date.now();
+        syncHold();
+    }
     Component.onDestruction: if (holding && bar) bar.holds -= 1
 
     // Centro del destino sobre el eje de la barra, que abarca todo el borde.

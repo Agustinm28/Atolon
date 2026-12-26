@@ -12,7 +12,7 @@ Item {
     property real maxExtent: Infinity
 
     // Quickshell solo reconoce los imports estáticos: cada módulo se declara aquí.
-    readonly property var registry: ({ launcher, search, tasks, tray, clock })
+    readonly property var registry: ({ launcher, search, tasks, tray, status, clock })
     readonly property bool empty: modules.length === 0
     readonly property bool vertical: bar.vertical
     readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + Theme.padding * 2
@@ -25,6 +25,7 @@ Item {
     Component { id: search; Search { bar: root.bar } }
     Component { id: tasks; Tasks { bar: root.bar } }
     Component { id: tray; Tray { bar: root.bar } }
+    Component { id: status; Status { bar: root.bar } }
     Component { id: clock; Clock { bar: root.bar } }
 
     Surface {

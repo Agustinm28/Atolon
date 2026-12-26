@@ -18,7 +18,10 @@ Singleton {
     }
     // kstart lanza la app en su propio scope de systemd, como hace Plasma.
     function launch(id: string): void { Quickshell.execDetached(["kstart", "--application", id]); }
-    function openSettings(): void { launch("systemsettings"); }
+    // Sin módulo abre la pantalla principal.
+    function openSettings(module: string): void {
+        Quickshell.execDetached(["systemsettings"].concat(module ? [module] : []));
+    }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }
 
     function lock(): void { Quickshell.execDetached(["loginctl", "lock-session"]); }

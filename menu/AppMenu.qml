@@ -250,7 +250,7 @@ Scope {
                         width: 36
                         height: 36
                         onClicked: {
-                            Desktop.openSettings();
+                            Desktop.openSettings("");
                             root.close();
                         }
                         Symbol { anchors.centerIn: parent; text: "settings" }
