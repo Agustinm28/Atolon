@@ -68,6 +68,10 @@ ShellRoot {
             return enabled ? "Atolon recibe las notificaciones; Plasma se reinicia" : "Atolon y Plasma se reinician";
         }
 
+        function settings(): void {
+            Desktop.openAtolonSettings();
+        }
+
         function autohide(enabled: bool): string {
             Config.bar.autohide = enabled;
             return "ok";

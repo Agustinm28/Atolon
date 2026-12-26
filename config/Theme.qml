@@ -56,6 +56,19 @@ Singleton {
         }
     }
 
+    // Ajustes propios sobre el tema actual; undefined quita el ajuste.
+    function setToken(key: string, value: var): void {
+        const next = Object.assign({}, custom);
+        if (value === undefined)
+            delete next[key];
+        else
+            next[key] = value;
+        customFile.setText(JSON.stringify(next, null, 4) + "\n");
+    }
+    function resetTokens(): void {
+        customFile.setText("{}\n");
+    }
+
     FileView {
         id: bundledFile
         path: Quickshell.shellPath("themes/" + Config.theme + ".json")

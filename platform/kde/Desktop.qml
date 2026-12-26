@@ -22,6 +22,10 @@ Singleton {
     function openSettings(module: string): void {
         Quickshell.execDetached(["systemsettings"].concat(module ? [module] : []));
     }
+    // La configuración de Atolon es otro proceso: si ya está abierta, la trae al frente.
+    function openAtolonSettings(): void {
+        Quickshell.execDetached(["sh", "-c", "qs ipc -p \"$0\" call settings open >/dev/null 2>&1 || exec qs -p \"$0\"", Quickshell.shellPath("settings.qml")]);
+    }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }
 
     // Al reiniciarse, Plasma cede las notificaciones si Atolon ya las espera, y

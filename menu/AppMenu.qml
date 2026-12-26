@@ -250,6 +250,15 @@ Scope {
                         width: 36
                         height: 36
                         onClicked: {
+                            Desktop.openAtolonSettings();
+                            root.close();
+                        }
+                        Symbol { anchors.centerIn: parent; text: "palette" }
+                    }
+                    Pressable {
+                        width: 36
+                        height: 36
+                        onClicked: {
                             Desktop.openSettings("");
                             root.close();
                         }

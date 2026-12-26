@@ -36,25 +36,12 @@ Item {
         font.weight: Font.DemiBold
         font.pixelSize: Theme.fontSize + 2
     }
-    Rectangle {
+    Toggle {
         visible: root.switchable
         x: parent.width - width - 6
         y: 8
-        width: 38
-        height: 20
-        radius: 10
-        color: root.checked ? Theme.accent : Theme.surfaceHover
-
-        Rectangle {
-            x: root.checked ? parent.width - width - 3 : 3
-            y: 3
-            width: 14
-            height: 14
-            radius: 7
-            color: root.checked ? Theme.accentText : Theme.text
-            Behavior on x { NumberAnimation { duration: Theme.animation / 2 } }
-        }
-        MouseArea { anchors.fill: parent; onClicked: root.toggled() }
+        checked: root.checked
+        onToggled: root.toggled()
     }
     Flickable {
         id: list

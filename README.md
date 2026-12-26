@@ -2,7 +2,7 @@
 
 Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
 
-**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario y las notificaciones. Falta la configuración gráfica.
+**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones y la ventana de configuración.
 
 ## Requisitos
 
@@ -30,6 +30,17 @@ qs ipc -p /ruta/a/Atolon call atolon menu             # abre o cierra el menú
 ```
 
 El último comando sirve para asignar el menú a un atajo de teclado desde la Configuración de Plasma.
+
+### Configuración
+
+Se abre con el ícono de paleta del menú, con el clic derecho en el botón de inicio o por comando:
+
+```sh
+qs ipc -p /ruta/a/Atolon call atolon settings
+qs -p /ruta/a/Atolon/settings.qml    # sin la barra abierta
+```
+
+Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
 
 ### Menú de aplicaciones
 
@@ -102,6 +113,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `quick/`: el panel de controles rápidos
 - `calendar/`: el panel del reloj
 - `notifications/`: avisos en pantalla y tarjetas
+- `settings.qml`, `settings/`: la ventana de configuración
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, brillo, luz nocturna y no molestar)
 
