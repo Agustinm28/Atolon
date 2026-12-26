@@ -1,7 +1,7 @@
 import QtQuick
-import Quickshell
 import qs.components
 import qs.config
+import qs.services
 
 Pressable {
     id: root
@@ -11,7 +11,7 @@ Pressable {
     filled: true
     implicitWidth: bar.vertical ? bar.cell : row.implicitWidth + 28
     implicitHeight: bar.cell
-    onClicked: Quickshell.execDetached(["qdbus6", "org.kde.krunner", "/App", "display"])
+    onClicked: ShellState.toggleMenu(bar.screen.name)
 
     Row {
         id: row

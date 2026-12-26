@@ -17,6 +17,8 @@ Singleton {
     property alias bar: adapter.bar
     property alias tasks: adapter.tasks
     property alias clock: adapter.clock
+    property alias menu: adapter.menu
+    property alias tray: adapter.tray
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -59,13 +61,28 @@ Singleton {
                 property list<string> screens: []
                 property list<string> start: []
                 property list<string> center: ["launcher", "search", "tasks"]
-                property list<string> end: ["clock"]
+                property list<string> end: ["tray", "clock"]
             }
 
             property JsonObject tasks: JsonObject {
                 property list<string> launchers: ["preferred://filemanager", "preferred://browser"]
                 property bool onlyCurrentDesktop: true
                 property bool onlyCurrentScreen: false
+            }
+
+            property JsonObject menu: JsonObject {
+                property int width: 720
+                property int height: 740
+                property int columns: 7
+                // "grid" o "list"
+                property string view: "grid"
+                // Ids de apps o carpetas: { "name": "Juegos", "apps": ["steam"] }
+                property var pinned: ["org.kde.konsole", "org.kde.dolphin", "systemsettings", "org.kde.discover"]
+            }
+
+            property JsonObject tray: JsonObject {
+                // Íconos siempre a la vista; el resto va al drawer.
+                property list<string> visible: []
             }
 
             property JsonObject clock: JsonObject {

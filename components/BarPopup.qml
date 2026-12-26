@@ -11,14 +11,19 @@ PopupWindow {
     required property Item target
     property bool open: false
     property bool holdsBar: true
+    // Quickshell no redibuja bien un popup que cambia de tamaño mientras está
+    // abierto. Si el contenido varía, se fija aquí el tamaño máximo: la ventana
+    // queda constante y solo cambia el panel que contiene.
+    property size canvas: Qt.size(0, 0)
+    readonly property bool fixed: canvas.width > 0
     default property alias content: holder.data
 
     readonly property int side: ({ bottom: Edges.Top, top: Edges.Bottom, left: Edges.Right, right: Edges.Left })[bar.position]
 
     visible: open
     color: "transparent"
-    implicitWidth: Math.max(1, holder.childrenRect.width + Theme.padding * 2)
-    implicitHeight: Math.max(1, holder.childrenRect.height + Theme.padding * 2)
+    implicitWidth: fixed ? canvas.width : panel.width
+    implicitHeight: fixed ? canvas.height : panel.height
 
     anchor {
         item: root.target
@@ -33,9 +38,13 @@ PopupWindow {
         }
     }
 
+    mask: Region { item: panel }
+
     BackgroundEffect.blurRegion: Region {
-        width: Theme.blur ? root.width : 0
-        height: Theme.blur ? root.height : 0
+        x: panel.x
+        y: panel.y
+        width: Theme.blur ? panel.width : 0
+        height: Theme.blur ? panel.height : 0
         radius: Theme.radius
     }
 
@@ -53,13 +62,32 @@ PopupWindow {
     onOpenChanged: syncHold()
     Component.onDestruction: if (holding && bar) bar.holds -= 1
 
-    Surface {
-        anchors.fill: parent
-        color: Theme.popup
+    // Centro del destino sobre el eje de la barra, que abarca todo el borde.
+    property real center: 0
+    onVisibleChanged: if (visible) {
+        const p = target.mapToItem(null, target.width / 2, target.height / 2);
+        center = bar.vertical ? p.y : p.x;
     }
-    Item {
-        id: holder
-        x: Theme.padding
-        y: Theme.padding
+    // Reproduce el ajuste del compositor para centrar el panel sobre el destino.
+    function along(window: real, size: real): real {
+        const start = Math.max(0, Math.min(bar.edge - window, center - window / 2));
+        return Math.round(Math.max(0, Math.min(window - size, center - size / 2 - start)));
+    }
+
+    Surface {
+        id: panel
+        color: Theme.popup
+        width: Math.max(1, holder.childrenRect.width + Theme.padding * 2)
+        height: Math.max(1, holder.childrenRect.height + Theme.padding * 2)
+        x: !root.fixed || root.bar.position === "left" ? 0
+            : root.bar.position === "right" ? root.width - width : root.bar.vertical ? 0 : root.along(root.width, width)
+        y: !root.fixed || root.bar.position === "top" ? 0
+            : root.bar.position === "bottom" ? root.height - height : root.along(root.height, height)
+
+        Item {
+            id: holder
+            x: Theme.padding
+            y: Theme.padding
+        }
     }
 }

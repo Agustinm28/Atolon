@@ -10,7 +10,13 @@ Rectangle {
     readonly property alias hovered: mouse.containsMouse
     property alias acceptedButtons: mouse.acceptedButtons
 
+    // Con un destino de arrastre, soltarlo emite `dropped` en lugar de `clicked`.
+    property Item dragTarget: null
+    readonly property bool dragging: mouse.drag.active
+
     signal clicked(var event)
+    signal dropped
+    signal dragCanceled
 
     radius: Theme.radiusSmall
     color: mouse.pressed ? Theme.surfacePressed
@@ -25,6 +31,15 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: event => root.clicked(event)
+        drag.target: root.dragTarget
+        drag.threshold: 8
+        preventStealing: root.dragTarget !== null
+
+        property bool moved: false
+        onPressed: moved = false
+        drag.onActiveChanged: if (drag.active) moved = true
+        onCanceled: if (moved) root.dragCanceled()
+        onReleased: if (moved) root.dropped()
+        onClicked: event => { if (!moved) root.clicked(event); }
     }
 }

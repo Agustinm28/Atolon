@@ -4,9 +4,15 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.bar
+import qs.platform.kde
+import qs.services
 
 ShellRoot {
+    // Carga el catálogo al iniciar para que el menú abra completo.
+    Component.onCompleted: Apps.list
+
     Variants {
+        id: bars
         model: Quickshell.screens.filter(s => Config.bar.screens.length === 0 || Config.bar.screens.includes(s.name))
 
         Bar {}
@@ -29,6 +35,15 @@ ShellRoot {
 
         function position(name: string): string {
             return Config.setBarOption("position", name, Config.positions);
+        }
+
+        // Pensado para un atajo de teclado: abre el menú en el monitor activo.
+        function menu(): void {
+            Desktop.withActiveOutput(name => {
+                const names = bars.model.map(s => s.name);
+                if (names.length > 0)
+                    ShellState.toggleMenu(names.includes(name) ? name : names[0]);
+            });
         }
 
         function autohide(enabled: bool): string {

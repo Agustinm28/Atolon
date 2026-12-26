@@ -22,13 +22,11 @@ Item {
         spacing: 1
 
         Label {
-            anchors.right: root.bar.vertical ? undefined : parent.right
-            anchors.horizontalCenter: root.bar.vertical ? parent.horizontalCenter : undefined
+            x: root.bar.vertical ? (column.width - width) / 2 : column.width - width
             text: Qt.formatDateTime(clock.date, root.bar.vertical ? "HH\nmm" : Config.clock.time)
         }
         Label {
-            anchors.right: root.bar.vertical ? undefined : parent.right
-            anchors.horizontalCenter: root.bar.vertical ? parent.horizontalCenter : undefined
+            x: root.bar.vertical ? (column.width - width) / 2 : column.width - width
             text: Qt.formatDateTime(clock.date, root.bar.vertical ? "dd/MM" : Config.clock.date)
             color: root.bar.vertical ? Theme.textMuted : Theme.text
         }

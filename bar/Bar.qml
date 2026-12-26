@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Wayland
 import qs.config
 import qs.components
+import qs.menu
+import qs.services
 
 PanelWindow {
     id: root
@@ -23,8 +25,9 @@ PanelWindow {
     // Los módulos lo incrementan mientras necesitan la barra a la vista.
     property int holds: 0
     property bool attention: false
-    readonly property bool wanted: !autohide || hover.hovered || holds > 0 || attention
+    readonly property bool wanted: !autohide || hover.hovered || holds > 0 || menuOpen || attention
     property bool revealed: true
+    readonly property bool menuOpen: ShellState.menuScreen === screen.name
 
     onWantedChanged: {
         if (wanted) {
@@ -97,6 +100,12 @@ PanelWindow {
         BlurPart { target: startSection; on: root.mode === "islands" }
         BlurPart { target: centerSection; on: root.mode === "islands" }
         BlurPart { target: endSection; on: root.mode === "islands" }
+    }
+
+    // El menú solo existe mientras está abierto.
+    LazyLoader {
+        active: root.menuOpen
+        AppMenu { bar: root }
     }
 
     Timer {

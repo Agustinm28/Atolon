@@ -138,28 +138,11 @@ ListView {
             target: task
             grabFocus: true
 
-            Column {
-                Repeater {
-                    model: popup.entries
-
-                    Pressable {
-                        id: entry
-                        required property var modelData
-                        width: 240
-                        height: 32
-                        onClicked: {
-                            const run = modelData.run;
-                            popup.open = false;
-                            run();
-                        }
-
-                        Label {
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: 10
-                            width: parent.width - 20
-                            text: entry.modelData.text
-                        }
-                    }
+            MenuList {
+                entries: popup.entries
+                onPicked: entry => {
+                    popup.open = false;
+                    entry.run();
                 }
             }
         }

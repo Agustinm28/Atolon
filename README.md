@@ -2,7 +2,7 @@
 
 Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
 
-**Estado:** primera etapa. Incluye el sistema de temas y la barra (ventanas, lanzadores fijados y reloj). Los botones de inicio y búsqueda abren KRunner hasta que exista el menú de aplicaciones propio.
+**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones y el drawer de bandeja. Faltan los controles rápidos y la configuración gráfica.
 
 ## Requisitos
 
@@ -25,7 +25,20 @@ qs ipc -p /ruta/a/Atolon call atolon mode islands     # pill, islands, full
 qs ipc -p /ruta/a/Atolon call atolon position top     # bottom, top, left, right
 qs ipc -p /ruta/a/Atolon call atolon theme glass      # windows11, minimal, glass
 qs ipc -p /ruta/a/Atolon call atolon autohide false
+qs ipc -p /ruta/a/Atolon call atolon menu             # abre o cierra el menú
 ```
+
+El último comando sirve para asignar el menú a un atajo de teclado desde la Configuración de Plasma.
+
+### Menú de aplicaciones
+
+- Se busca escribiendo directamente: flechas para elegir, Enter para abrir y Esc para volver o cerrar.
+- Arrastrar una app fijada entre otras la reordena; soltarla sobre otra crea una carpeta. El nombre de la carpeta se edita dentro de ella.
+- El clic derecho permite fijar apps al menú o a la barra, y sacarlas de una carpeta.
+
+### Bandeja
+
+La flecha abre el drawer. El clic derecho sobre un ícono muestra su menú; el alfiler de arriba lo deja siempre visible en la barra.
 
 ## Opciones principales
 
@@ -34,8 +47,12 @@ qs ipc -p /ruta/a/Atolon call atolon autohide false
 | `bar.length` | Fracción del borde que ocupa la píldora; `0` la ajusta al contenido |
 | `bar.thickness`, `bar.margin` | Grosor y separación del borde, en píxeles |
 | `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
-| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `clock` |
+| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `clock` |
 | `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
+| `menu.width`, `menu.height`, `menu.columns` | Tamaño del menú y columnas de la cuadrícula |
+| `menu.view` | `grid` o `list` para la sección "Todas" |
+| `menu.pinned` | Ids de apps y carpetas: `{ "name": "Juegos", "apps": ["steam"] }` |
+| `tray.visible` | Íconos de bandeja siempre a la vista |
 | `accent` | Reemplaza el color de acento del tema |
 
 ## Temas
@@ -53,7 +70,10 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `config/`: preferencias y tokens de diseño
 - `components/`: piezas visuales comunes
 - `bar/`: la barra y sus módulos
-- `platform/kde/`: única parte que depende de KDE para ventanas e íconos
+- `menu/`: el menú de aplicaciones
+- `tray/`: íconos y menús de la bandeja
+- `services/`: catálogo de apps, fijados y estado compartido
+- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión y lanzamiento de apps)
 
 ## Licencia
 
