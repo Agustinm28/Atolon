@@ -13,7 +13,7 @@ DetailPage {
     title: "Sonido"
     settingsText: "Más opciones de sonido"
     onSettings: {
-        Desktop.openSettings("kcm_pulseaudio");
+        Desktop.openAtolonSettings("sound");
         done();
     }
 

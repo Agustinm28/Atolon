@@ -2,7 +2,7 @@
 
 Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
 
-**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones, el portapapeles y la ventana de configuración.
+**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones, el portapapeles y la ventana de configuración, que también maneja el sonido y las pantallas.
 
 ## Requisitos
 
@@ -42,6 +42,13 @@ qs -p /ruta/a/Atolon/settings.qml    # sin la barra abierta
 ```
 
 Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
+
+#### Sonido y pantallas
+
+- **Sonido:** salida y entrada predeterminadas, volumen, conector, prueba de altavoces y nivel del micrófono, volumen y salida de cada aplicación, perfil de cada dispositivo y teclas de volumen.
+- **Pantallas:** posición (arrastrando los monitores), pantalla principal, resolución, frecuencia, escala, orientación, frecuencia variable y HDR. Los cambios se deshacen solos si no se confirman en 15 segundos o si se cierra la ventana.
+
+Usan los mismos servicios que Plasma, así que los cambios valen para todo el sistema. Para lo menos frecuente, cada página abre la Configuración de Plasma.
 
 ### Reemplazar el panel de Plasma
 
@@ -145,7 +152,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `settings.qml`, `settings/`: la ventana de configuración
 - `clipboard/`: el historial del portapapeles
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
-- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, brillo, luz nocturna y no molestar)
+- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, brillo, luz nocturna y no molestar)
 
 ## Licencia
 

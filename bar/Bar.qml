@@ -25,9 +25,20 @@ PanelWindow {
     // Los módulos lo incrementan mientras necesitan la barra a la vista.
     property int holds: 0
     property bool attention: false
-    readonly property bool wanted: !autohide || hover.hovered || holds > 0 || menuOpen || attention
+    readonly property bool wanted: !autohide || hover.hovered || holds > 0 || menuOpen || clipboardOpen || attention
     property bool revealed: true
     readonly property bool menuOpen: ShellState.menuScreen === screen.name
+    readonly property bool clipboardOpen: ShellState.clipboardScreen === screen.name
+
+    // Partes de la barra que reciben clics, en coordenadas de la pantalla.
+    function hitArea(index: int): rect {
+        const item = mode === "islands" ? [startSection, centerSection, endSection][index] : index === 0 ? track : null;
+        if (!item || !revealed)
+            return Qt.rect(0, 0, 0, 0);
+        const nested = item !== track;
+        return Qt.rect((position === "right" ? screen.width - strip : 0) + track.x + (nested ? item.x : 0),
+            (position === "bottom" ? screen.height - strip : 0) + track.y + (nested ? item.y : 0), item.width, item.height);
+    }
 
     onWantedChanged: {
         if (wanted) {
@@ -37,7 +48,13 @@ PanelWindow {
             hideTimer.restart();
         }
     }
-    Component.onCompleted: if (!wanted) hideTimer.restart()
+    readonly property string screenName: modelData.name
+    Component.onCompleted: {
+        ShellState.setBar(screenName, root);
+        if (!wanted)
+            hideTimer.restart();
+    }
+    Component.onDestruction: if (ShellState.bars[screenName] === root) ShellState.setBar(screenName, null)
 
     screen: modelData
     color: "transparent"
@@ -156,6 +173,13 @@ PanelWindow {
                 anchors.fill: parent
                 visible: root.mode !== "islands"
                 radius: root.mode === "full" ? 0 : Theme.radius
+            }
+
+            // Un clic en una parte vacía cierra el panel abierto.
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: ShellState.closeAll()
             }
 
             Section {

@@ -28,7 +28,7 @@ Pressable {
 
         MenuList {
             entries: [
-                { text: "Configuración de Atolon", icon: "palette", run: () => Desktop.openAtolonSettings() },
+                { text: "Configuración de Atolon", icon: "palette", run: () => Desktop.openAtolonSettings("") },
                 { text: "Configuración del sistema", icon: "settings", run: () => Desktop.openSettings("") }
             ]
             onPicked: entry => {

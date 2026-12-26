@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.services
 
 // Popup anclado a un módulo; se abre hacia el centro de la pantalla.
 PopupWindow {
@@ -20,7 +21,7 @@ PopupWindow {
 
     readonly property int side: ({ bottom: Edges.Top, top: Edges.Bottom, left: Edges.Right, right: Edges.Left })[bar.position]
 
-    visible: open
+    visible: false
     color: "transparent"
     implicitWidth: fixed ? canvas.width : panel.width
     implicitHeight: fixed ? canvas.height : panel.height
@@ -67,11 +68,32 @@ PopupWindow {
         bar.holds += next ? 1 : -1;
     }
     onOpenChanged: {
-        if (!open)
+        // Los que toman el foco son paneles: el anterior se cierra antes de
+        // mostrar este. Los demás son etiquetas.
+        const wait = open && grabFocus && ShellState.popupOpened(root);
+        if (!open) {
+            ShellState.popupClosed(root);
             closedAt = Date.now();
+        }
+        if (wait) {
+            showTimer.start();
+        } else {
+            showTimer.stop();
+            visible = open;
+        }
         syncHold();
     }
-    Component.onDestruction: if (holding && bar) bar.holds -= 1
+    // KWin descarta un popup con foco si otro panel todavía tiene el teclado.
+    Timer {
+        id: showTimer
+        interval: 60
+        onTriggered: root.visible = root.open
+    }
+    Component.onDestruction: {
+        ShellState.popupClosed(root);
+        if (holding && bar)
+            bar.holds -= 1;
+    }
 
     // Centro del destino sobre el eje de la barra, que abarca todo el borde.
     property real center: 0

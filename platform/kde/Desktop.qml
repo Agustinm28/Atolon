@@ -23,8 +23,9 @@ Singleton {
         Quickshell.execDetached(["systemsettings"].concat(module ? [module] : []));
     }
     // La configuración de Atolon es otro proceso: si ya está abierta, la trae al frente.
-    function openAtolonSettings(): void {
-        Quickshell.execDetached(["sh", "-c", "qs ipc -p \"$0\" call settings open >/dev/null 2>&1 || exec qs -p \"$0\"", Quickshell.shellPath("settings.qml")]);
+    function openAtolonSettings(page: string): void {
+        Quickshell.execDetached(["sh", "-c", "qs ipc -p \"$0\" call settings open \"$1\" >/dev/null 2>&1 || ATOLON_PAGE=\"$1\" exec qs -p \"$0\"",
+            Quickshell.shellPath("settings.qml"), page]);
     }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }
 

@@ -12,6 +12,7 @@ Variants {
     model: Quickshell.screens.filter(s => s.name !== except)
 
     PanelWindow {
+        id: backdrop
         required property var modelData
         screen: modelData
         color: "transparent"
@@ -19,6 +20,11 @@ Variants {
         anchors { left: true; right: true; top: true; bottom: true }
         WlrLayershell.namespace: "atolon-backdrop"
         WlrLayershell.layer: WlrLayer.Overlay
+        mask: Region {
+            width: backdrop.width
+            height: backdrop.height
+            BarCutout { screenName: backdrop.modelData.name }
+        }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: root.pressed() }
     }
 }

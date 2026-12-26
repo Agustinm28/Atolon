@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Services.SystemTray
 import qs.components
 import qs.config
+import qs.services
 import qs.tray
 
 // Íconos elegidos a la vista y un drawer con el resto.
@@ -59,6 +60,7 @@ Grid {
             item: modelData
             width: root.bar.vertical ? root.bar.cell : 30
             height: root.bar.vertical ? 30 : root.bar.cell
+            onActivated: ShellState.closeAll()
             onMenuRequested: {
                 popup.fromDrawer = false;
                 popup.item = item;

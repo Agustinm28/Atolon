@@ -7,6 +7,16 @@ Item {
     id: root
 
     property int page: 0
+    readonly property string pageId: pages[page].id ?? ""
+    function show(id: string): void {
+        const index = pages.findIndex(p => p.id === id);
+        if (id && index >= 0)
+            open(index);
+    }
+    function open(index: int): void {
+        page = index;
+        scroll.contentY = 0;
+    }
     readonly property var pages: [
         { title: "Apariencia", icon: "palette", view: appearance },
         { title: "Barra", icon: "dock_to_bottom", view: bar },
@@ -14,7 +24,9 @@ Item {
         { title: "Menú y paneles", icon: "apps", view: menu },
         { title: "Controles rápidos", icon: "tune", view: quick },
         { title: "Notificaciones", icon: "notifications", view: notifications },
-        { title: "Inicio y Plasma", icon: "rocket_launch", view: session }
+        { title: "Inicio y Plasma", icon: "rocket_launch", view: session },
+        { id: "sound", title: "Sonido", icon: "volume_up", view: sound, group: "Sistema" },
+        { id: "displays", title: "Pantallas", icon: "monitor", view: displays, footer: displaysFooter }
     ]
 
     Component { id: appearance; AppearancePage {} }
@@ -24,6 +36,9 @@ Item {
     Component { id: quick; QuickPage {} }
     Component { id: notifications; NotificationsPage {} }
     Component { id: session; SessionPage {} }
+    Component { id: sound; SoundPage {} }
+    Component { id: displays; DisplaysPage {} }
+    Component { id: displaysFooter; DisplaysFooter {} }
 
     Column {
         id: side
@@ -34,15 +49,25 @@ Item {
 
         Repeater {
             model: root.pages.length
-            NavItem {
+            Column {
+                id: entry
                 required property int index
-                width: side.width
-                icon: root.pages[index].icon
-                text: root.pages[index].title
-                highlighted: root.page === index
-                onClicked: {
-                    root.page = index;
-                    scroll.contentY = 0;
+                readonly property var info: root.pages[index]
+                Label {
+                    visible: text !== ""
+                    x: 12
+                    height: 30
+                    verticalAlignment: Text.AlignVCenter
+                    text: entry.info.group ?? ""
+                    color: Theme.textMuted
+                    font.weight: Font.DemiBold
+                }
+                NavItem {
+                    width: side.width
+                    icon: entry.info.icon
+                    text: entry.info.title
+                    highlighted: root.page === entry.index
+                    onClicked: root.open(entry.index)
                 }
             }
         }
@@ -65,13 +90,23 @@ Item {
         Label { x: 46; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter; text: item.text; font.pixelSize: Theme.fontSize + 1 }
     }
 
+    // Acciones de la página que tienen que quedar siempre a la vista.
+    Loader {
+        id: footer
+        x: 241
+        y: parent.height - height
+        width: parent.width - x
+        height: item ? item.implicitHeight : 0
+        sourceComponent: root.pages[root.page].footer ?? null
+    }
+
     Rectangle { x: 240; width: 1; height: parent.height; color: Theme.border }
 
     Flickable {
         id: scroll
         x: 241
         width: parent.width - x
-        height: parent.height
+        height: parent.height - footer.height
         contentHeight: body.height + 48
         clip: true
         boundsBehavior: Flickable.StopAtBounds

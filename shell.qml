@@ -85,7 +85,7 @@ ShellRoot {
         }
 
         function settings(): void {
-            Desktop.openAtolonSettings();
+            Desktop.openAtolonSettings("");
         }
 
         function autohide(enabled: bool): string {

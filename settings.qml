@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.platform.kde
 import qs.settings
 
 // Ventana de configuración. Corre en su propio proceso y comparte con la barra
@@ -15,16 +16,25 @@ ShellRoot {
         implicitHeight: 700
         minimumSize: Qt.size(720, 480)
         color: Qt.rgba(Theme.popup.r, Theme.popup.g, Theme.popup.b, 1)
-        onClosed: Qt.quit()
+        // Sin la ventana nadie podría confirmar un cambio de pantallas.
+        onClosed: {
+            Displays.revert();
+            Qt.quit();
+        }
 
-        SettingsView { anchors.fill: parent }
+        SettingsView {
+            id: view
+            anchors.fill: parent
+            Component.onCompleted: show(Quickshell.env("ATOLON_PAGE") ?? "")
+        }
     }
 
     IpcHandler {
         target: "settings"
 
         // Volver a mostrarla es la forma de traerla al frente.
-        function open(): void {
+        function open(page: string): void {
+            view.show(page);
             window.visible = false;
             window.visible = true;
         }

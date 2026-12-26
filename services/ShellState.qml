@@ -2,21 +2,61 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Estado compartido entre barras. Solo hay un panel abierto a la vez.
+// Estado compartido entre barras. Solo hay un panel abierto a la vez, sea un
+// popup de la barra, el menú o el portapapeles.
 Singleton {
-    // Nombre del monitor que muestra el menú; vacío: cerrado.
+    id: root
+
+    // Monitor que muestra el menú o el portapapeles; vacío: cerrado.
     property string menuScreen: ""
-
-    function toggleMenu(screen: string): void {
-        clipboardScreen = "";
-        menuScreen = menuScreen === screen ? "" : screen;
-    }
-
-    // Igual, para el historial del portapapeles.
     property string clipboardScreen: ""
+    // Popup de la barra que está abierto.
+    property var popup: null
+    // Barras por monitor, para que los paneles les dejen pasar los clics.
+    property var bars: ({})
 
-    function toggleClipboard(screen: string): void {
+    // Cuándo se cerró el último panel de pantalla completa, que retiene el
+    // teclado un instante más.
+    property double coveredAt: 0
+
+    function closeAll(): void {
+        if (menuScreen !== "" || clipboardScreen !== "")
+            coveredAt = Date.now();
+        const last = popup;
+        popup = null;
+        if (last)
+            last.open = false;
         menuScreen = "";
-        clipboardScreen = clipboardScreen === screen ? "" : screen;
+        clipboardScreen = "";
+    }
+    function toggleMenu(screen: string): void {
+        const next = menuScreen === screen ? "" : screen;
+        closeAll();
+        menuScreen = next;
+    }
+    function toggleClipboard(screen: string): void {
+        const next = clipboardScreen === screen ? "" : screen;
+        closeAll();
+        clipboardScreen = next;
+    }
+    // Indica si conviene esperar a que se libere el teclado antes de mostrarlo.
+    function popupOpened(item: var): bool {
+        if (popup !== item) {
+            closeAll();
+            popup = item;
+        }
+        return Date.now() - coveredAt < 60;
+    }
+    function popupClosed(item: var): void {
+        if (popup === item)
+            popup = null;
+    }
+    function setBar(screen: string, bar: var): void {
+        const next = Object.assign({}, bars);
+        if (bar)
+            next[screen] = bar;
+        else
+            delete next[screen];
+        bars = next;
     }
 }

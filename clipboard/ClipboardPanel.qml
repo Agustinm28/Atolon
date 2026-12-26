@@ -30,6 +30,12 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+        mask: Region {
+            width: window.width
+            height: window.height
+            BarCutout { screenName: root.screen.name }
+        }
+
         BackgroundEffect.blurRegion: Region {
             x: panel.x
             y: panel.y

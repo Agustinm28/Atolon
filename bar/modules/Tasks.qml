@@ -1,6 +1,7 @@
 import QtQuick
 import qs.components
 import qs.config
+import qs.services
 import qs.platform.kde
 
 ListView {
@@ -50,6 +51,7 @@ ListView {
 
         onClicked: event => {
             tipBlocked = true;
+            ShellState.closeAll();
             if (event.button === Qt.RightButton) {
                 popup.show(true);
             } else if (event.button === Qt.MiddleButton) {
