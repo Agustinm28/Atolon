@@ -2,7 +2,7 @@
 
 Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
 
-**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja y los controles rápidos. Faltan las notificaciones y la configuración gráfica.
+**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario y las notificaciones. Falta la configuración gráfica.
 
 ## Requisitos
 
@@ -47,6 +47,21 @@ Los íconos de red y volumen abren el panel: Wi-Fi, Bluetooth, modo avión, luz 
 
 La luz nocturna queda encendida de forma permanente al activarla desde el panel. Si ya hay un horario configurado en Plasma, el botón solo lo suspende y lo reanuda.
 
+### Calendario y notificaciones
+
+El clic en el reloj abre el calendario. De forma opcional, Atolon también puede recibir las notificaciones en lugar de Plasma, con avisos en pantalla e historial en ese mismo panel:
+
+```sh
+qs ipc -p /ruta/a/Atolon call atolon notifications true    # las recibe Atolon
+qs ipc -p /ruta/a/Atolon call atolon notifications false   # vuelven a Plasma
+```
+
+- Solo un programa puede recibirlas a la vez, así que el comando reinicia `plasmashell`: el fondo y los paneles parpadean unos segundos, pero las ventanas siguen abiertas. Al devolverlas también se reinicia Atolon.
+- Si Atolon se cierra con la opción activa, no hay avisos hasta que se vuelva a abrir o se reinicie `plasmashell`.
+- Al iniciar sesión, las recibe el que arranque primero. Si Plasma se adelanta: `systemctl --user restart plasma-plasmashell`.
+- Con «no molestar», los avisos van directo al historial, salvo los urgentes. Sobre una ventana a pantalla completa también se muestran solo los urgentes.
+- El progreso de las copias de archivos lo sigue mostrando Plasma.
+
 ## Opciones principales
 
 | Clave | Descripción |
@@ -62,6 +77,9 @@ La luz nocturna queda encendida de forma permanente al activarla desde el panel.
 | `tray.visible` | Íconos de bandeja siempre a la vista |
 | `quick.tiles` | Botones del panel y su orden: `wifi`, `bluetooth`, `airplane`, `nightlight`, `dnd`, `power` |
 | `quick.brightness`, `quick.media` | Muestran el brillo y la tarjeta multimedia |
+| `clock.time`, `clock.date`, `clock.weekStart` | Formatos del reloj y primer día de la semana |
+| `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
+| `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
 | `accent` | Reemplaza el color de acento del tema |
 
 ## Temas
@@ -82,6 +100,8 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `menu/`: el menú de aplicaciones
 - `tray/`: íconos y menús de la bandeja
 - `quick/`: el panel de controles rápidos
+- `calendar/`: el panel del reloj
+- `notifications/`: avisos en pantalla y tarjetas
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, brillo, luz nocturna y no molestar)
 

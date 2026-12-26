@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.bar
+import qs.notifications
 import qs.platform.kde
 import qs.services
 
@@ -16,6 +17,15 @@ ShellRoot {
         model: Quickshell.screens.filter(s => Config.bar.screens.length === 0 || Config.bar.screens.includes(s.name))
 
         Bar {}
+    }
+
+    PopupStack {}
+
+    // Da tiempo a guardar la configuración y a responder el comando.
+    Timer {
+        id: quitTimer
+        interval: 300
+        onTriggered: Desktop.returnNotifications()
     }
 
     // Uso: qs ipc -p <ruta> call atolon theme minimal
@@ -44,6 +54,18 @@ ShellRoot {
                 if (names.length > 0)
                     ShellState.toggleMenu(names.includes(name) ? name : names[0]);
             });
+        }
+
+        // Reemplaza las notificaciones de Plasma o se las devuelve.
+        function notifications(enabled: bool): string {
+            if (Config.notifications.enabled === enabled)
+                return "Sin cambios";
+            Config.notifications.enabled = enabled;
+            if (enabled)
+                Qt.callLater(Desktop.takeNotifications);
+            else
+                quitTimer.start();
+            return enabled ? "Atolon recibe las notificaciones; Plasma se reinicia" : "Atolon y Plasma se reinician";
         }
 
         function autohide(enabled: bool): string {

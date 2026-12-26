@@ -20,6 +20,7 @@ Singleton {
     property alias menu: adapter.menu
     property alias tray: adapter.tray
     property alias quick: adapter.quick
+    property alias notifications: adapter.notifications
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -93,9 +94,22 @@ Singleton {
                 property bool media: true
             }
 
+            property JsonObject notifications: JsonObject {
+                // Atolon recibe las notificaciones en lugar de Plasma.
+                property bool enabled: false
+                // Segundos en pantalla cuando la app no indica otro valor.
+                property int timeout: 6
+                property int maxPopups: 4
+                property int history: 50
+                // bottom-right, bottom-left, top-right o top-left
+                property string position: "bottom-right"
+            }
+
             property JsonObject clock: JsonObject {
                 property string time: "HH:mm"
                 property string date: "dd/MM/yyyy"
+                // Primer día de la semana: 0 domingo, 1 lunes.
+                property int weekStart: 1
             }
         }
     }

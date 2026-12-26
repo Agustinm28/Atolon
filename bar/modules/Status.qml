@@ -35,7 +35,7 @@ Pressable {
         columns: root.bar.vertical ? 1 : 100
         spacing: 10
 
-        Symbol { text: "notifications_off"; visible: System.dnd; font.pixelSize: 18 }
+        Symbol { text: "notifications_off"; visible: System.dnd && !Notifications.enabled; font.pixelSize: 18 }
         Symbol { text: Connectivity.icon; font.pixelSize: 18 }
         Symbol { text: Audio.icon(Audio.volume, Audio.muted); visible: Audio.available; font.pixelSize: 18 }
         Symbol {

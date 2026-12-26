@@ -24,6 +24,18 @@ Singleton {
     }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }
 
+    // Al reiniciarse, Plasma cede las notificaciones si Atolon ya las espera, y
+    // las recupera si Atolon no está. Las ventanas abiertas no se ven afectadas.
+    readonly property string restartPlasma: "systemctl --user restart plasma-plasmashell.service"
+    function takeNotifications(): void {
+        Quickshell.execDetached(["sh", "-c", restartPlasma]);
+    }
+    // Quickshell no libera el servicio hasta cerrarse: Atolon se reinicia entero.
+    function returnNotifications(): void {
+        Quickshell.execDetached(["sh", "-c", "sleep 1; " + restartPlasma + "; exec qs -p \"$0\"", Quickshell.shellDir]);
+        Qt.quit();
+    }
+
     function lock(): void { Quickshell.execDetached(["loginctl", "lock-session"]); }
     function suspend(): void { Quickshell.execDetached(["systemctl", "suspend"]); }
     // Plasma pide confirmación antes de cada una de estas acciones.
