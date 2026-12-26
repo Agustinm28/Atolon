@@ -13,7 +13,8 @@ Item {
         { title: "Módulos", icon: "widgets", view: modules },
         { title: "Menú y reloj", icon: "apps", view: menu },
         { title: "Controles rápidos", icon: "tune", view: quick },
-        { title: "Notificaciones", icon: "notifications", view: notifications }
+        { title: "Notificaciones", icon: "notifications", view: notifications },
+        { title: "Inicio y Plasma", icon: "rocket_launch", view: session }
     ]
 
     Component { id: appearance; AppearancePage {} }
@@ -22,6 +23,7 @@ Item {
     Component { id: menu; MenuPage {} }
     Component { id: quick; QuickPage {} }
     Component { id: notifications; NotificationsPage {} }
+    Component { id: session; SessionPage {} }
 
     Column {
         id: side

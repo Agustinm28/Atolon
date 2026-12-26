@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Integra Atolon con la sesión de Plasma.
+
+Uso: session.py status | replace | restore | autostart on|off | meta on|off
+
+replace quita los paneles de Plasma, los guarda y deja a Atolon en su lugar;
+restore los devuelve. Los fondos y widgets del escritorio no se tocan.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+STORE = CONFIG / "atolon"
+STATE = STORE / "session.json"
+SAVED = STORE / "plasma-panels.json"
+PREFS = Path(os.environ.get("ATOLON_CONFIG") or STORE / "config.json")
+LAYOUT = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
+VIEWS = CONFIG / "plasmashellrc"
+UNIT = CONFIG / "systemd/user/atolon.service"
+PORTALS = CONFIG / "xdg-desktop-portal/kde-portals.conf"
+APPS = DATA / "applications"
+PLASMA = "plasma-plasmashell.service"
+ATOLON = "atolon.service"
+
+PANEL_PLUGINS = {"org.kde.panel", "org.kde.plasma.private.systemtray"}
+META = 0x01000022  # Qt::Key_Meta
+ACTION = ["atolon-menu.desktop", "_launch", "Atolon", "Atolon"]
+
+
+class Failure(Exception):
+    pass
+
+
+def run(*args, check=True):
+    done = subprocess.run(args, capture_output=True, text=True, timeout=60)
+    if check and done.returncode:
+        raise Failure(f"{' '.join(args[:4])}: {(done.stderr or done.stdout).strip()}")
+    return done
+
+
+def systemctl(*args, check=True):
+    return run("systemctl", "--user", *args, check=check)
+
+
+def write(path, text):
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path in (STATE.resolve(), PREFS.resolve()):
+        # Atolon los vigila: se escriben sin reemplazar el archivo.
+        path.write_text(text)
+        return
+    temp = path.with_name(path.name + ".atolon-tmp")
+    temp.write_text(text)
+    if path.exists():
+        shutil.copymode(path, temp)
+    os.replace(temp, path)
+
+
+def read_json(path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def state(**changes):
+    current = {"panel": "plasma", "autostart": False, "meta": False, "busy": False, "error": ""}
+    current.update(read_json(STATE, {}))
+    current.update(changes)
+    write(STATE, json.dumps(current, indent=4) + "\n")
+    return current
+
+
+# --- Paneles de Plasma ------------------------------------------------------
+
+def groups(text):
+    return re.split(r"(?m)^(?=\[)", text)
+
+
+def containment(group):
+    found = re.match(r"\[Containments\]\[(\d+)\]", group)
+    return found[1] if found else None
+
+
+def view(group):
+    found = re.match(r"\[PlasmaViews\]\[Panel (\d+)\]", group)
+    return found[1] if found else None
+
+
+def split_panels(layout, views):
+    """Separa los grupos de los paneles del resto de la configuración."""
+    parts = groups(layout)
+    ids = set()
+    for part in parts:
+        plugin = re.search(r"(?m)^plugin=(.*)$", part)
+        if re.match(r"\[Containments\]\[\d+\]\n", part) and plugin and plugin[1] in PANEL_PLUGINS:
+            ids.add(containment(part))
+    vparts = groups(views)
+    keep = "".join(p for p in parts if containment(p) not in ids)
+    vkeep = "".join(p for p in vparts if view(p) not in ids)
+    taken = {
+        "layout": "".join(closed(p) for p in parts if containment(p) in ids),
+        "views": "".join(closed(p) for p in vparts if view(p) in ids),
+    }
+    return keep, vkeep, taken, ids
+
+
+def closed(text):
+    return text.rstrip("\n") + "\n\n"
+
+
+def join_panels(layout, views, saved):
+    """Vuelve a agregar los paneles, renumerando los que ya estén ocupados."""
+    used = {int(containment(p)) for p in groups(layout) if containment(p)}
+    old = {int(containment(p)) for p in groups(saved["layout"]) if containment(p)}
+    # Los applets comparten numeración con los contenedores.
+    top = max([int(n) for n in re.findall(r"\]\[(\d+)\]", layout + saved["layout"])] or [0])
+    panels, pviews = saved["layout"], saved["views"]
+    for number in sorted(used & old):
+        top += 1
+        panels = re.sub(rf"(?m)^\[Containments\]\[{number}\]", f"[Containments][{top}]", panels)
+        panels = re.sub(rf"(?m)^SystrayContainmentId={number}$", f"SystrayContainmentId={top}", panels)
+        pviews = re.sub(rf"(?m)^\[PlasmaViews\]\[Panel {number}\]", f"[PlasmaViews][Panel {top}]", pviews)
+    ids = {view(p) for p in groups(pviews) if view(p)}
+    rest = "".join(p for p in groups(views) if view(p) not in ids)
+    return closed(layout) + panels, closed(rest) + pviews
+
+
+# --- Tecla Meta -------------------------------------------------------------
+
+def accel(method, *args):
+    address = os.environ.get("DBUS_SESSION_BUS_ADDRESS")
+    done = run("busctl", *(["--address=" + address] if address else ["--user"]), "--json=short", "call",
+               "org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel", method, *map(str, args))
+    return json.loads(done.stdout)["data"] if done.stdout.strip() else None
+
+
+def sequence(keys):
+    return (list(keys) + [0, 0, 0, 0])[:4]
+
+
+def set_keys(action, keys):
+    flat = []
+    for key in keys:
+        flat += [4, *sequence(key)]
+    accel("setForeignShortcutKeys", "asa(ai)", len(action), *action, len(keys), *flat)
+
+
+def get_keys(action):
+    return [k[0] for k in accel("shortcutKeys", "as", len(action), *action)[0]]
+
+
+def meta(on):
+    entry = APPS / ACTION[0]
+    if on:
+        write(entry, f"""[Desktop Entry]
+Type=Application
+Name=Atolon
+Comment=Abre el menú de Atolon
+Exec=qs ipc -p {quoted(ROOT)} call atolon menu
+Icon={ROOT}/assets/atolon.svg
+NoDisplay=true
+X-KDE-Shortcuts=Meta
+""")
+        previous = read_json(STATE, {}).get("metaWas", [])
+        for found in accel("globalShortcutsByKey", "(ai)(i)", 4, META, 0, 0, 0, 0)[0]:
+            # [acción, texto, componente, texto, contexto, texto, teclas, por defecto]
+            action = [found[2], found[0], found[3], found[1]]
+            if action[0] == ACTION[0]:
+                continue
+            keys = get_keys(action)
+            previous.append({"action": action, "keys": keys})
+            set_keys(action, [k for k in keys if sequence(k) != sequence([META])])
+        run("kbuildsycoca6", check=False)
+        accel("doRegister", "as", 4, *ACTION)
+        set_keys(ACTION, [[META]])
+        if [sequence(k) for k in get_keys(ACTION)] != [sequence([META])]:
+            raise Failure("No se pudo asignar la tecla Meta")
+        state(meta=True, metaWas=previous)
+    else:
+        accel("doRegister", "as", 4, *ACTION)
+        set_keys(ACTION, [])
+        accel("unregister", "ss", ACTION[0], ACTION[1])
+        entry.unlink(missing_ok=True)
+        run("kbuildsycoca6", check=False)
+        for old in read_json(STATE, {}).get("metaWas", []):
+            set_keys(old["action"], old["keys"])
+        state(meta=False, metaWas=[])
+
+
+# --- Inicio con la sesión ---------------------------------------------------
+
+def quoted(path):
+    return '"' + str(path).replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%") + '"'
+
+
+def install():
+    """Unidad de systemd y acceso a la configuración con ícono propio."""
+    env = f"Environment={quoted('ATOLON_CONFIG=' + str(PREFS))}\n" if os.environ.get("ATOLON_CONFIG") else ""
+    # KillMode: lo que se abrió desde la barra sigue abierto si esta se reinicia.
+    write(UNIT, f"""[Unit]
+Description=Atolon
+PartOf=graphical-session.target
+After=plasma-ksmserver.service
+Before={PLASMA}
+
+[Service]
+{env}ExecStart={shutil.which("qs") or "/usr/bin/qs"} -p {quoted(ROOT)}
+Restart=on-failure
+RestartSec=1
+KillMode=process
+Slice=session.slice
+
+[Install]
+WantedBy=plasma-core.target
+""")
+    write(APPS / "atolon-settings.desktop", f"""[Desktop Entry]
+Type=Application
+Name=Configuración de Atolon
+Comment=Temas, barra, menú y notificaciones
+Exec={'env ' + quoted('ATOLON_CONFIG=' + str(PREFS)) + ' ' if env else ''}qs -p {quoted(ROOT / "settings.qml")}
+Icon={ROOT}/assets/atolon.svg
+Categories=Settings;
+""")
+    systemctl("daemon-reload")
+
+
+def autostart(on):
+    if on:
+        install()
+        systemctl("enable", ATOLON)
+    else:
+        systemctl("disable", ATOLON, check=False)
+    state(autostart=on)
+
+
+# --- Reemplazo --------------------------------------------------------------
+
+def notifications(on):
+    prefs = read_json(PREFS, {})
+    section = prefs.setdefault("notifications", {})
+    was = bool(section.get("enabled", False))
+    section["enabled"] = on
+    write(PREFS, json.dumps(prefs, indent=4) + "\n")
+    return was
+
+
+def start_atolon():
+    """Pasa la barra al servicio y confirma que sigue en pie."""
+    run("qs", "kill", "-p", str(ROOT), check=False)
+    time.sleep(0.5)
+    systemctl("restart", ATOLON)
+    for _ in range(6):
+        time.sleep(0.5)
+        if systemctl("is-active", ATOLON, check=False).stdout.strip() != "active":
+            raise Failure("Atolon no pudo iniciarse; los paneles de Plasma no se tocaron")
+    if run("qs", "ipc", "-p", str(ROOT), "show", check=False).returncode:
+        raise Failure("Atolon no responde; los paneles de Plasma no se tocaron")
+
+
+def replace():
+    if SAVED.exists():
+        raise Failure("Los paneles ya están reemplazados")
+    if not split_panels(LAYOUT.read_text(), "")[3]:
+        raise Failure("No hay paneles de Plasma para reemplazar")
+    before = state()
+    was = notifications(True)
+    try:
+        autostart(True)
+        meta(True)
+        start_atolon()
+    except Exception:
+        # Deshace lo hecho hasta acá: el escritorio queda como estaba.
+        notifications(was)
+        for undo in ((lambda: meta(False)) if not before["meta"] else None,
+                     (lambda: autostart(False)) if not before["autostart"] else None):
+            try:
+                undo and undo()
+            except Exception as problem:
+                print(problem, file=sys.stderr)
+        systemctl("stop", ATOLON, check=False)
+        subprocess.Popen(["qs", "-p", str(ROOT)], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        raise
+
+    portal = False
+    source = Path("/usr/share/xdg-desktop-portal/kde-portals.conf")
+    if not PORTALS.exists() and source.exists() and Path("/usr/share/xdg-desktop-portal/portals/gtk.portal").exists():
+        # Plasma sin panel no atiende las notificaciones de las apps aisladas.
+        write(PORTALS, re.sub(r"(?m)^(org\.freedesktop\.impl\.portal\.Notification)=.*$", r"\1=gtk", source.read_text()))
+        portal = True
+
+    # Plasma guarda al cerrarse: se edita con el proceso detenido.
+    systemctl("stop", PLASMA)
+    try:
+        layout, views = LAYOUT.read_text(), VIEWS.read_text() if VIEWS.exists() else ""
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        for path in (LAYOUT, VIEWS):
+            if path.exists():
+                (STORE / "backup").mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, STORE / "backup" / f"{path.name}.{stamp}")
+        keep, vkeep, taken, _ = split_panels(layout, views)
+        write(SAVED, json.dumps({**taken, "notifications": was, "portal": portal}, indent=1))
+        write(LAYOUT, keep)
+        write(VIEWS, vkeep)
+    finally:
+        systemctl("start", PLASMA)
+    state(panel="atolon")
+
+
+def restore():
+    saved = read_json(SAVED, None)
+    if not saved:
+        raise Failure("No hay paneles guardados para restaurar")
+    notifications(saved["notifications"])
+    systemctl("stop", PLASMA)
+    try:
+        # Libera las notificaciones antes de que vuelva Plasma.
+        systemctl("stop", ATOLON, check=False)
+        run("qs", "kill", "-p", str(ROOT), check=False)
+        layout, views = join_panels(LAYOUT.read_text(), VIEWS.read_text() if VIEWS.exists() else "", saved)
+        write(LAYOUT, layout)
+        write(VIEWS, views)
+        SAVED.unlink()
+    finally:
+        systemctl("start", PLASMA)
+    state(panel="plasma")
+    if saved.get("portal"):
+        PORTALS.unlink(missing_ok=True)
+    autostart(False)
+    meta(False)
+
+
+def main(args):
+    if args == ["status"]:
+        print(json.dumps(state(), indent=4))
+        return 0
+    actions = {("replace",): replace, ("restore",): restore,
+               ("autostart", "on"): lambda: autostart(True), ("autostart", "off"): lambda: autostart(False),
+               ("meta", "on"): lambda: meta(True), ("meta", "off"): lambda: meta(False)}
+    action = actions.get(tuple(args))
+    if not action:
+        print(__doc__, file=sys.stderr)
+        return 2
+    state(busy=True, error="")
+    try:
+        action()
+    except Exception as problem:
+        state(busy=False, error=str(problem) or type(problem).__name__)
+        print(problem, file=sys.stderr)
+        return 1
+    state(busy=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

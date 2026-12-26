@@ -60,6 +60,8 @@ ShellRoot {
         function notifications(enabled: bool): string {
             if (Config.notifications.enabled === enabled)
                 return "Sin cambios";
+            if (!enabled && Session.replaced)
+                return "Plasma no puede recibirlas sin su panel";
             Config.notifications.enabled = enabled;
             if (enabled)
                 Qt.callLater(Desktop.takeNotifications);

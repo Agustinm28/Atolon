@@ -34,10 +34,11 @@ Singleton {
     function takeNotifications(): void {
         Quickshell.execDetached(["sh", "-c", restartPlasma]);
     }
-    // Quickshell no libera el servicio hasta cerrarse: Atolon se reinicia entero.
+    // Quickshell no libera las notificaciones hasta cerrarse: se cierra, vuelve
+    // Plasma y se abre de nuevo, como servicio si estaba así.
     function returnNotifications(): void {
-        Quickshell.execDetached(["sh", "-c", "sleep 1; " + restartPlasma + "; exec qs -p \"$0\"", Quickshell.shellDir]);
-        Qt.quit();
+        Quickshell.execDetached(["sh", "-c", "if systemctl --user -q is-active atolon.service; then systemctl --user stop atolon.service; " + restartPlasma
+            + "; systemctl --user start atolon.service; else qs kill -p \"$0\"; sleep 0.5; " + restartPlasma + "; exec qs -p \"$0\"; fi", Quickshell.shellDir]);
     }
 
     function lock(): void { Quickshell.execDetached(["loginctl", "lock-session"]); }

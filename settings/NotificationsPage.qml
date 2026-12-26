@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.components
 import qs.config
+import qs.platform.kde
 
 Column {
     id: root
@@ -26,6 +27,7 @@ Column {
             title: root.enabled_ ? "Las recibe Atolon" : "Las recibe Plasma"
             note: root.failed ? "No se pudo cambiar: la barra de Atolon no está abierta."
                 : root.confirming ? "El fondo y los paneles de Plasma van a parpadear unos segundos." + (root.enabled_ ? " También se reinicia la barra." : "") + " Tus ventanas siguen abiertas."
+                : Session.replaced ? "Plasma solo puede recibirlas con su panel, que está reemplazado."
                 : root.enabled_ ? "Avisos e historial con el estilo de Atolon." : "Atolon puede reemplazarlas, con avisos e historial propios."
             Row {
                 spacing: 8
@@ -37,6 +39,7 @@ Column {
                     Label { anchors.centerIn: parent; text: "Cancelar" }
                 }
                 Pressable {
+                    visible: !Session.replaced || !root.enabled_
                     width: 150
                     height: 34
                     filled: true

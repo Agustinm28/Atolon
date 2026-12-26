@@ -9,6 +9,7 @@ Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](
 - Quickshell 0.3 o posterior, compilado para la versión de Qt instalada
 - Plasma 6 (KWin, `libtaskmanager`, Kirigami y PowerDevil)
 - PipeWire, NetworkManager, BlueZ y power-profiles-daemon para los controles rápidos
+- Python 3, para reemplazar el panel de Plasma
 - Fuentes Inter y Material Symbols Rounded
 
 ## Uso
@@ -42,6 +43,23 @@ qs -p /ruta/a/Atolon/settings.qml    # sin la barra abierta
 
 Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
 
+### Reemplazar el panel de Plasma
+
+En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los paneles de Plasma, inicia Atolon con la sesión y le pasa la tecla Meta y las notificaciones. «Volver a Plasma» deja los paneles como estaban. El fondo, los widgets del escritorio y las ventanas no se tocan.
+
+También se puede hacer desde una terminal, incluso si la barra no abre:
+
+```sh
+python3 /ruta/a/Atolon/platform/kde/session.py replace
+python3 /ruta/a/Atolon/platform/kde/session.py restore
+```
+
+- Si Atolon no logra iniciarse, los paneles de Plasma no se tocan.
+- Antes de cada reemplazo se copia la configuración de Plasma a `~/.config/atolon/backup/`.
+- Sin panel, Plasma deja de ofrecer el historial del portapapeles y los avisos de progreso de las copias de archivos. Atolon todavía no los reemplaza.
+- Las notificaciones de apps que usan el portal, como algunas Flatpak, llegan a Atolon a partir del siguiente inicio de sesión.
+- Usa la ruta actual del repositorio: si lo movés, hay que volver a Plasma y activarlo de nuevo.
+
 ### Menú de aplicaciones
 
 - Se busca escribiendo directamente: flechas para elegir, Enter para abrir y Esc para volver o cerrar.
@@ -69,9 +87,9 @@ qs ipc -p /ruta/a/Atolon call atolon notifications false   # vuelven a Plasma
 
 - Solo un programa puede recibirlas a la vez, así que el comando reinicia `plasmashell`: el fondo y los paneles parpadean unos segundos, pero las ventanas siguen abiertas. Al devolverlas también se reinicia Atolon.
 - Si Atolon se cierra con la opción activa, no hay avisos hasta que se vuelva a abrir o se reinicie `plasmashell`.
-- Al iniciar sesión, las recibe el que arranque primero. Si Plasma se adelanta: `systemctl --user restart plasma-plasmashell`.
+- Con «Iniciar con la sesión», Atolon arranca antes que Plasma y las recibe. Si Plasma se adelanta: `systemctl --user restart plasma-plasmashell`.
 - Con «no molestar», los avisos van directo al historial, salvo los urgentes. Sobre una ventana a pantalla completa también se muestran solo los urgentes.
-- El progreso de las copias de archivos lo sigue mostrando Plasma.
+- El progreso de las copias de archivos lo sigue mostrando Plasma, mientras conserve su panel.
 
 ## Opciones principales
 
@@ -115,7 +133,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `notifications/`: avisos en pantalla y tarjetas
 - `settings.qml`, `settings/`: la ventana de configuración
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
-- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, brillo, luz nocturna y no molestar)
+- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, brillo, luz nocturna y no molestar)
 
 ## Licencia
 
