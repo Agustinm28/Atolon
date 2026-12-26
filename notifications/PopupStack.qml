@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import qs.config
+import qs.platform.kde
 import qs.services
 
 // Avisos en pantalla. La ventana tiene tamaño fijo y solo recibe el puntero
@@ -12,7 +13,8 @@ LazyLoader {
 
     // Mantiene la ventana hasta que termina la animación de salida.
     property bool lingering: false
-    readonly property bool any: Notifications.popups.length > 0
+    readonly property bool any: Notifications.popups.length > 0 || jobs.length > 0
+    readonly property var jobs: System.dnd || Notifications.panelOpen ? [] : Jobs.popups
     onAnyChanged: {
         if (any)
             lingering = true;
@@ -73,6 +75,22 @@ LazyLoader {
                 interactive: false
                 spacing: 8
                 model: ScriptModel { values: Notifications.popups }
+
+                // Las copias quedan junto al borde, antes que los avisos.
+                header: Column {
+                    width: list.width
+                    spacing: 8
+                    bottomPadding: window.onTop && root.jobs.length > 0 ? 8 : 0
+                    topPadding: !window.onTop && root.jobs.length > 0 ? 8 : 0
+                    Repeater {
+                        model: ScriptModel { values: root.jobs }
+                        JobCard {
+                            required property var modelData
+                            job: modelData
+                            width: list.width
+                        }
+                    }
+                }
 
                 add: Transition {
                     NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.animation }

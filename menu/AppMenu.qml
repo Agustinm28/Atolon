@@ -22,20 +22,7 @@ Scope {
     }
 
     // Los clics en los demás monitores también cierran el menú.
-    Variants {
-        model: Quickshell.screens.filter(s => s.name !== root.bar.screen.name)
-
-        PanelWindow {
-            required property var modelData
-            screen: modelData
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            anchors { left: true; right: true; top: true; bottom: true }
-            WlrLayershell.namespace: "atolon-menu-backdrop"
-            WlrLayershell.layer: WlrLayer.Overlay
-            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: root.close() }
-        }
-    }
+    Backdrop { except: root.bar.screen.name; onPressed: root.close() }
 
     PanelWindow {
         id: window

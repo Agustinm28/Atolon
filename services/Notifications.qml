@@ -74,6 +74,11 @@ Singleton {
             n.dismiss();
     }
 
+    Timer {
+        running: !root.enabled || loader.item !== null
+        interval: 1000
+        onTriggered: Jobs.ready = true
+    }
     LazyLoader {
         id: loader
         active: root.enabled

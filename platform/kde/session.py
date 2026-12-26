@@ -32,8 +32,11 @@ PLASMA = "plasma-plasmashell.service"
 ATOLON = "atolon.service"
 
 PANEL_PLUGINS = {"org.kde.panel", "org.kde.plasma.private.systemtray"}
-META = 0x01000022  # Qt::Key_Meta
-ACTION = ["atolon-menu.desktop", "_launch", "Atolon", "Atolon"]
+# Función del comando de Atolon, tecla de Qt, nombre de la tecla y descripción.
+SHORTCUTS = [
+    ("menu", 0x01000022, "Meta", "Menú de Atolon"),
+    ("clipboard", 0x10000056, "Meta+V", "Portapapeles de Atolon"),
+]
 
 
 class Failure(Exception):
@@ -160,41 +163,53 @@ def get_keys(action):
 
 
 def meta(on):
-    entry = APPS / ACTION[0]
-    if on:
-        write(entry, f"""[Desktop Entry]
-Type=Application
-Name=Atolon
-Comment=Abre el menú de Atolon
-Exec=qs ipc -p {quoted(ROOT)} call atolon menu
-Icon={ROOT}/assets/atolon.svg
-NoDisplay=true
-X-KDE-Shortcuts=Meta
-""")
-        previous = read_json(STATE, {}).get("metaWas", [])
-        for found in accel("globalShortcutsByKey", "(ai)(i)", 4, META, 0, 0, 0, 0)[0]:
-            # [acción, texto, componente, texto, contexto, texto, teclas, por defecto]
-            action = [found[2], found[0], found[3], found[1]]
-            if action[0] == ACTION[0]:
-                continue
-            keys = get_keys(action)
-            previous.append({"action": action, "keys": keys})
-            set_keys(action, [k for k in keys if sequence(k) != sequence([META])])
+    # Quién tenía cada tecla, para devolvérsela.
+    previous = read_json(STATE, {}).get("metaWas", [])
+    entries = [APPS / f"atolon-{name}.desktop" for name, *_ in SHORTCUTS]
+    if not on:
+        for entry, (name, key, text, title) in zip(entries, SHORTCUTS):
+            accel("doRegister", "as", 4, entry.name, "_launch", title, title)
+            set_keys([entry.name, "_launch", title, title], [])
+            accel("unregister", "ss", entry.name, "_launch")
+            entry.unlink(missing_ok=True)
         run("kbuildsycoca6", check=False)
-        accel("doRegister", "as", 4, *ACTION)
-        set_keys(ACTION, [[META]])
-        if [sequence(k) for k in get_keys(ACTION)] != [sequence([META])]:
-            raise Failure("No se pudo asignar la tecla Meta")
-        state(meta=True, metaWas=previous)
-    else:
-        accel("doRegister", "as", 4, *ACTION)
-        set_keys(ACTION, [])
-        accel("unregister", "ss", ACTION[0], ACTION[1])
-        entry.unlink(missing_ok=True)
-        run("kbuildsycoca6", check=False)
-        for old in read_json(STATE, {}).get("metaWas", []):
+        for old in previous:
             set_keys(old["action"], old["keys"])
         state(meta=False, metaWas=[])
+        return
+
+    for entry, (name, key, text, title) in zip(entries, SHORTCUTS):
+        write(entry, f"""[Desktop Entry]
+Type=Application
+Name={title}
+Exec=qs ipc -p {quoted(ROOT)} call atolon {name}
+Icon={ROOT}/assets/atolon.svg
+NoDisplay=true
+X-KDE-Shortcuts={text}
+""")
+        for found in accel("globalShortcutsByKey", "(ai)(i)", 4, key, 0, 0, 0, 0)[0]:
+            # [acción, texto, componente, texto, contexto, texto, teclas, por defecto]
+            action = [found[2], found[0], found[3], found[1]]
+            if action[0] == entry.name:
+                continue
+            keys = get_keys(action)
+            if not any(old["action"][:2] == action[:2] for old in previous):
+                previous.append({"action": action, "keys": keys})
+            set_keys(action, [k for k in keys if sequence(k) != sequence([key])])
+    state(metaWas=previous)
+    run("kbuildsycoca6", check=False)
+    for entry, (name, key, text, title) in zip(entries, SHORTCUTS):
+        ours = [entry.name, "_launch", title, title]
+        # KDE registra los accesos nuevos un momento después de crearlos.
+        for _ in range(10):
+            accel("doRegister", "as", 4, *ours)
+            set_keys(ours, [[key]])
+            time.sleep(0.3)
+            if [sequence(k) for k in get_keys(ours)] == [sequence([key])]:
+                break
+        else:
+            raise Failure(f"No se pudo asignar {text}")
+    state(meta=True)
 
 
 # --- Inicio con la sesión ---------------------------------------------------
@@ -215,7 +230,7 @@ Before={PLASMA}
 
 [Service]
 {env}ExecStart={shutil.which("qs") or "/usr/bin/qs"} -p {quoted(ROOT)}
-Restart=on-failure
+Restart=always
 RestartSec=1
 KillMode=process
 Slice=session.slice

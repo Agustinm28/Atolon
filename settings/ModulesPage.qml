@@ -10,6 +10,7 @@ Column {
         search: { title: "Buscar", icon: "search" },
         tasks: { title: "Ventanas y apps fijadas", icon: "select_window" },
         tray: { title: "Bandeja", icon: "expand_less" },
+        clipboard: { title: "Portapapeles", icon: "content_paste" },
         status: { title: "Red y volumen", icon: "tune" },
         clock: { title: "Reloj", icon: "schedule" }
     })

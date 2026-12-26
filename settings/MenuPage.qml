@@ -1,6 +1,7 @@
 import QtQuick
 import qs.components
 import qs.config
+import qs.platform.kde
 
 Column {
     id: root
@@ -37,6 +38,23 @@ Column {
                 current: Config.menu.view
                 onPicked: v => Config.menu.view = v
             }
+        }
+    }
+
+    Group {
+        title: "Portapapeles"
+        SwitchOption {
+            title: "Guardar imágenes"
+            note: "Se aplica al reiniciar Atolon"
+            checked: ClipboardHistory.saveImages
+            onToggled: v => ClipboardHistory.setOption("SaveImages", v)
+        }
+        NumberOption {
+            title: "Elementos guardados"
+            note: "Se aplica al reiniciar Atolon"
+            from: 10; to: 200; step: 10
+            value: ClipboardHistory.maxItems
+            onChanged: v => ClipboardHistory.setOption("MaxClipItems", v)
         }
     }
 

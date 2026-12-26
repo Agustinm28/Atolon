@@ -4,13 +4,18 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.bar
+import qs.clipboard
 import qs.notifications
 import qs.platform.kde
 import qs.services
 
 ShellRoot {
     // Carga el catálogo al iniciar para que el menú abra completo.
-    Component.onCompleted: Apps.list
+    // El portapapeles tiene que registrar desde el principio, no al abrirlo.
+    Component.onCompleted: {
+        Apps.list;
+        ClipboardHistory.model;
+    }
 
     Variants {
         id: bars
@@ -20,6 +25,11 @@ ShellRoot {
     }
 
     PopupStack {}
+
+    LazyLoader {
+        active: ShellState.clipboardScreen !== ""
+        ClipboardPanel { screen: Quickshell.screens.find(s => s.name === ShellState.clipboardScreen) ?? Quickshell.screens[0] }
+    }
 
     // Da tiempo a guardar la configuración y a responder el comando.
     Timer {
@@ -54,6 +64,10 @@ ShellRoot {
                 if (names.length > 0)
                     ShellState.toggleMenu(names.includes(name) ? name : names[0]);
             });
+        }
+
+        function clipboard(): void {
+            Desktop.withActiveOutput(name => ShellState.toggleClipboard(name));
         }
 
         // Reemplaza las notificaciones de Plasma o se las devuelve.

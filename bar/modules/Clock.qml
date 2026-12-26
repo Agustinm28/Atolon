@@ -47,7 +47,7 @@ Pressable {
 
         Symbol {
             visible: Notifications.enabled
-            text: System.dnd ? "notifications_paused" : Notifications.unread > 0 ? "notifications_unread" : "notifications"
+            text: Jobs.active > 0 ? "downloading" : System.dnd ? "notifications_paused" : Notifications.unread > 0 ? "notifications_unread" : "notifications"
             font.pixelSize: 18
             color: Notifications.unread > 0 && !System.dnd ? Theme.accent : Theme.text
         }

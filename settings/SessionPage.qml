@@ -19,7 +19,7 @@ Column {
                 : root.confirming && Session.replaced ? "Vuelven los paneles de Plasma como estaban, y Atolon se cierra y deja de iniciar con la sesión."
                 : root.confirming ? "Se guardan y quitan los paneles de Plasma. El fondo parpadea unos segundos; tus ventanas siguen abiertas."
                 : Session.replaced ? "Los paneles de Plasma están guardados y se pueden recuperar."
-                : "Quita los paneles de Plasma, inicia Atolon con la sesión y le pasa la tecla Meta y las notificaciones."
+                : "Quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta y Meta+V, las notificaciones y el portapapeles."
             Row {
                 spacing: 8
                 Pressable {
@@ -66,8 +66,8 @@ Column {
             onToggled: v => Session.run(["autostart", v ? "on" : "off"])
         }
         SwitchOption {
-            title: "Abrir el menú con la tecla Meta"
-            note: "Al apagarlo, la tecla vuelve a lo que tenía asignado"
+            title: "Usar las teclas Meta y Meta+V"
+            note: "Abren el menú y el portapapeles. Al apagarlo, vuelven a lo que tenían asignado"
             checked: Session.meta
             onToggled: v => Session.run(["meta", v ? "on" : "off"])
         }

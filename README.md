@@ -2,7 +2,7 @@
 
 Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
 
-**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones y la ventana de configuración.
+**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones, el portapapeles y la ventana de configuración.
 
 ## Requisitos
 
@@ -45,7 +45,7 @@ Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocup
 
 ### Reemplazar el panel de Plasma
 
-En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los paneles de Plasma, inicia Atolon con la sesión y le pasa la tecla Meta y las notificaciones. «Volver a Plasma» deja los paneles como estaban. El fondo, los widgets del escritorio y las ventanas no se tocan.
+En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta y Meta+V, las notificaciones, el historial del portapapeles y el progreso de copias. «Volver a Plasma» deja los paneles como estaban. El fondo, los widgets del escritorio y las ventanas no se tocan.
 
 También se puede hacer desde una terminal, incluso si la barra no abre:
 
@@ -56,7 +56,7 @@ python3 /ruta/a/Atolon/platform/kde/session.py restore
 
 - Si Atolon no logra iniciarse, los paneles de Plasma no se tocan.
 - Antes de cada reemplazo se copia la configuración de Plasma a `~/.config/atolon/backup/`.
-- Sin panel, Plasma deja de ofrecer el historial del portapapeles y los avisos de progreso de las copias de archivos. Atolon todavía no los reemplaza.
+- Los demás widgets del panel, como el clima o KDE Connect, no tienen equivalente en Atolon.
 - Las notificaciones de apps que usan el portal, como algunas Flatpak, llegan a Atolon a partir del siguiente inicio de sesión.
 - Usa la ruta actual del repositorio: si lo movés, hay que volver a Plasma y activarlo de nuevo.
 
@@ -89,7 +89,17 @@ qs ipc -p /ruta/a/Atolon call atolon notifications false   # vuelven a Plasma
 - Si Atolon se cierra con la opción activa, no hay avisos hasta que se vuelva a abrir o se reinicie `plasmashell`.
 - Con «Iniciar con la sesión», Atolon arranca antes que Plasma y las recibe. Si Plasma se adelanta: `systemctl --user restart plasma-plasmashell`.
 - Con «no molestar», los avisos van directo al historial, salvo los urgentes. Sobre una ventana a pantalla completa también se muestran solo los urgentes.
-- El progreso de las copias de archivos lo sigue mostrando Plasma, mientras conserve su panel.
+- El progreso de copias y descargas aparece como un aviso con botones para pausar y cancelar cuando Atolon reemplaza al panel; mientras tanto lo muestra Plasma.
+
+### Portapapeles
+
+Con el panel de Plasma reemplazado, Meta+V abre el historial, con búsqueda y elementos fijados. Es el mismo historial de Plasma (Klipper), así que se conserva al pasar de uno a otro. Elegir un elemento lo deja listo para pegar con Ctrl+V; Supr lo borra.
+
+En Configuración se puede activar el guardado de imágenes y agregar un botón a la barra (módulo `clipboard`).
+
+```sh
+qs ipc -p /ruta/a/Atolon call atolon clipboard
+```
 
 ## Opciones principales
 
@@ -109,6 +119,7 @@ qs ipc -p /ruta/a/Atolon call atolon notifications false   # vuelven a Plasma
 | `clock.time`, `clock.date`, `clock.weekStart` | Formatos del reloj y primer día de la semana |
 | `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
 | `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
+| `notifications.jobs` | Mostrar el progreso de copias y descargas |
 | `accent` | Reemplaza el color de acento del tema |
 
 ## Temas
@@ -132,8 +143,9 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `calendar/`: el panel del reloj
 - `notifications/`: avisos en pantalla y tarjetas
 - `settings.qml`, `settings/`: la ventana de configuración
+- `clipboard/`: el historial del portapapeles
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
-- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, brillo, luz nocturna y no molestar)
+- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, brillo, luz nocturna y no molestar)
 
 ## Licencia
 

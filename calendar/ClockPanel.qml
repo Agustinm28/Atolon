@@ -62,8 +62,19 @@ Column {
                 }
             }
         }
+        Repeater {
+            model: ScriptModel { values: Jobs.all }
+            JobCard {
+                required property var modelData
+                job: modelData
+                hideable: false
+                width: parent.width
+                color: Theme.surface
+                radius: Theme.radiusSmall
+            }
+        }
         Label {
-            visible: Notifications.all.length === 0
+            visible: Notifications.all.length === 0 && Jobs.all.length === 0
             width: parent.width
             height: visible ? 56 : 0
             horizontalAlignment: Text.AlignHCenter
@@ -74,7 +85,7 @@ Column {
         ListView {
             visible: count > 0
             width: parent.width
-            height: visible ? Math.min(contentHeight, root.maxHeight - calendar.height - 32 - 24 - 48) : 0
+            height: visible ? Math.min(contentHeight, Math.max(80, root.maxHeight - calendar.height - 32 - 24 - 48 - Jobs.all.length * 98)) : 0
             clip: true
             spacing: 6
             boundsBehavior: Flickable.StopAtBounds

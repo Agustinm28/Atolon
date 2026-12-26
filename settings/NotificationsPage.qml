@@ -67,6 +67,12 @@ Column {
                 onPicked: v => Config.notifications.position = v
             }
         }
+        SwitchOption {
+            title: "Progreso de copias y descargas"
+            note: Session.replaced ? "Con botones para pausar y cancelar" : "Mientras uses su panel, lo muestra Plasma"
+            checked: Config.notifications.jobs
+            onToggled: v => Config.notifications.jobs = v
+        }
         NumberOption {
             title: "Tiempo en pantalla"
             note: "Cuando la app no indica otro"

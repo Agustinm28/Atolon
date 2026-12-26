@@ -11,7 +11,7 @@ Item {
         { title: "Apariencia", icon: "palette", view: appearance },
         { title: "Barra", icon: "dock_to_bottom", view: bar },
         { title: "Módulos", icon: "widgets", view: modules },
-        { title: "Menú y reloj", icon: "apps", view: menu },
+        { title: "Menú y paneles", icon: "apps", view: menu },
         { title: "Controles rápidos", icon: "tune", view: quick },
         { title: "Notificaciones", icon: "notifications", view: notifications },
         { title: "Inicio y Plasma", icon: "rocket_launch", view: session }

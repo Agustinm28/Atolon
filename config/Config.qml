@@ -101,6 +101,8 @@ Singleton {
                 property int timeout: 6
                 property int maxPopups: 4
                 property int history: 50
+                // Progreso de copias y descargas.
+                property bool jobs: true
                 // bottom-right, bottom-left, top-right o top-left
                 property string position: "bottom-right"
             }
