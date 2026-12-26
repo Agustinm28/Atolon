@@ -29,6 +29,15 @@ Singleton {
         return "ok";
     }
 
+    // Un archivo no se puede vigilar mientras falte su carpeta: se crea al
+    // iniciar y quienes esperan archivos ahí vuelven a cargar con `ready`.
+    signal ready
+    Process {
+        running: true
+        command: ["mkdir", "-p", root.dir + "/themes"]
+        onExited: root.ready()
+    }
+
     FileView {
         path: Quickshell.env("ATOLON_CONFIG") || root.dir + "/config.json"
         blockLoading: true

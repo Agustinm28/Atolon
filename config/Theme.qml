@@ -78,6 +78,10 @@ Singleton {
         onFileChanged: reload()
     }
 
+    Connections {
+        target: Config
+        function onReady() { customFile.reload(); }
+    }
     FileView {
         id: customFile
         path: Config.dir + "/themes/" + Config.theme + ".json"

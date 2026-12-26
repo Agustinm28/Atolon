@@ -16,6 +16,7 @@ Item {
     height: 142
 
     FileView { id: bundled; path: Quickshell.shellPath("themes/" + root.name + ".json"); blockAllReads: true; printErrors: false }
+    Connections { target: Config; function onReady() { custom.reload(); } }
     FileView { id: custom; path: Config.dir + "/themes/" + root.name + ".json"; blockAllReads: true; printErrors: false; watchChanges: true; onFileChanged: reload() }
 
     Rectangle {

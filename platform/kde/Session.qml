@@ -19,7 +19,12 @@ Singleton {
         Quickshell.execDetached(["python3", Quickshell.shellPath("platform/kde/session.py")].concat(args));
     }
 
+    Connections {
+        target: Config
+        function onReady() { file.reload(); }
+    }
     FileView {
+        id: file
         path: Quickshell.env("XDG_CONFIG_HOME") ? Quickshell.env("XDG_CONFIG_HOME") + "/atolon/session.json" : Quickshell.env("HOME") + "/.config/atolon/session.json"
         blockLoading: true
         printErrors: false
