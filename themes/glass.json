@@ -1,0 +1,13 @@
+{
+  "background": "#59203040",
+  "surface": "#1fffffff",
+  "surfaceHover": "#33ffffff",
+  "surfacePressed": "#14ffffff",
+  "border": "#40ffffff",
+  "accent": "#7fe0d4",
+  "popup": "#b3203040",
+  "radius": 20,
+  "radiusSmall": 12,
+  "blur": true,
+  "animation": 220
+}

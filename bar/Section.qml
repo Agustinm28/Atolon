@@ -1,0 +1,76 @@
+import QtQuick
+import qs.config
+import qs.components
+import qs.bar.modules
+
+// Grupo de módulos (inicio, centro o fin) con fondo propio en modo islas.
+Item {
+    id: root
+
+    required property var bar
+    required property list<string> modules
+    property real maxExtent: Infinity
+
+    // Quickshell solo reconoce los imports estáticos: cada módulo se declara aquí.
+    readonly property var registry: ({ launcher, search, tasks, clock })
+    readonly property bool empty: modules.length === 0
+    readonly property bool vertical: bar.vertical
+    readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + Theme.padding * 2
+
+    width: vertical ? bar.thickness : natural
+    height: vertical ? natural : bar.thickness
+    visible: !empty
+
+    Component { id: launcher; Launcher { bar: root.bar } }
+    Component { id: search; Search { bar: root.bar } }
+    Component { id: tasks; Tasks { bar: root.bar } }
+    Component { id: clock; Clock { bar: root.bar } }
+
+    Surface {
+        anchors.fill: parent
+        visible: root.bar.mode === "islands"
+    }
+
+    Grid {
+        id: grid
+        anchors.centerIn: parent
+        columns: root.vertical ? 1 : 100
+        spacing: Theme.spacing
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
+
+        Repeater {
+            id: repeater
+            model: root.modules
+
+            Loader {
+                id: loader
+                required property string modelData
+
+                // Espacio que le queda a un módulo que puede recortarse (las tareas).
+                readonly property real available: {
+                    let used = Theme.padding * 2 + Theme.spacing * Math.max(0, repeater.count - 1);
+                    for (let i = 0; i < repeater.count; i++) {
+                        const other = repeater.itemAt(i);
+                        if (other && other !== loader)
+                            used += root.vertical ? other.height : other.width;
+                    }
+                    return Math.max(root.bar.cell, root.maxExtent - used);
+                }
+
+                sourceComponent: root.registry[modelData] ?? null
+                Component.onCompleted: {
+                    if (!sourceComponent)
+                        console.warn("Módulo desconocido:", modelData);
+                }
+
+                Binding {
+                    target: loader.item
+                    when: loader.item !== null && loader.item.maxExtent !== undefined
+                    property: "maxExtent"
+                    value: loader.available
+                }
+            }
+        }
+    }
+}
