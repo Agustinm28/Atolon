@@ -204,7 +204,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - **Tipografía:** la familia de Atolon; el tamaño se elige aparte.
 - **Íconos:** carpetas y lugares propios con el color de acento, en un tema llamado `Atolon`. El resto viene de tus íconos, en su versión clara u oscura. Los símbolos son de [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); `dev/icons.py` los vuelve a generar.
 
-Está apagado de fábrica. Al apagar una parte vuelve lo que había antes, y si se la cambia desde Plasma, Atolon lo respeta y deja de seguirla. Las apps abiertas pueden necesitar reabrirse.
+Viene todo encendido: se aplica la primera vez que inicia Atolon, que antes guarda lo que había. Al apagar una parte vuelve lo que había antes, y si se la cambia desde Plasma, Atolon lo respeta y deja de seguirla. Las apps abiertas pueden necesitar reabrirse.
 
 La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto de las apps. Esos cambios son los mismos que haría Plasma y no se deshacen solos.
 

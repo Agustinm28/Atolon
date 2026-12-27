@@ -19,6 +19,8 @@ Singleton {
         accentText: Theme.accentText.toString(), attention: Theme.attention.toString()
     })
     property bool following: false
+    // La primera vez que se usa Atolon, se enciende solo.
+    property bool started: false
 
     function command(args: var): var {
         return ["python3", Quickshell.shellPath("platform/kde/colors.py")].concat(args);
@@ -40,8 +42,9 @@ Singleton {
         onTriggered: {
             if (updater.running)
                 restart();
-            else if (root.active) {
-                updater.command = root.command(["update", root.colors]);
+            else if (root.active || !root.started) {
+                updater.command = root.command([root.started ? "update" : "start", root.colors]);
+                root.started = true;
                 updater.running = true;
             }
         }

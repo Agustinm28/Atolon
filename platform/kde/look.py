@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Aspecto de las apps y del escritorio de Plasma.
 
-Uso: look.py on|update ESTILO [PARTE…] | off [PARTE…] | info
+Uso: look.py on|update|start ESTILO [PARTE…] | off [PARTE…] | info
      look.py icons|cursor|cursorsize|font|fontsize|mono|wallpaper VALOR
 
 ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity,
 accent y dark. PARTE es fonts, icons, shape u opacity; sin partes, todas las disponibles.
 on guarda lo que había y aplica el estilo; update lo pone al día en las partes
-encendidas; off devuelve lo anterior. info describe lo que se puede elegir.
+encendidas; start es on la primera vez y update después, para no volver a encender
+lo que se apagó; off devuelve lo anterior. info describe lo que se puede elegir.
 """
 import fcntl
 import hashlib
@@ -372,7 +373,7 @@ def main(args):
     if args == ["info"]:
         print(json.dumps(info()))
         return 0
-    if len(args) >= 2 and args[0] in ("on", "update") and known(args[2:]):
+    if len(args) >= 2 and args[0] in ("on", "update", "start") and known(args[2:]):
         action = lambda: {"on": on, "update": update}[args[0]](json.loads(args[1]), args[2:])
     elif args and args[0] == "off" and known(args[1:]):
         action = lambda: off(args[1:])
@@ -385,6 +386,8 @@ def main(args):
     # De a uno: la barra y la configuración pueden pedir cambios a la vez.
     with open(STATE.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if args[0] == "start":
+            args = ["update" if STATE.exists() else "on", *args[1:]]
         quiet = args[0] == "update"
         if not quiet:
             state(busy=True, error="")

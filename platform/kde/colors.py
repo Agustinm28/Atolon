@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Lleva los colores de Atolon a las apps y ventanas de Plasma.
 
-Uso: colors.py on|update COLORES | off
+Uso: colors.py on|update|start COLORES | off
 
 COLORES es un JSON con los colores del tema. on guarda el esquema actual y aplica
 el de Atolon; update lo pone al día si sigue en uso; off devuelve el anterior.
+start es on la primera vez y update después, para no volver a encender lo que se apagó.
 Plasma se encarga de pasar los colores a las apps GTK.
 """
 import fcntl
@@ -223,7 +224,7 @@ def off():
 
 
 def main(args):
-    if len(args) == 2 and args[0] in ("on", "update"):
+    if len(args) == 2 and args[0] in ("on", "update", "start"):
         action = lambda: {"on": on, "update": update}[args[0]](json.loads(args[1]))
     elif args == ["off"]:
         action = off
@@ -234,6 +235,8 @@ def main(args):
     # De a uno: la barra y la configuración pueden pedir cambios a la vez.
     with open(STATE.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if args[0] == "start":
+            args = ["update" if STATE.exists() else "on", *args[1:]]
         if args[0] != "update":
             state(busy=True, error="")
         try:

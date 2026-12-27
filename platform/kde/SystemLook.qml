@@ -47,6 +47,8 @@ Singleton {
     }
 
     property bool watching: false
+    // La primera vez que se usa Atolon, se enciende solo.
+    property bool started: false
     onStyleChanged: if (watching) settle.restart()
     // Cada cambio reescribe el archivo, también los que hace la barra.
     Timer {
@@ -61,8 +63,9 @@ Singleton {
         onTriggered: {
             if (updater.running)
                 restart();
-            else if (root.following) {
-                updater.command = root.command(["update", root.style]);
+            else if (root.following || !root.started) {
+                updater.command = root.command([root.started ? "update" : "start", root.style]);
+                root.started = true;
                 updater.running = true;
             }
         }
