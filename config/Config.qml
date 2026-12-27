@@ -21,6 +21,7 @@ Singleton {
     property alias tray: adapter.tray
     property alias quick: adapter.quick
     property alias notifications: adapter.notifications
+    property alias scroll: adapter.scroll
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -58,6 +59,12 @@ Singleton {
             property string theme: "windows11"
             // Vacío: usa el color de acento del tema.
             property string accent: ""
+
+            property JsonObject scroll: JsonObject {
+                // Píxeles por paso de la rueda y multiplicador, también para el panel táctil.
+                property int step: 160
+                property real speed: 1
+            }
 
             property JsonObject bar: JsonObject {
                 property string mode: "pill"

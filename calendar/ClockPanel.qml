@@ -83,6 +83,9 @@ Column {
             color: Theme.textMuted
         }
         ListView {
+            id: history
+            // Dentro de la lista: su contenedor es una columna que la acomodaría.
+            Scroller { view: history; host: history }
             visible: count > 0
             width: parent.width
             height: visible ? Math.min(contentHeight, Math.max(80, root.maxHeight - calendar.height - 32 - 24 - 48 - Jobs.all.length * 98)) : 0

@@ -111,6 +111,7 @@ Column {
                 SliderRow {
                     x: 8
                     width: parent.width - 20
+                    wheel: false
                     icon: Audio.icon(value, dimmed)
                     value: Sound.level(stream.item)
                     dimmed: stream.item.muted

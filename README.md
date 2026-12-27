@@ -2,7 +2,7 @@
 
 Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
 
-**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones, el portapapeles y la ventana de configuración, que también maneja el sonido y las pantallas.
+**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones, el portapapeles y la ventana de configuración, que también maneja el sonido, las pantallas, la red, el Bluetooth y la energía.
 
 ## Requisitos
 
@@ -43,9 +43,12 @@ qs -p /ruta/a/Atolon/settings.qml    # sin la barra abierta
 
 Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
 
-#### Sonido y pantallas
+#### Sistema
 
 - **Sonido:** salida y entrada predeterminadas, volumen, conector, prueba de altavoces y nivel del micrófono, volumen y salida de cada aplicación, perfil de cada dispositivo y teclas de volumen.
+- **Red:** estado y datos de la conexión, Wi-Fi, modo avión y conexiones guardadas (VPN incluidas) con dirección IP y DNS.
+- **Bluetooth:** vincular, conectar y olvidar dispositivos, batería y visibilidad.
+- **Energía:** modo de energía, tiempos para atenuar, apagar la pantalla, suspender y bloquear, y botón de encendido.
 - **Pantallas:** posición (arrastrando los monitores), pantalla principal, resolución, frecuencia, escala, orientación, frecuencia variable y HDR. Los cambios se deshacen solos si no se confirman en 15 segundos o si se cierra la ventana.
 
 Usan los mismos servicios que Plasma, así que los cambios valen para todo el sistema. Para lo menos frecuente, cada página abre la Configuración de Plasma.
@@ -129,6 +132,8 @@ qs ipc -p /ruta/a/Atolon call atolon clipboard
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
 | `accent` | Reemplaza el color de acento del tema |
 
+La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
+
 ## Temas
 
 Un tema es un JSON en `themes/` con los valores que cambian respecto de la base definida en `config/Theme.qml`. Para modificar uno sin tocar el repositorio, o crear uno nuevo, se usa `~/.config/atolon/themes/<nombre>.json`:
@@ -152,7 +157,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - `settings.qml`, `settings/`: la ventana de configuración
 - `clipboard/`: el historial del portapapeles
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
-- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, brillo, luz nocturna y no molestar)
+- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)
 
 ## Licencia
 

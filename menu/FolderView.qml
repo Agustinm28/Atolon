@@ -52,6 +52,8 @@ Item {
     }
 
     GridView {
+        id: apps
+        Scroller { view: apps; inset: -14 }
         anchors.fill: parent
         anchors.topMargin: 44
         clip: true

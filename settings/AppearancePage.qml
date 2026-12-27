@@ -141,6 +141,13 @@ Column {
             value: Theme.animation
             onChanged: v => Theme.setToken("animation", v)
         }
+        NumberOption {
+            title: "Velocidad de desplazamiento"
+            note: "De la rueda y del panel táctil, en los menús y paneles de Atolon"
+            from: 50; to: 300; step: 10; unit: " %"
+            value: Math.round(Config.scroll.speed * 100)
+            onChanged: v => Config.scroll.speed = v / 100
+        }
         Option {
             title: "Restablecer el tema"
             note: "Quita los ajustes que hiciste sobre este tema"

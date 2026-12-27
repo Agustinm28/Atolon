@@ -6,9 +6,21 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property var list: DesktopEntries.applications.values
+    // El catálogo avisa app por app mientras se lee. La lista se arma una sola
+    // vez al terminar, y solo si cambió: si no, los menús volverían al principio.
+    property var list: []
+    readonly property var scanned: DesktopEntries.applications.values
         .filter(e => !e.noDisplay && e.name)
         .sort((a, b) => a.name.localeCompare(b.name))
+    onScannedChanged: settle.restart()
+    Timer {
+        id: settle
+        interval: 100
+        onTriggered: {
+            if (root.scanned.length !== root.list.length || root.scanned.some((e, i) => e !== root.list[i]))
+                root.list = root.scanned;
+        }
+    }
     readonly property var byId: {
         const map = {};
         for (const e of list)

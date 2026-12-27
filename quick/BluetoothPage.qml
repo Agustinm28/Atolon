@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Bluetooth
 import qs.components
 import qs.config
 import qs.platform.kde
@@ -10,25 +9,13 @@ DetailPage {
 
     signal done
 
-    function symbol(device: var): string {
-        const i = device.icon;
-        return i.includes("head") ? "headphones" : i.includes("audio") ? "speaker" : i.includes("mouse") ? "mouse"
-            : i.includes("keyboard") ? "keyboard" : i.includes("gaming") ? "sports_esports" : i.includes("phone") ? "smartphone" : "bluetooth";
-    }
-    function note(device: var): string {
-        if (device.pairing) return "Vinculando…";
-        if (device.state === BluetoothDeviceState.Connecting) return "Conectando…";
-        if (device.connected) return "Conectado" + (device.batteryAvailable ? " · " + Math.round(device.battery * 100) + " %" : "");
-        return device.paired ? "Vinculado" : "";
-    }
-
     title: "Bluetooth"
     switchable: true
     checked: Connectivity.bluetoothOn
     onToggled: Connectivity.setBluetooth(!Connectivity.bluetoothOn)
     settingsText: "Más opciones de Bluetooth"
     onSettings: {
-        Desktop.openSettings("kcm_bluetooth");
+        Desktop.openAtolonSettings("bluetooth");
         done();
     }
 
@@ -56,9 +43,9 @@ DetailPage {
         DetailRow {
             required property var modelData
             highlighted: modelData.connected
-            icon: root.symbol(modelData)
+            icon: Connectivity.deviceIcon(modelData)
             title: modelData.name
-            note: root.note(modelData)
+            note: Connectivity.deviceNote(modelData)
             onClicked: {
                 if (modelData.connected)
                     modelData.disconnect();

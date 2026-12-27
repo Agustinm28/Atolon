@@ -141,6 +141,7 @@ Scope {
                 spacing: 4
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: 0
+                Scroller { view: list; inset: -12 }
 
                 model: KSortFilterProxyModel {
                     id: proxy

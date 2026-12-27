@@ -19,6 +19,7 @@ Option {
         spacing: 8
         Slider {
             width: 200
+            wheel: false
             value: (root.value - root.from) / (root.to - root.from)
             step: root.step / (root.to - root.from)
             onMoved: v => {

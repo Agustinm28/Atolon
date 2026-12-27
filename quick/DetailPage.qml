@@ -52,6 +52,7 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        Scroller { view: list; inset: -8 }
         Column { id: column; width: list.width }
     }
     Pressable {

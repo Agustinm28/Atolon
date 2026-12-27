@@ -30,6 +30,9 @@ ListView {
     model: Apps.search(query, 30).map(entry => ({ entry })).concat([{ entry: null }])
     onModelChanged: currentIndex = 0
 
+    // El contenedor es un Loader del mismo tamaño.
+    Scroller { view: root; inset: -14 }
+
     delegate: AppTile {
         id: tile
         required property var modelData

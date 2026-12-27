@@ -34,6 +34,17 @@ Singleton {
         const s = strength > 1 ? strength / 100 : strength;
         return s > 0.75 ? "signal_wifi_4_bar" : s > 0.5 ? "network_wifi_3_bar" : s > 0.25 ? "network_wifi_2_bar" : "network_wifi_1_bar";
     }
+    function deviceIcon(device: var): string {
+        const i = device.icon;
+        return i.includes("head") ? "headphones" : i.includes("audio") ? "speaker" : i.includes("mouse") ? "mouse"
+            : i.includes("keyboard") ? "keyboard" : i.includes("gaming") ? "sports_esports" : i.includes("phone") ? "smartphone" : "bluetooth";
+    }
+    function deviceNote(device: var): string {
+        if (device.pairing) return "Vinculando…";
+        if (device.state === BluetoothDeviceState.Connecting) return "Conectando…";
+        if (device.connected) return "Conectado" + (device.batteryAvailable ? " · " + Math.round(device.battery * 100) + " %" : "");
+        return device.paired ? "Vinculado" : "";
+    }
     function setWifi(on: bool): void {
         Networking.wifiEnabled = on;
     }

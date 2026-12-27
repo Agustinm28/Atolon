@@ -91,11 +91,13 @@ Grid {
     Component {
         id: menu
         Flickable {
+            id: scroll
             width: 260
             height: Math.min(contentHeight, popup.canvas.height - Theme.padding * 2)
             contentHeight: trayMenu.height
             clip: true
             boundsBehavior: Flickable.StopAtBounds
+            Scroller { view: scroll; host: scroll }
 
             TrayMenu {
                 id: trayMenu

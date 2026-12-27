@@ -10,6 +10,8 @@ Item {
     property bool dimmed: false
     property real step: 0.05
     property real held: -1
+    // Desactivado, la rueda sigue de largo y desplaza la página.
+    property bool wheel: true
     readonly property real shown: Math.max(0, Math.min(1, held >= 0 ? held : value))
 
     signal moved(real value)
@@ -62,6 +64,12 @@ Item {
         onPressed: event => root.push(at(event.x))
         onPositionChanged: event => { if (pressed) root.push(at(event.x)); }
         onReleased: release.restart()
-        onWheel: event => root.push(root.shown + (event.angleDelta.y > 0 ? root.step : -root.step))
+        onWheel: event => {
+            if (!root.wheel) {
+                event.accepted = false;
+                return;
+            }
+            root.push(root.shown + (event.angleDelta.y > 0 ? root.step : -root.step));
+        }
     }
 }

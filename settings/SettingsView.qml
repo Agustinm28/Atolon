@@ -26,7 +26,10 @@ Item {
         { title: "Notificaciones", icon: "notifications", view: notifications },
         { title: "Inicio y Plasma", icon: "rocket_launch", view: session },
         { id: "sound", title: "Sonido", icon: "volume_up", view: sound, group: "Sistema" },
-        { id: "displays", title: "Pantallas", icon: "monitor", view: displays, footer: displaysFooter }
+        { id: "displays", title: "Pantallas", icon: "monitor", view: displays, footer: displaysFooter },
+        { id: "network", title: "Red", icon: "lan", view: network },
+        { id: "bluetooth", title: "Bluetooth", icon: "bluetooth", view: bluetooth },
+        { id: "power", title: "Energía", icon: "bolt", view: power }
     ]
 
     Component { id: appearance; AppearancePage {} }
@@ -38,43 +41,56 @@ Item {
     Component { id: session; SessionPage {} }
     Component { id: sound; SoundPage {} }
     Component { id: displays; DisplaysPage {} }
+    Component { id: network; NetworkPage {} }
+    Component { id: bluetooth; BluetoothPage {} }
+    Component { id: power; PowerPage {} }
     Component { id: displaysFooter; DisplaysFooter {} }
 
-    Column {
-        id: side
+    Flickable {
+        id: nav
         x: 12
         y: 16
         width: 216
-        spacing: 2
+        height: parent.height - y - 64
+        contentHeight: side.height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Scroller { view: nav; inset: -11 }
 
-        Repeater {
-            model: root.pages.length
-            Column {
-                id: entry
-                required property int index
-                readonly property var info: root.pages[index]
-                Label {
-                    visible: text !== ""
-                    x: 12
-                    height: 30
-                    verticalAlignment: Text.AlignVCenter
-                    text: entry.info.group ?? ""
-                    color: Theme.textMuted
-                    font.weight: Font.DemiBold
-                }
-                NavItem {
-                    width: side.width
-                    icon: entry.info.icon
-                    text: entry.info.title
-                    highlighted: root.page === entry.index
-                    onClicked: root.open(entry.index)
+        Column {
+            id: side
+            width: 216
+            spacing: 2
+
+            Repeater {
+                model: root.pages.length
+                Column {
+                    id: entry
+                    required property int index
+                    readonly property var info: root.pages[index]
+                    Label {
+                        visible: text !== ""
+                        x: 12
+                        height: 30
+                        verticalAlignment: Text.AlignVCenter
+                        text: entry.info.group ?? ""
+                        color: Theme.textMuted
+                        font.weight: Font.DemiBold
+                    }
+                    NavItem {
+                        width: side.width
+                        icon: entry.info.icon
+                        text: entry.info.title
+                        highlighted: root.page === entry.index
+                        onClicked: root.open(entry.index)
+                    }
                 }
             }
         }
     }
     NavItem {
         x: 12
-        y: parent.height - height - 16
+        y: parent.height - height - 12
         width: side.width
         icon: "settings"
         text: "Configuración del sistema"
@@ -110,6 +126,8 @@ Item {
         contentHeight: body.height + 48
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
+        Scroller { view: scroll; inset: 2 }
 
         Column {
             id: body

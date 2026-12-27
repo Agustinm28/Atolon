@@ -10,6 +10,8 @@ Option {
     property int fieldWidth: 180
     // Devuelve si el texto se puede guardar.
     property var accepts: text => true
+    // Avisa con cada tecla, aunque no sea válido: decide quien lo usa.
+    property bool live: false
     signal edited(string value)
 
     Rectangle {
@@ -34,8 +36,9 @@ Option {
             selectionColor: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize
+            onTextEdited: if (root.live) root.edited(text)
             onEditingFinished: {
-                if (text !== root.value && root.accepts(text))
+                if (!root.live && text !== root.value && root.accepts(text))
                     root.edited(text);
                 // Escribir rompe el enlace con el valor guardado.
                 text = Qt.binding(() => root.value);

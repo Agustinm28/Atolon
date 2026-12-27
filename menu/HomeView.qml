@@ -25,6 +25,8 @@ ListView {
     property bool scrolled: false
     onMovementEnded: scrolled = !atYBeginning
 
+    Scroller { view: root; inset: -14; onScrolled: root.scrolled = true }
+
     header: Column {
         width: root.width
         onHeightChanged: if (!root.scrolled) Qt.callLater(root.positionViewAtBeginning)

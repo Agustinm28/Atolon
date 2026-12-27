@@ -32,6 +32,7 @@ Column {
         SliderRow {
             x: 8
             width: parent.width - 20
+            wheel: false
             icon: root.input ? (dimmed ? "mic_off" : "mic") : Audio.icon(value, dimmed)
             value: Sound.level(root.device)
             dimmed: root.device.muted

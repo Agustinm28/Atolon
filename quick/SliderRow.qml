@@ -7,6 +7,7 @@ Item {
 
     property alias value: slider.value
     property alias dimmed: slider.dimmed
+    property alias wheel: slider.wheel
     property string icon: ""
     property bool expandable: false
 
