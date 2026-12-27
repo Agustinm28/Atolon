@@ -12,22 +12,40 @@ Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](
 - Python 3, para reemplazar el panel de Plasma
 - Fuentes Inter y Material Symbols Rounded
 
-## Uso
+## Instalación
 
 ```sh
-/ruta/a/Atolon/bin/atolon
+git clone https://github.com/Agustinm28/Atolon.git
+cd Atolon
+./install.sh
 ```
 
-La configuración se crea en `~/.config/atolon/config.json` y los cambios se aplican al guardar. Para usar otro archivo: `ATOLON_CONFIG=/ruta/config.json bin/atolon`
+Revisa las dependencias y, si falta alguna, muestra el comando para instalarla. Copia Atolon a `~/.local/share/atolon` y agrega el comando `atolon`, sin permisos de administrador. No cambia el panel de Plasma hasta que se lo pidas:
+
+```sh
+atolon            # lo prueba junto al panel de Plasma
+atolon replace    # reemplaza el panel de Plasma
+atolon restore    # vuelve a Plasma
+```
+
+Para actualizar, `git pull` y otra vez `./install.sh`. Para quitarlo, `./install.sh --uninstall`: devuelve los paneles de Plasma y conserva los ajustes en `~/.config/atolon`.
+
+En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packaging/arch`. Antes de quitarlo con pacman hay que ejecutar `atolon restore`.
+
+## Uso
+
+Sin instalar, el mismo comando está en `bin/atolon`.
+
+La configuración se crea en `~/.config/atolon/config.json` y los cambios se aplican al guardar. Para usar otro archivo: `ATOLON_CONFIG=/ruta/config.json atolon`
 
 También se puede cambiar desde la terminal:
 
 ```sh
-bin/atolon mode islands     # pill, islands, full
-bin/atolon position top     # bottom, top, left, right
-bin/atolon theme glass      # atolon, glass, sand
-bin/atolon autohide false
-bin/atolon menu             # abre o cierra el menú
+atolon mode islands     # pill, islands, full
+atolon position top     # bottom, top, left, right
+atolon theme glass      # atolon, glass, sand
+atolon autohide false
+atolon menu             # abre o cierra el menú
 ```
 
 El último comando sirve para asignar el menú a un atajo de teclado desde la Configuración de Plasma.
@@ -37,7 +55,7 @@ El último comando sirve para asignar el menú a un atajo de teclado desde la Co
 Se abre con el engranaje del menú, con el clic derecho en el botón de inicio o en una parte vacía de la barra, o por comando:
 
 ```sh
-bin/atolon settings
+atolon settings
 ```
 
 Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
@@ -61,15 +79,15 @@ En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los panele
 También se puede hacer desde una terminal, incluso si la barra no abre:
 
 ```sh
-python3 /ruta/a/Atolon/platform/kde/session.py replace
-python3 /ruta/a/Atolon/platform/kde/session.py restore
+atolon replace
+atolon restore
 ```
 
 - Si Atolon no logra iniciarse, los paneles de Plasma no se tocan.
 - Antes de cada reemplazo se copia la configuración de Plasma a `~/.config/atolon/backup/`.
 - Los demás widgets del panel, como el clima o KDE Connect, no tienen equivalente en Atolon.
 - Las notificaciones de apps que usan el portal, como algunas Flatpak, llegan a Atolon a partir del siguiente inicio de sesión.
-- Usa la ruta actual del repositorio: si lo movés, hay que volver a Plasma y activarlo de nuevo.
+- Sin instalar, usa la ruta actual del repositorio: si lo movés, hay que volver a Plasma y activarlo de nuevo.
 
 ### Menú de aplicaciones
 
@@ -96,8 +114,8 @@ Aparece sobre la barra al usar las teclas de volumen o del micrófono, y con la 
 El clic en el reloj abre el calendario. De forma opcional, Atolon también puede recibir las notificaciones en lugar de Plasma, con avisos en pantalla e historial en ese mismo panel:
 
 ```sh
-bin/atolon notifications true    # las recibe Atolon
-bin/atolon notifications false   # vuelven a Plasma
+atolon notifications true    # las recibe Atolon
+atolon notifications false   # vuelven a Plasma
 ```
 
 - Solo un programa puede recibirlas a la vez, así que el comando reinicia `plasmashell`: el fondo y los paneles parpadean unos segundos, pero las ventanas siguen abiertas. Al devolverlas también se reinicia Atolon.
@@ -113,7 +131,7 @@ Con el panel de Plasma reemplazado, Meta+V abre el historial, con búsqueda y el
 En Configuración se puede activar el guardado de imágenes y agregar un botón a la barra (módulo `clipboard`).
 
 ```sh
-bin/atolon clipboard
+atolon clipboard
 ```
 
 ## Opciones principales
@@ -180,6 +198,8 @@ Está apagado de fábrica. Al apagarlo vuelven los colores anteriores, y si se e
 
 ## Estructura
 
+- `bin/atolon`: el lanzador
+- `install.sh`, `packaging/`: instalador y paquete para Arch
 - `config/`: preferencias, tokens de diseño, medidas de la barra e idioma
 - `i18n/`: traducciones; la clave de cada texto es el original en español
 - `components/`: piezas visuales comunes

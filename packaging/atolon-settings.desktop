@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Atolon settings
+Name[es]=Configuración de Atolon
+Comment=Themes, taskbar, menu and notifications
+Comment[es]=Temas, barra, menú y notificaciones
+Exec=atolon settings
+Icon=atolon
+Categories=Settings;

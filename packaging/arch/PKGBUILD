@@ -1,0 +1,38 @@
+pkgname=atolon-git
+pkgver=r0
+pkgrel=1
+pkgdesc="Customizable shell for KDE Plasma: taskbar, app menu, quick settings and notifications"
+arch=(any)
+url="https://github.com/Agustinm28/Atolon"
+license=(GPL-3.0-only)
+depends=(
+    'quickshell>=0.3' kwin plasma-workspace plasma-pa powerdevil kpipewire kirigami
+    kitemmodels kcoreaddons kconfig kde-cli-tools libkscreen systemsettings
+    qt6-declarative qt6-tools networkmanager python inter-font ttf-material-symbols-variable
+)
+makedepends=(git)
+optdepends=(
+    'bluez: Bluetooth controls'
+    'power-profiles-daemon: power modes'
+    'plasma-systemmonitor: system monitor shortcut'
+)
+provides=(atolon)
+conflicts=(atolon)
+install=atolon.install
+source=("$pkgname::git+$url.git")
+sha256sums=(SKIP)
+
+pkgver() {
+    cd "$pkgname"
+    printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+    cd "$pkgname"
+    ./install.sh --stage "$pkgdir/usr/share/atolon"
+    install -d "$pkgdir/usr/bin"
+    ln -s /usr/share/atolon/bin/atolon "$pkgdir/usr/bin/atolon"
+    install -Dm644 assets/atolon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/atolon.svg"
+    install -Dm644 packaging/atolon-settings.desktop -t "$pkgdir/usr/share/applications"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

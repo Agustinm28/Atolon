@@ -2,7 +2,8 @@
 # Inicia Atolon, abre su configuración o le envía una orden.
 #   atolon                    la barra
 #   atolon settings [página]  la configuración; si ya está abierta, la trae al frente
-#   atolon theme glass        cualquier orden del README
+#   atolon theme glass        cualquier orden de la barra: theme, mode, position, menu…
+#   atolon replace | restore  reemplaza el panel de Plasma, o lo devuelve
 root=$(dirname "$(dirname "$(readlink -f "$0")")")
 qs=$(command -v qs || echo /usr/bin/qs)
 
@@ -28,6 +29,12 @@ case "$1" in
         "$qs" ipc -p "$root/settings.qml" call settings open "$2" >/dev/null 2>&1 && exit
         export ATOLON_PAGE="$2"
         start atolon-settings -p "$root/settings.qml"
+        ;;
+    replace | restore | status)
+        exec python3 -B "$root/platform/kde/session.py" "$1"
+        ;;
+    help | -h | --help)
+        sed -n '2,6s/^# \{0,1\}//p' "$0"
         ;;
     *)
         exec "$qs" ipc -p "$root" call atolon "$@"

@@ -1,0 +1,11 @@
+post_install() {
+    echo "Run 'atolon' to try it next to the Plasma panel, or 'atolon replace' to use it instead."
+}
+
+post_upgrade() {
+    echo "To load the new version: systemctl --user restart atolon.service"
+}
+
+pre_remove() {
+    echo "If Atolon replaced your Plasma panel, run 'atolon restore' as your user before removing it."
+}

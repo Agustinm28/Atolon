@@ -2,9 +2,11 @@
 """Integra Atolon con la sesión de Plasma.
 
 Uso: session.py status | replace | restore | autostart on|off | meta on|off
+                | register | unregister
 
 replace quita los paneles de Plasma, los guarda y deja a Atolon en su lugar;
 restore los devuelve. Los fondos y widgets del escritorio no se tocan.
+register y unregister son para el instalador.
 """
 import json
 import os
@@ -254,6 +256,46 @@ Categories=Settings;
     systemctl("daemon-reload")
 
 
+def foreign():
+    """El lanzador de otra copia de Atolon, si es la que está en uso."""
+    found = re.search(r'(?m)^ExecStart=(.*)$', UNIT.read_text()) if UNIT.exists() else None
+    if not found or str(ROOT) + "/" in found[1].replace('"', "/"):
+        return None
+    used = any(systemctl(ask, ATOLON, check=False).stdout.strip() == yes
+               for ask, yes in (("is-enabled", "enabled"), ("is-active", "active")))
+    return found[1] if used else None
+
+
+def register():
+    other = foreign()
+    if other:
+        print(f"Otra copia de Atolon está en uso y sigue a cargo de la sesión: {other}")
+        return
+    install()
+    if systemctl("is-active", ATOLON, check=False).stdout.strip() == "active":
+        systemctl("restart", ATOLON)
+
+
+def unregister():
+    if foreign():
+        return
+    if SAVED.exists():
+        restore()
+    else:
+        systemctl("stop", ATOLON, check=False)
+        run("qs", "kill", "-p", str(ROOT), check=False)
+        if state()["autostart"]:
+            autostart(False)
+        if state()["meta"]:
+            meta(False)
+    if read_json(STORE / "colors.json", {}).get("active"):
+        run(sys.executable, str(ROOT / "platform/kde/colors.py"), "off")
+    # autostart(False) deja la unidad para poder volver a activarla.
+    UNIT.unlink(missing_ok=True)
+    (APPS / "atolon-settings.desktop").unlink(missing_ok=True)
+    systemctl("daemon-reload")
+
+
 def autostart(on):
     if on:
         install()
@@ -365,6 +407,7 @@ def main(args):
         print(json.dumps(state(), indent=4))
         return 0
     actions = {("replace",): replace, ("restore",): restore,
+               ("register",): register, ("unregister",): unregister,
                ("autostart", "on"): lambda: autostart(True), ("autostart", "off"): lambda: autostart(False),
                ("meta", "on"): lambda: meta(True), ("meta", "off"): lambda: meta(False)}
     action = actions.get(tuple(args))
