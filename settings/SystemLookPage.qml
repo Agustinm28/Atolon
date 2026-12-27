@@ -64,6 +64,14 @@ Column {
                 onToggled: v => SystemLook.set(v, ["shape"])
             }
             Follow {
+                title: I18n.tr("Barras de título")
+                about: I18n.tr("Más livianas: sin el ícono de la app y con botones sin fondo")
+                possible: root.can.header ?? true
+                needs: I18n.tr("Necesita los bordes Klassy")
+                checked: SystemLook.header
+                onToggled: v => SystemLook.set(v, ["header"])
+            }
+            Follow {
                 title: I18n.tr("Transparencia")
                 about: I18n.tr("La de los menús, las barras y el panel lateral de las apps")
                 possible: root.can.opacity ?? true

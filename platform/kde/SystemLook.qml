@@ -12,12 +12,13 @@ Singleton {
     readonly property alias fonts: adapter.fonts
     readonly property alias icons: adapter.icons
     readonly property alias shape: adapter.shape
+    readonly property alias header: adapter.header
     readonly property alias opacity: adapter.opacity
     readonly property alias busy: adapter.busy
     readonly property alias error: adapter.error
     // Cambia cada vez que se cambian los íconos.
     readonly property alias redrawn: adapter.redrawn
-    readonly property bool following: fonts || icons || shape || opacity
+    readonly property bool following: fonts || icons || shape || header || opacity
     // Lo que se puede elegir y lo que está en uso; null hasta que se pide con load().
     property var info: null
 
@@ -106,6 +107,7 @@ Singleton {
             property bool fonts: false
             property bool icons: false
             property bool shape: false
+            property bool header: false
             property bool opacity: false
             property bool busy: false
             property string error: ""

@@ -5,7 +5,7 @@ Uso: look.py on|update|start ESTILO [PARTE…] | off [PARTE…] | info
      look.py icons|cursor|cursorsize|font|fontsize|mono|wallpaper VALOR
 
 ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity,
-accent y dark. PARTE es fonts, icons, shape u opacity; sin partes, todas las disponibles.
+accent y dark. PARTE es fonts, icons, shape, header u opacity; sin partes, todas las disponibles.
 on guarda lo que había y aplica el estilo; update lo pone al día en las partes
 encendidas; start es on la primera vez y update después, para no volver a encender
 lo que se apagó; off devuelve lo anterior. info describe lo que se puede elegir.
@@ -24,7 +24,9 @@ import icons  # noqa: E402
 from colors import CONFIG, DATA, HOME, Failure, light, parse, run  # noqa: E402
 
 STATE = CONFIG / "atolon/look.json"
-PARTS = ["fonts", "icons", "shape", "opacity"]
+PARTS = ["fonts", "icons", "shape", "header", "opacity"]
+# Valor que está escrito pero vacío, distinto de uno que falta.
+EMPTY = "<empty>"
 OWN_ICONS = DATA / "icons" / icons.NAME
 ICON_DIRS = [HOME / ".icons", DATA / "icons", Path("/usr/share/icons")]
 WALLPAPER_DIRS = [DATA / "wallpapers", Path("/usr/share/wallpapers")]
@@ -40,6 +42,9 @@ def get(file, group, key):
 
 
 def put(file, group, key, value):
+    if value == EMPTY:
+        run("kwriteconfig6", "--notify", "--file", file, "--group", group, "--key", key, "")
+        return
     # Sin valor, quita la clave y vuelve el de fábrica.
     run("kwriteconfig6", "--notify", "--file", file, "--group", group, "--key", key, *([str(value)] if value != "" else ["--delete", ""]))
 
@@ -73,7 +78,7 @@ def klassy():
 
 def available():
     style = darkly()
-    return {"fonts": True, "icons": True, "shape": style or klassy(), "opacity": style}
+    return {"fonts": True, "icons": True, "shape": style or klassy(), "header": klassy(), "opacity": style}
 
 
 def font(group, key):
@@ -103,6 +108,29 @@ def variant(name, dark):
     return next((option for option in options if installed(option)), name)
 
 
+def header():
+    """Barra de título: liviana, con el fondo de los botones solo bajo el puntero."""
+    rc, kwin = "klassy/klassyrc", "org.kde.kdecoration2"
+    saved = {item[2]: item[3] for item in state()["previous"].get("header", [])}
+
+    def buttons(key, usual):
+        # Se conserva de qué lado están; salen el ícono de la app y los menos usados.
+        now = saved.get(key, current("header", "kwinrc", kwin, key)) or usual
+        return "".join(b for b in now.replace(EMPTY, "") if b not in "MSH") or EMPTY
+
+    return [("kwinrc", kwin, "ButtonsOnLeft", buttons("ButtonsOnLeft", "MS")),
+            ("kwinrc", kwin, "ButtonsOnRight", buttons("ButtonsOnRight", "HIAX")),
+            (rc, "Windeco", "ButtonIconStyle", "CairnCentered"),
+            (rc, "Windeco", "BoldButtonIcons", "Fine"),
+            (rc, "Windeco", "ButtonShape", "SmallRoundedSquare"),
+            (rc, "Windeco", "BoldTitle", "false"),
+            (rc, "Windeco", "DrawTitleBarSeparator", "false"),
+            (rc, "ButtonSizing", "ScaleBackgroundPercent", "130"),
+            (rc, "ButtonSizing", "ButtonCornerRadius", "Custom"),
+            (rc, "ButtonSizing", "ButtonCustomCornerRadius", "7"),
+            *((rc, "ButtonBehaviour", f"Show{which}BackgroundNormally{when}", "false") for which in ("", "Close") for when in ("Active", "Inactive"))]
+
+
 def entries(part, style):
     """Valores que lleva una parte: (archivo, grupo, clave, valor)."""
     if part == "fonts":
@@ -114,6 +142,8 @@ def entries(part, style):
         window, button = min(24, round(style["radius"] * 0.7)), round(style["radiusSmall"] * 0.7)
         return ([("klassy/klassyrc", "Windeco", "WindowCornerRadius", str(window))] if klassy() else []) \
             + ([("darklyrc", "Common", "CornerRadius", str(button))] if darkly() else [])
+    if part == "header":
+        return header()
     return [("darklyrc", "Style", key, str(style["opacity"])) for key in
             ("DolphinSidebarOpacity", "MenuBarOpacity", "MenuOpacity", "TabBarOpacity", "ToolBarOpacity")]
 
@@ -133,7 +163,12 @@ def draw_icons(style):
 
 
 def current(part, file, group, key):
-    return font(group, key)[0] if part == "fonts" else get(file, group, key)
+    if part == "fonts":
+        return font(group, key)[0]
+    value = get(file, group, key)
+    if part == "header" and not value and run("kreadconfig6", "--file", file, "--group", group, "--key", key, "--default", "?") != "?":
+        return EMPTY
+    return value
 
 
 def write(part, items):
@@ -160,7 +195,9 @@ def refresh(parts):
         emit("/KDEPlatformTheme", "org.kde.KDEPlatformTheme.refreshFonts")
     if {"shape", "opacity"} & set(parts):
         emit("/DarklyStyle", "org.kde.Darkly.Style.reparseConfiguration")
-    if {"shape", "fonts"} & set(parts):
+    if {"shape", "fonts", "header"} & set(parts):
+        # Klassy guarda los botones ya armados: hay que avisarle antes de recargar.
+        emit("/KlassyDecoration", "org.kde.Klassy.Style.updateDecorationColorCache")
         emit("/KWin", "org.kde.KWin.reloadConfig")
 
 
@@ -211,6 +248,12 @@ def forget(part):
 
 
 def update(style, _):
+    # Una parte agregada en una versión nueva se enciende si ya se seguían las demás.
+    seen = json.loads(STATE.read_text()) if STATE.exists() else {}
+    can = available()
+    fresh = [part for part in PARTS if can[part] and part not in seen]
+    if fresh and all(seen.get(part) for part in PARTS if can[part] and part not in fresh):
+        on(style, fresh)
     for part in PARTS:
         now = state()
         if not now[part]:

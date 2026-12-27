@@ -200,6 +200,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 
 - **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento.
 - **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
+- **Barras de título:** con Klassy, sin el ícono de la app y con botones livianos, que muestran el fondo al pasar el puntero.
 - **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
 - **Tipografía:** la familia de Atolon; el tamaño se elige aparte.
 - **Íconos:** carpetas y lugares propios con el color de acento, en un tema llamado `Atolon`. El resto viene de tus íconos, en su versión clara u oscura. Los símbolos son de [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); `dev/icons.py` los vuelve a generar.
