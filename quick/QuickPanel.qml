@@ -91,9 +91,8 @@ Item {
 
             Grid {
                 x: 8
-                columns: 3
-                columnSpacing: 10
-                rowSpacing: 4
+                columns: 2
+                spacing: 8
 
                 Repeater {
                     // Compara por contenido para no recrear los botones con cada cambio de estado.
@@ -103,7 +102,7 @@ Item {
                         required property string modelData
                         readonly property var spec: root.specs[modelData]
                         visible: spec.available
-                        width: 104
+                        width: 162
                         icon: spec.icon
                         label: spec.label
                         active: spec.active

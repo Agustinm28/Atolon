@@ -25,7 +25,7 @@ También se puede cambiar desde la terminal:
 ```sh
 qs ipc -p /ruta/a/Atolon call atolon mode islands     # pill, islands, full
 qs ipc -p /ruta/a/Atolon call atolon position top     # bottom, top, left, right
-qs ipc -p /ruta/a/Atolon call atolon theme glass      # windows11, minimal, glass
+qs ipc -p /ruta/a/Atolon call atolon theme glass      # atolon, glass, sand
 qs ipc -p /ruta/a/Atolon call atolon autohide false
 qs ipc -p /ruta/a/Atolon call atolon menu             # abre o cierra el menú
 ```
@@ -142,6 +142,7 @@ qs ipc -p /ruta/a/Atolon call atolon clipboard
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
 | `osd.enabled`, `osd.allScreens` | Indicador de volumen al usar las teclas, en todos los monitores o solo en el activo |
 | `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
+| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema |
 | `accent` | Reemplaza el color de acento del tema |
 
 La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
@@ -156,11 +157,21 @@ MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:tru
 
 ## Temas
 
+| Tema | Estilo |
+| --- | --- |
+| `atolon` | El propio de Atolon: azul profundo y agua, con lo activo teñido de acento |
+| `glass` | Translúcido, con el fondo desenfocado |
+| `sand` | Claro, en tonos arena y terracota |
+
+En **Apariencia → Colores** se eligen aparte el color de la interfaz (barra, menús y paneles) y el de acento, de la paleta o a medida. Valen para todos los temas, que conservan su transparencia y si son claros u oscuros.
+
 Un tema es un JSON en `themes/` con los valores que cambian respecto de la base definida en `config/Theme.qml`. Para modificar uno sin tocar el repositorio, o crear uno nuevo, se usa `~/.config/atolon/themes/<nombre>.json`:
 
 ```json
 { "accent": "#ff8a65", "radius": 20 }
 ```
+
+`indicator` elige la marca de las ventanas abiertas (`dot` o `line`) y `tint`, de 0 a 1, cuánto acento lleva lo que está activo.
 
 Los colores con transparencia usan el formato `#AARRGGBB`.
 

@@ -9,30 +9,75 @@ Singleton {
     id: root
 
     readonly property var base: ({
-        background: "#d91c2020", surface: "#14ffffff", surfaceHover: "#1fffffff",
-        surfacePressed: "#0fffffff", border: "#1affffff", text: "#ffffff",
-        textMuted: "#b3ffffff", accent: "#d9a0e6", attention: "#f5a35c",
-        popup: "#f2242828", radius: 14, radiusSmall: 7, borderWidth: 1,
+        background: "#e6111c26", surface: "#12d8f0ff", surfaceHover: "#20d8f0ff",
+        surfacePressed: "#0cd8f0ff", border: "#1cbfe6f5", text: "#f2f7f9",
+        textMuted: "#a8d5e4ec", accent: "#7fe0d4", attention: "#f2c879",
+        popup: "#f5172530", radius: 20, radiusSmall: 12, borderWidth: 1,
         spacing: 4, padding: 6, fontFamily: "Inter", fontSize: 12,
-        blur: true, animation: 180
+        blur: true, animation: 180, indicator: "dot", tint: 0.18
     })
     readonly property var bundled: parse(bundledFile)
     readonly property var custom: parse(customFile)
     readonly property bool found: bundled !== null || custom !== null
     readonly property var tokens: Object.assign({}, base, bundled, custom)
+    // Los mismos, con el color de interfaz elegido.
+    readonly property var look: recolored(tokens, Config.color)
 
-    readonly property color background: tokens.background
-    readonly property color surface: tokens.surface
-    readonly property color surfaceHover: tokens.surfaceHover
-    readonly property color surfacePressed: tokens.surfacePressed
-    readonly property color border: tokens.border
-    readonly property color text: tokens.text
-    readonly property color textMuted: tokens.textMuted
-    readonly property color accent: Config.accent || tokens.accent
+    function luma(c: color): real {
+        return c.r * 0.299 + c.g * 0.587 + c.b * 0.114;
+    }
+    // Lleva los fondos, bordes y textos de un tema al tono de `value`. Mantiene las
+    // transparencias y si es claro u oscuro, así que el texto siempre se lee.
+    function recolored(source: var, value: string): var {
+        if (!/^#[0-9a-fA-F]{6}$/.test(value))
+            return source;
+        const chosen = Qt.color(value);
+        const dark = luma(Qt.color(source.text)) > 0.5;
+        const hue = Math.max(0, chosen.hslHue);
+        const panel = Qt.color(source.popup);
+        // Si el color elegido sirve de fondo tal cual, se respeta su luminosidad.
+        const usable = dark ? chosen.hslLightness >= 0.03 && chosen.hslLightness <= 0.26 : chosen.hslLightness >= 0.86;
+        const shift = usable ? chosen.hslLightness - panel.hslLightness : 0;
+        const next = Object.assign({}, source);
+        for (const key of ["background", "popup"]) {
+            const c = Qt.color(source[key]);
+            next[key] = Qt.hsla(hue, Math.min(0.5, chosen.hslSaturation), Math.max(0.02, Math.min(0.98, c.hslLightness + shift)), c.a);
+        }
+        for (const key of ["surface", "surfaceHover", "surfacePressed", "border", "text", "textMuted"]) {
+            const c = Qt.color(source[key]);
+            next[key] = Qt.hsla(hue, chosen.hslSaturation < 0.05 ? 0 : Math.max(0, c.hslSaturation), c.hslLightness, c.a);
+        }
+        return next;
+    }
+
+    readonly property color background: look.background
+    readonly property color surface: look.surface
+    readonly property color surfaceHover: look.surfaceHover
+    readonly property color surfacePressed: look.surfacePressed
+    readonly property color border: look.border
+    readonly property color text: look.text
+    readonly property color textMuted: look.textMuted
+    readonly property color accent: fitted(Config.accent || tokens.accent, tokens.text)
+
+    // Un acento claro no se lee sobre un tema claro: conserva el tono, más oscuro.
+    function fitted(value: color, ink: color): color {
+        if (luma(ink) > 0.5 || luma(value) <= 0.45)
+            return value;
+        const at = l => Qt.hsla(Math.max(0, value.hslHue), Math.min(0.6, value.hslSaturation), l, 1);
+        let lightness = value.hslLightness;
+        while (lightness > 0.2 && luma(at(lightness)) > 0.42)
+            lightness -= 0.02;
+        return at(lightness);
+    }
     // Texto legible sobre el color de acento.
     readonly property color accentText: accent.r * 0.299 + accent.g * 0.587 + accent.b * 0.114 > 0.55 ? "#1b1b1b" : "#ffffff"
+    // Fondo de lo elegido o abierto: el acento, con la intensidad del tema, o neutro.
+    readonly property color selected: tokens.tint > 0 ? Qt.rgba(accent.r, accent.g, accent.b, tokens.tint) : surface
+    readonly property real tint: tokens.tint
+    // Marca de las ventanas abiertas: "dot" (un punto por ventana) o "line".
+    readonly property string indicator: tokens.indicator
     readonly property color attention: tokens.attention
-    readonly property color popup: tokens.popup
+    readonly property color popup: look.popup
     readonly property int radius: tokens.radius
     readonly property int radiusSmall: tokens.radiusSmall
     readonly property int borderWidth: tokens.borderWidth

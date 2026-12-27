@@ -44,7 +44,7 @@ ShellRoot {
         onTriggered: Desktop.returnNotifications()
     }
 
-    // Uso: qs ipc -p <ruta> call atolon theme minimal
+    // Uso: qs ipc -p <ruta> call atolon theme sand
     IpcHandler {
         target: "atolon"
 

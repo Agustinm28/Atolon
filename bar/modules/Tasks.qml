@@ -132,20 +132,32 @@ ListView {
             opacity: task.model.IsStartup ? 0.5 : 1
         }
 
-        // Indicador de ventana: corto si está abierta, largo si está activa.
-        Rectangle {
-            property real extent: task.model.IsActive ? 16 : 6
+        // Ventanas abiertas: un punto por cada una, o una línea que se alarga en la activa.
+        Grid {
+            id: marks
             readonly property bool vertical: root.bar.vertical
+            readonly property bool dots: Theme.indicator !== "line"
             visible: task.running
-            width: vertical ? 3 : extent
-            height: vertical ? extent : 3
-            radius: 1.5
+            rows: vertical ? -1 : 1
+            columns: vertical ? 1 : -1
+            spacing: 3
             x: !vertical ? (parent.width - width) / 2 : root.bar.position === "left" ? 1 : parent.width - width - 1
             y: vertical ? (parent.height - height) / 2 : root.bar.position === "top" ? 1 : parent.height - height - 1
-            color: task.model.IsDemandingAttention ? Theme.attention : task.model.IsActive ? Theme.accent : Theme.textMuted
 
-            Behavior on extent {
-                NumberAnimation { duration: Theme.animation; easing.type: Easing.OutCubic }
+            Repeater {
+                model: marks.dots && task.group ? Math.min(3, Math.max(1, task.model.ChildCount)) : 1
+                Rectangle {
+                    property real extent: marks.dots ? 4 : task.model.IsActive ? 16 : 6
+                    readonly property int thick: marks.dots ? 4 : 3
+                    width: marks.vertical ? thick : extent
+                    height: marks.vertical ? extent : thick
+                    radius: thick / 2
+                    color: task.model.IsDemandingAttention ? Theme.attention : task.model.IsActive ? Theme.accent : Theme.textMuted
+
+                    Behavior on extent {
+                        NumberAnimation { duration: Theme.animation; easing.type: Easing.OutCubic }
+                    }
+                }
             }
         }
 

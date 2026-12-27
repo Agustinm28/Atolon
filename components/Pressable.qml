@@ -20,8 +20,8 @@ Rectangle {
 
     radius: Theme.radiusSmall
     color: mouse.pressed ? Theme.surfacePressed
-        : mouse.containsMouse ? Theme.surfaceHover
-        : filled || highlighted ? Theme.surface : "transparent"
+        : mouse.containsMouse ? (highlighted && Theme.tint > 0 ? Qt.tint(Theme.selected, Theme.surface) : Theme.surfaceHover)
+        : highlighted ? Theme.selected : filled ? Theme.surface : "transparent"
 
     Behavior on color {
         ColorAnimation { duration: Theme.animation / 2 }

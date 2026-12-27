@@ -4,10 +4,12 @@
   "surfaceHover": "#33ffffff",
   "surfacePressed": "#14ffffff",
   "border": "#40ffffff",
-  "accent": "#7fe0d4",
+  "accent": "#d9a0e6",
   "popup": "#b3203040",
   "radius": 20,
   "radiusSmall": 12,
   "blur": true,
-  "animation": 220
+  "animation": 220,
+  "indicator": "line",
+  "tint": 0.2
 }

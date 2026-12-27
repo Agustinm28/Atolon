@@ -10,11 +10,14 @@ Singleton {
 
     readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/atolon"
     readonly property var modes: ["pill", "islands", "full"]
+    // Temas de versiones anteriores: "reef" pasa a ser "glass" y el resto, "atolon".
+    readonly property var retired: ["windows11", "minimal", "abyss", "reef"]
     readonly property var positions: ["bottom", "top", "left", "right"]
 
     property alias language: adapter.language
     property alias theme: adapter.theme
     property alias accent: adapter.accent
+    property alias color: adapter.color
     property alias bar: adapter.bar
     property alias tasks: adapter.tasks
     property alias clock: adapter.clock
@@ -48,6 +51,7 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
+        onLoaded: Qt.callLater(() => { if (retired.includes(adapter.theme)) adapter.theme = adapter.theme === "reef" ? "glass" : "atolon"; })
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();
@@ -60,9 +64,11 @@ Singleton {
 
             // "es", "en" o vacío: el del sistema.
             property string language: ""
-            property string theme: "windows11"
+            property string theme: "atolon"
             // Vacío: usa el color de acento del tema.
             property string accent: ""
+            // Color de la barra, los menús y los paneles; vacío: el del tema.
+            property string color: ""
 
             property JsonObject scroll: JsonObject {
                 // Píxeles por paso de la rueda y multiplicador, también para el panel táctil.

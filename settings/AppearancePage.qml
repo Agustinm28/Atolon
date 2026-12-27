@@ -20,7 +20,10 @@ Column {
         };
         read(bundled, Quickshell.shellPath("themes"));
         read(custom, Config.dir + "/themes");
-        return Array.from(new Set(found)).filter(n => /^[\w-]+$/.test(n)).sort();
+        // Los de Atolon van primero, en este orden. Los ajustes de temas que ya no existen no se listan.
+        const own = ["atolon", "glass", "sand"];
+        const rest = found.filter(n => /^[\w-]+$/.test(n) && !own.includes(n) && !Config.retired.includes(n)).sort();
+        return own.concat(Array.from(new Set(rest)));
     }
     readonly property bool customized: Theme.custom !== null && Object.keys(Theme.custom).length > 0
     readonly property real alpha: Theme.background.a
@@ -52,6 +55,32 @@ Column {
     }
 
     Group {
+        title: I18n.tr("Colores")
+        ColorOption {
+            title: I18n.tr("Color de la interfaz")
+            note: I18n.tr("Barra, menús y paneles")
+            dialogTitle: I18n.tr("Elegir el color de la interfaz")
+            colors: ["#3f6d94", "#2f8577", "#4c8554", "#96713a", "#a04a45", "#8a4a78", "#6a55a8", "#808080"]
+            shown: value => {
+                const c = Qt.color(Theme.recolored(Theme.tokens, value).popup);
+                // Más vivo que el fondo real, que de tan oscuro o claro no se distinguiría.
+                return value ? Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, c.hslLightness < 0.5 ? 0.34 : 0.78, 1) : Qt.rgba(c.r, c.g, c.b, 1);
+            }
+            current: Config.color
+            onPicked: v => Config.color = v
+        }
+        ColorOption {
+            title: I18n.tr("Color de acento")
+            note: I18n.tr("Botones, controles y lo que está activo")
+            dialogTitle: I18n.tr("Elegir el color de acento")
+            colors: ["#7fe0d4", "#8ab4f8", "#d9a0e6", "#f28bb0", "#ff9a8b", "#f2c879", "#8bd48b", "#b8c0cc"]
+            shown: value => Theme.fitted(value || Theme.tokens.accent, Theme.text)
+            current: Config.accent
+            onPicked: v => Config.accent = v
+        }
+    }
+
+    Group {
         title: I18n.tr("Idioma")
         Option {
             title: I18n.tr("Idioma de Atolon")
@@ -60,41 +89,6 @@ Column {
                 current: Config.language
                 onPicked: v => Config.language = v
             }
-        }
-    }
-
-    Group {
-        title: I18n.tr("Color de acento")
-        Option {
-            title: "Color"
-            note: Config.accent ? I18n.tr("Reemplaza al del tema") : I18n.tr("El que define el tema")
-            Row {
-                spacing: 8
-                Repeater {
-                    model: ["", "#d9a0e6", "#8ab4f8", "#7fe0d4", "#8bd48b", "#f2c879", "#f29b7f", "#f28bb0", "#b8c0cc"]
-                    Rectangle {
-                        id: swatch
-                        required property string modelData
-                        width: 26
-                        height: 26
-                        radius: 13
-                        color: modelData || Theme.tokens.accent
-                        border.width: Config.accent === modelData ? 3 : 0
-                        border.color: Theme.text
-                        Symbol { anchors.centerIn: parent; visible: swatch.modelData === ""; text: "format_color_reset"; font.pixelSize: 16; color: "#1b1b1b" }
-                        MouseArea { anchors.fill: parent; onClicked: Config.accent = swatch.modelData }
-                    }
-                }
-            }
-        }
-        TextOption {
-            title: I18n.tr("Otro color")
-            note: I18n.tr("En formato #RRGGBB")
-            fieldWidth: 120
-            placeholder: "#RRGGBB"
-            value: Config.accent
-            accepts: text => text === "" || /^#[0-9a-fA-F]{6}$/.test(text)
-            onEdited: v => Config.accent = v
         }
     }
 
@@ -127,19 +121,34 @@ Column {
             title: I18n.tr("Opacidad de la barra")
             from: 0; to: 100; step: 5; unit: I18n.tr(" %")
             value: Math.round(root.alpha * 100)
-            onChanged: v => Theme.setToken("background", root.withAlpha(Theme.background, v / 100))
+            onChanged: v => Theme.setToken("background", root.withAlpha(Theme.tokens.background, v / 100))
         }
         NumberOption {
             title: I18n.tr("Opacidad de menús y paneles")
             from: 40; to: 100; step: 5; unit: I18n.tr(" %")
             value: Math.round(Theme.popup.a * 100)
-            onChanged: v => Theme.setToken("popup", root.withAlpha(Theme.popup, v / 100))
+            onChanged: v => Theme.setToken("popup", root.withAlpha(Theme.tokens.popup, v / 100))
         }
         SwitchOption {
             title: I18n.tr("Desenfoque del fondo")
             note: I18n.tr("Se nota cuando hay transparencia")
             checked: Theme.blur
             onToggled: v => Theme.setToken("blur", v)
+        }
+        Option {
+            title: I18n.tr("Marca de las ventanas abiertas")
+            Choice {
+                options: [{ value: "dot", text: I18n.tr("Puntos") }, { value: "line", text: I18n.tr("Línea") }]
+                current: Theme.indicator
+                onPicked: v => Theme.setToken("indicator", v)
+            }
+        }
+        NumberOption {
+            title: I18n.tr("Resaltado con el acento")
+            note: I18n.tr("Tiñe lo que está activo o abierto")
+            to: 40; step: 2; unit: I18n.tr(" %"); zero: I18n.tr("Neutro")
+            value: Math.round(Theme.tint * 100)
+            onChanged: v => Theme.setToken("tint", v / 100)
         }
         NumberOption {
             title: I18n.tr("Bordes redondeados")

@@ -1,0 +1,16 @@
+{
+  "background": "#f0f1e9dc",
+  "popup": "#faf8f3ea",
+  "surface": "#0f4a3420",
+  "surfaceHover": "#1c4a3420",
+  "surfacePressed": "#264a3420",
+  "border": "#244a3420",
+  "text": "#2c251d",
+  "textMuted": "#b02c251d",
+  "accent": "#b5573a",
+  "attention": "#a8480c",
+  "radius": 18,
+  "radiusSmall": 10,
+  "indicator": "line",
+  "tint": 0.14
+}
