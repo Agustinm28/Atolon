@@ -3,14 +3,14 @@ import QtQuick
 import Quickshell
 
 // Medidas de la barra, en píxeles lógicos. Todo sale del grosor para mantener las
-// proporciones: con 48 da botones de 40, íconos de 24 y símbolos de 20 cada 32.
+// proporciones: con 48 da botones de 40, íconos de 26 y símbolos de 20 cada 32.
 // Un valor propio en la configuración reemplaza solo esa medida.
 Singleton {
     readonly property var own: Config.bar
 
     readonly property int thickness: Math.max(32, own.thickness)
     readonly property int item: own.itemSize > 0 ? Math.max(20, Math.min(thickness - 4, own.itemSize)) : thickness - 2 * Math.round(thickness / 11)
-    readonly property int icon: Math.min(item, own.iconSize > 0 ? own.iconSize : 2 * Math.round(item * 0.3))
+    readonly property int icon: Math.min(item, own.iconSize > 0 ? own.iconSize : 2 * Math.round(item * 0.315))
     // Símbolos de red, volumen, bandeja y notificaciones.
     readonly property int glyph: Math.min(item, own.glyphSize > 0 ? own.glyphSize : 2 * Math.round(item / 4))
     // Los símbolos traen un margen propio que los íconos de las apps no tienen.
