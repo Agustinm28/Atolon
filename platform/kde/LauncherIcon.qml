@@ -4,14 +4,15 @@ import org.kde.kirigami.primitives as Kirigami
 import qs.components
 import qs.config
 
-// Ícono del botón de inicio: "atolon", "symbol:<nombre>" para un símbolo que
-// sigue el color de acento, el nombre de un ícono del sistema o una ruta.
+// Ícono del botón de inicio: "atolon" o "symbol:<nombre>", que siguen el color de
+// acento, el nombre de un ícono del sistema o una ruta.
 Item {
     id: root
 
     property string name: Config.menu.icon
     property real size: BarMetrics.icon
-    readonly property string logo: Quickshell.shellPath("assets/atolon.svg")
+    readonly property string logo: Quickshell.shellPath("assets/atolon-mark.svg")
+    readonly property bool own: name === "atolon" || name === ""
     readonly property bool symbol: name.startsWith("symbol:")
 
     width: size
@@ -29,7 +30,9 @@ Item {
         visible: !root.symbol
         animated: false
         roundToIconSize: false
-        source: root.symbol ? "" : root.name === "atolon" || root.name === "" ? root.logo : root.name.replace(/^file:\/\//, "")
+        isMask: root.own
+        color: Theme.accent
+        source: root.symbol ? "" : root.own ? root.logo : root.name.replace(/^file:\/\//, "")
         fallback: root.logo
     }
 }

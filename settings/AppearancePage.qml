@@ -73,7 +73,7 @@ Column {
             title: I18n.tr("Color de acento")
             note: I18n.tr("Botones, controles y lo que está activo")
             dialogTitle: I18n.tr("Elegir el color de acento")
-            colors: ["#7fe0d4", "#8ab4f8", "#d9a0e6", "#f28bb0", "#ff9a8b", "#f2c879", "#8bd48b", "#b8c0cc"]
+            colors: ["#7fe0d4", "#8ab4f8", "#aba0e6", "#d9a0e6", "#f28bb0", "#ff9a8b", "#f2c879", "#8bd48b", "#b8c0cc"]
             shown: value => Theme.fitted(value || Theme.tokens.accent, Theme.text)
             current: Config.accent
             onPicked: v => Config.accent = v
