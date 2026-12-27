@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import org.kde.plasma.private.volume as Volume
 import qs.components
 import qs.config
@@ -164,6 +165,19 @@ Column {
             unit: I18n.tr(" %")
             value: Sound.config.volumeStep
             onChanged: v => { Sound.config.volumeStep = v; Sound.config.save(); }
+        }
+        SwitchOption {
+            title: I18n.tr("Indicador en pantalla")
+            note: I18n.tr("Muestra el volumen al usar las teclas")
+            checked: Config.osd.enabled
+            onToggled: v => Config.osd.enabled = v
+        }
+        SwitchOption {
+            visible: Config.osd.enabled && Quickshell.screens.length > 1
+            title: I18n.tr("Indicador en todos los monitores")
+            note: I18n.tr("Si no, aparece solo en el que estás usando")
+            checked: Config.osd.allScreens
+            onToggled: v => Config.osd.allScreens = v
         }
         SwitchOption {
             title: I18n.tr("Sonido al cambiar el volumen")

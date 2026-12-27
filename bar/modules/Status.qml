@@ -19,15 +19,21 @@ Pressable {
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     highlighted: popup.open
     onClicked: event => {
-        if (event.button === Qt.MiddleButton)
+        if (event.button === Qt.MiddleButton) {
             Audio.toggleMute(Audio.sink);
-        else
+            Audio.adjusted();
+        } else {
             popup.toggle();
+        }
     }
 
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => Audio.setVolume(Audio.sink, Audio.volume + (event.angleDelta.y > 0 ? 0.05 : -0.05))
+        onWheel: event => {
+            Audio.setVolume(Audio.sink, Audio.volume + (event.angleDelta.y > 0 ? 0.05 : -0.05));
+            if (!popup.open)
+                Audio.adjusted();
+        }
     }
 
     Grid {

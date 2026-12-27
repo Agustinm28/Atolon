@@ -88,6 +88,10 @@ Los íconos de red y volumen abren el panel: Wi-Fi, Bluetooth, modo avión, luz 
 
 La luz nocturna queda encendida de forma permanente al activarla desde el panel. Si ya hay un horario configurado en Plasma, el botón solo lo suspende y lo reanuda.
 
+### Indicador de volumen
+
+Aparece sobre la barra al usar las teclas de volumen o del micrófono, y con la rueda sobre los íconos de red y volumen. Es independiente del de Plasma: si ves los dos, apagá el suyo con `kwriteconfig6 --file plasmarc --group OSD --key Enabled false` y reiniciá Plasma.
+
 ### Calendario y notificaciones
 
 El clic en el reloj abre el calendario. De forma opcional, Atolon también puede recibir las notificaciones en lugar de Plasma, con avisos en pantalla e historial en ese mismo panel:
@@ -136,6 +140,7 @@ qs ipc -p /ruta/a/Atolon call atolon clipboard
 | `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
 | `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
+| `osd.enabled`, `osd.allScreens` | Indicador de volumen al usar las teclas, en todos los monitores o solo en el activo |
 | `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
 | `accent` | Reemplaza el color de acento del tema |
 
@@ -177,6 +182,7 @@ Está apagado de fábrica. Al apagarlo vuelven los colores anteriores, y si se e
 - `calendar/`: el panel del reloj
 - `notifications/`: avisos en pantalla y tarjetas
 - `settings.qml`, `settings/`: la ventana de configuración
+- `osd/`: el indicador de volumen en pantalla
 - `clipboard/`: el historial del portapapeles
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)

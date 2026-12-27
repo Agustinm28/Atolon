@@ -12,6 +12,9 @@ Singleton {
     readonly property real volume: available ? sink.audio.volume : 0
     readonly property bool muted: available && sink.audio.muted
 
+    // Un cambio hecho sin un control a la vista, como la rueda sobre la barra.
+    signal adjusted
+
     readonly property var nodes: Pipewire.nodes.values.filter(n => n.audio)
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream)
     readonly property var sources: nodes.filter(n => !n.isSink && !n.isStream)

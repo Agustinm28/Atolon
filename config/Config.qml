@@ -22,6 +22,7 @@ Singleton {
     property alias tray: adapter.tray
     property alias quick: adapter.quick
     property alias notifications: adapter.notifications
+    property alias osd: adapter.osd
     property alias scroll: adapter.scroll
 
     function setBarOption(key: string, value: string, allowed: var): string {
@@ -135,6 +136,13 @@ Singleton {
                 property bool jobs: true
                 // bottom-right, bottom-left, top-right o top-left
                 property string position: "bottom-right"
+            }
+
+            property JsonObject osd: JsonObject {
+                // Indicador al usar las teclas de volumen.
+                property bool enabled: true
+                // En todos los monitores o solo en el activo.
+                property bool allScreens: true
             }
 
             property JsonObject clock: JsonObject {

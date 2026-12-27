@@ -9,6 +9,7 @@ import qs.config
 import qs.bar
 import qs.clipboard
 import qs.notifications
+import qs.osd
 import qs.platform.kde
 import qs.services
 
@@ -29,6 +30,7 @@ ShellRoot {
     }
 
     PopupStack {}
+    VolumeOsd {}
 
     LazyLoader {
         active: ShellState.clipboardScreen !== ""
