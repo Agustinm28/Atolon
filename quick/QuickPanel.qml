@@ -10,6 +10,8 @@ Item {
     id: root
 
     property real maxHeight: 560
+    // Lo que puede ocupar el sonido, que muestra dos columnas.
+    property real maxWidth: 348
     property string page: ""
 
     signal done
@@ -69,7 +71,7 @@ Item {
         }
     })
 
-    width: 348
+    width: page === "audio" ? maxWidth : 348
     height: loader.height
 
     Loader {

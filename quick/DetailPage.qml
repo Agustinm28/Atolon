@@ -2,8 +2,8 @@ import QtQuick
 import qs.components
 import qs.config
 
-// Página secundaria: título, interruptor opcional, lista desplazable y un
-// acceso a la configuración completa de Plasma.
+// Página secundaria: título, interruptor opcional, una lista desplazable, o dos
+// lado a lado, y un acceso a la configuración completa de Plasma.
 Item {
     id: root
 
@@ -12,13 +12,19 @@ Item {
     property bool checked: false
     property real maxHeight: 480
     property string settingsText: ""
-    default property alias content: column.data
+    default property alias content: list.items
+    // Con algo en `side`, se muestra en una segunda columna.
+    property alias side: aside.items
+    property bool split: false
+    readonly property alias sideScrolls: aside.scrolls
+    readonly property real listHeight: maxHeight - 44 - (settingsText ? 44 : 0)
+    readonly property real bodyHeight: split ? Math.max(list.height, aside.height) : list.height
 
     signal back
     signal toggled
     signal settings
 
-    implicitHeight: 44 + list.height + (settingsText ? 44 : 0)
+    implicitHeight: 44 + bodyHeight + (settingsText ? 44 : 0)
 
     Pressable {
         y: 2
@@ -43,17 +49,27 @@ Item {
         checked: root.checked
         onToggled: root.toggled()
     }
-    Flickable {
+    ScrollColumn {
         id: list
         y: 44
-        width: parent.width
-        height: Math.min(contentHeight, root.maxHeight - 44 - (root.settingsText ? 44 : 0))
-        contentHeight: column.height
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        Scroller { view: list; inset: -8 }
-        Column { id: column; width: list.width }
+        width: root.split ? (parent.width - 25) / 2 : parent.width
+        maxHeight: root.listHeight
+    }
+    Rectangle {
+        visible: root.split
+        x: list.width + 12
+        y: 44
+        width: 1
+        height: root.bodyHeight
+        color: Theme.border
+    }
+    ScrollColumn {
+        id: aside
+        visible: root.split
+        x: parent.width - width
+        y: 44
+        width: list.width
+        maxHeight: root.listHeight
     }
     Pressable {
         visible: root.settingsText !== ""

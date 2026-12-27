@@ -61,12 +61,13 @@ Pressable {
         bar: root.bar
         target: root
         grabFocus: true
-        canvas: Qt.size(360, Math.min(640, root.bar.screen.height - root.bar.strip - 24))
+        canvas: Qt.size(Math.max(360, Math.min(760, root.bar.screen.width - (root.bar.vertical ? root.bar.strip : 0) - 24)), Math.min(640, root.bar.screen.height - root.bar.strip - 24))
 
         Loader {
             active: popup.open
             sourceComponent: QuickPanel {
                 maxHeight: popup.canvas.height - Theme.padding * 2
+                maxWidth: popup.canvas.width - Theme.padding * 2
                 onDone: popup.open = false
             }
         }

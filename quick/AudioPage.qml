@@ -55,19 +55,33 @@ DetailPage {
         }
     }
 
-    Heading { text: I18n.tr("Aplicaciones"); visible: Audio.streams.length > 0 }
-    Repeater {
-        model: Audio.streams
-        SliderRow {
-            required property var modelData
-            width: parent.width
-            icon: Audio.icon(value, dimmed)
-            title: modelData.properties["application.name"] || Audio.label(modelData)
-            iconEnabled: true
-            value: modelData.audio ? modelData.audio.volume : 0
-            dimmed: modelData.audio !== null && modelData.audio.muted
-            onIconClicked: Audio.toggleMute(modelData)
-            onMoved: v => Audio.setVolume(modelData, v)
+    split: true
+    side: [
+        Heading { text: I18n.tr("Mezclador") },
+        Label {
+            visible: Audio.streams.length === 0
+            x: 10
+            width: parent.width - 20
+            height: visible ? 38 : 0
+            verticalAlignment: Text.AlignVCenter
+            text: I18n.tr("Ninguna aplicación está reproduciendo sonido")
+        },
+        Repeater {
+            model: Audio.streams
+            SliderRow {
+                required property var modelData
+                x: 4
+                width: parent.width - 8
+                icon: Audio.icon(value, dimmed)
+                title: modelData.properties["application.name"] || Audio.label(modelData)
+                iconEnabled: true
+                // Si la lista no entra, la rueda la desplaza en vez de cambiar el nivel.
+                wheel: !root.sideScrolls
+                value: modelData.audio ? modelData.audio.volume : 0
+                dimmed: modelData.audio !== null && modelData.audio.muted
+                onIconClicked: Audio.toggleMute(modelData)
+                onMoved: v => Audio.setVolume(modelData, v)
+            }
         }
-    }
+    ]
 }
