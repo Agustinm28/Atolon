@@ -290,7 +290,7 @@ Scope {
                     const folder = panel.query === "" ? panel.folder : -1;
                     const entries = [{ text: "Abrir", icon: "open_in_new", run: () => root.launch(entry) }];
                     for (const action of Array.from(entry.actions).slice(0, 6))
-                        entries.push({ text: action.name, icon: "chevron_right", run: () => { action.execute(); root.close(); } });
+                        entries.push({ text: action.name, icon: "chevron_right", run: () => { Desktop.run(action.command); root.close(); } });
                     entries.push({ text: pinned ? "Desfijar del menú" : "Fijar al menú", icon: "keep", run: () => pinned ? Pins.unpin(id) : Pins.pin(id) });
                     entries.push({ text: onBar ? "Desfijar de la barra" : "Fijar a la barra", icon: "dock_to_bottom", run: () => Pins.setOnBar(id, !onBar) });
                     if (folder >= 0)

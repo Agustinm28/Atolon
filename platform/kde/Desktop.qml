@@ -16,11 +16,15 @@ Singleton {
     function call(service: string, path: string, method: string, args: var): void {
         Quickshell.execDetached(["qdbus6", service, path, method].concat(args ?? []));
     }
+    // Abre un programa sin el ajuste de memoria que el servicio le da a la barra.
+    function run(command: var): void {
+        Quickshell.execDetached({ command: Array.from(command), environment: { MALLOC_CONF: null } });
+    }
     // kstart lanza la app en su propio scope de systemd, como hace Plasma.
-    function launch(id: string): void { Quickshell.execDetached(["kstart", "--application", id]); }
+    function launch(id: string): void { run(["kstart", "--application", id]); }
     // Sin módulo abre la pantalla principal.
     function openSettings(module: string): void {
-        Quickshell.execDetached(["systemsettings"].concat(module ? [module] : []));
+        run(["systemsettings"].concat(module ? [module] : []));
     }
     // La configuración de Atolon es otro proceso: si ya está abierta, la trae al frente.
     function openAtolonSettings(page: string): void {

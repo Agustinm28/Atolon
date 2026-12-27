@@ -31,6 +31,10 @@ APPS = DATA / "applications"
 PLASMA = "plasma-plasmashell.service"
 ATOLON = "atolon.service"
 
+# Quickshell usa jemalloc, que por defecto retiene mucha memoria ya liberada:
+# con menos zonas y devolución al segundo, la barra ocupa menos de la mitad.
+MALLOC = "narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+
 PANEL_PLUGINS = {"org.kde.panel", "org.kde.plasma.private.systemtray"}
 # Función del comando de Atolon, tecla de Qt, nombre de la tecla y descripción.
 SHORTCUTS = [
@@ -229,6 +233,7 @@ After=plasma-ksmserver.service
 Before={PLASMA}
 
 [Service]
+Environment={quoted("MALLOC_CONF=" + MALLOC)}
 {env}ExecStart={shutil.which("qs") or "/usr/bin/qs"} -p {quoted(ROOT)}
 Restart=always
 RestartSec=1

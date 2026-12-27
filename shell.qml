@@ -1,4 +1,7 @@
 //@ pragma UseQApplication
+// El servicio ajusta la memoria con esta variable: se vacía para que no pase a las
+// apps que se abren desde las tareas. Desktop.run se ocupa del resto.
+//@ pragma Env MALLOC_CONF=
 import QtQuick
 import Quickshell
 import Quickshell.Io

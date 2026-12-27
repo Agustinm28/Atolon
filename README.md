@@ -134,6 +134,14 @@ qs ipc -p /ruta/a/Atolon call atolon clipboard
 
 La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
 
+## Memoria
+
+Al iniciar con la sesión, el servicio ajusta el asignador de memoria de Quickshell (`MALLOC_CONF`) y la barra ocupa menos de la mitad. Para tener lo mismo al abrirla a mano:
+
+```sh
+MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true qs -p /ruta/a/Atolon
+```
+
 ## Temas
 
 Un tema es un JSON en `themes/` con los valores que cambian respecto de la base definida en `config/Theme.qml`. Para modificar uno sin tocar el repositorio, o crear uno nuevo, se usa `~/.config/atolon/themes/<nombre>.json`:
