@@ -97,7 +97,7 @@ atolon restore
 
 ### Bandeja
 
-La flecha abre el drawer. El clic derecho sobre un ícono muestra su menú; el alfiler de arriba lo deja siempre visible en la barra.
+La flecha abre el drawer. El clic derecho sobre un ícono muestra su menú; el alfiler de arriba lo deja siempre visible en la barra. También se puede arrastrar el ícono del drawer a la barra para fijarlo, o de la barra al drawer (o a la flecha) para devolverlo; soltarlo en otro lugar no cambia nada.
 
 ### Controles rápidos
 

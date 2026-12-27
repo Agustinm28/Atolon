@@ -13,6 +13,8 @@ Rectangle {
     // Con un destino de arrastre, soltarlo emite `dropped` en lugar de `clicked`.
     property Item dragTarget: null
     readonly property bool dragging: mouse.drag.active
+    // Al arrastrar, sigue al puntero también fuera de la ventana.
+    readonly property point pointer: Qt.point(mouse.mouseX, mouse.mouseY)
 
     signal clicked(var event)
     signal dropped

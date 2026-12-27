@@ -29,6 +29,76 @@ Grid {
         Config.tray.visible = list.includes(k) ? list.filter(i => i !== k) : list.concat([k]);
     }
 
+    // Arrastre entre la barra y el drawer: el ícono, de dónde salió y el puntero en
+    // coordenadas de la pantalla.
+    property Item dragged: null
+    property bool fromBar: false
+    property point at: Qt.point(0, 0)
+    readonly property rect goal: {
+        const none = Qt.rect(0, 0, 0, 0);
+        if (!dragged)
+            return none;
+        const inside = (r, slack) => at.x >= r.x - slack && at.x < r.x + r.width + slack && at.y >= r.y - slack && at.y < r.y + r.height + slack;
+        if (!fromBar)
+            return [0, 1, 2].some(i => inside(bar.hitArea(i), 4)) ? onScreen(root) : none;
+        const button = onScreen(chevron);
+        if (!drawer.visible)
+            return inside(button, 0) ? button : none;
+        const panel = Qt.rect(drawer.screenX(), drawer.screenY(), drawer.width, drawer.height);
+        return inside(panel, 8) || inside(button, 0) ? panel : none;
+    }
+    function onScreen(part: Item): rect {
+        const p = part.mapToItem(null, 0, 0);
+        return Qt.rect(p.x + (bar.position === "right" ? bar.screen.width - bar.depth : 0),
+            p.y + (bar.position === "bottom" ? bar.screen.height - bar.depth : 0), part.width, part.height);
+    }
+    function drag(icon: Item, visible: bool): void {
+        fromBar = visible;
+        dragged = icon;
+        if (visible) {
+            // Se abre sin tomar el foco, que cortaría el arrastre.
+            ShellState.closeAll();
+            drawer.loose = true;
+            opener.start();
+        }
+        track(icon);
+    }
+    function track(icon: Item): void {
+        if (dragged !== icon)
+            return;
+        const p = icon.mapToItem(null, icon.pointer.x, icon.pointer.y);
+        const origin = fromBar ? onScreen(bar.contentItem) : Qt.rect(drawer.screenX(), drawer.screenY(), 0, 0);
+        at = Qt.point(origin.x + p.x, origin.y + p.y);
+    }
+    function drop(icon: Item, accepted: bool): void {
+        if (dragged !== icon)
+            return;
+        const item = icon.item;
+        const done = accepted && goal.width > 0;
+        dragged = null;
+        opener.stop();
+        // Al sacar el último, el drawer queda vacío.
+        if (fromBar ? !(done && drawer.visible) : done && hidden.length <= 1)
+            drawer.open = false;
+        if (done)
+            togglePin(item);
+    }
+    // Espera a que el botón del drawer tenga su lugar en la barra.
+    Timer {
+        id: opener
+        interval: 40
+        onTriggered: drawer.open = true
+    }
+    LazyLoader {
+        active: root.dragged !== null
+        TrayGhost {
+            screen: root.bar.screen
+            icon: root.dragged?.item?.icon ?? ""
+            at: root.at
+            goal: root.goal
+        }
+    }
+
     // Con columnas de más, Grid suma una separación al final.
     rows: bar.vertical ? -1 : 1
     columns: bar.vertical ? 1 : -1
@@ -38,7 +108,7 @@ Grid {
 
     Pressable {
         id: chevron
-        visible: root.hidden.length > 0
+        visible: root.hidden.length > 0 || drawer.loose
         width: root.bar.vertical ? root.bar.cell : BarMetrics.slot
         height: root.bar.vertical ? BarMetrics.slot : root.bar.cell
         highlighted: drawer.open
@@ -52,7 +122,7 @@ Grid {
     }
 
     Repeater {
-        model: root.shown
+        model: ScriptModel { values: root.shown }
 
         TrayIcon {
             id: icon
@@ -61,6 +131,14 @@ Grid {
             iconSize: BarMetrics.trayIcon
             width: root.bar.vertical ? root.bar.cell : BarMetrics.slot
             height: root.bar.vertical ? BarMetrics.slot : root.bar.cell
+            // Los que solo piden atención no están fijados: vuelven solos al drawer.
+            movable: root.isPinned(modelData)
+            opacity: root.dragged === icon ? 0.35 : 1
+            onDraggingChanged: if (dragging) root.drag(icon, true)
+            onPointerChanged: root.track(icon)
+            onDropped: root.drop(icon, true)
+            onDragCanceled: root.drop(icon, false)
+            Component.onDestruction: root.drop(icon, false)
             onActivated: ShellState.closeAll()
             onMenuRequested: {
                 menu.item = item;
@@ -98,10 +176,22 @@ Grid {
 
     BarPopup {
         id: drawer
+        // Abierto por un arrastre desde la barra: sin foco, se cierra solo.
+        property bool loose: false
         bar: root.bar
         target: chevron
-        grabFocus: true
-        onOpenChanged: if (!open) itemMenu.open = false
+        grabFocus: !loose
+        onOpenChanged: if (!open) {
+            itemMenu.open = false;
+            loose = false;
+            if (root.dragged && !root.fromBar)
+                root.drop(root.dragged, false);
+        }
+        Timer {
+            interval: 900
+            running: drawer.loose && root.dragged === null && !drawer.hovered && !itemMenu.open
+            onTriggered: drawer.open = false
+        }
 
         Item {
             id: body
@@ -112,11 +202,11 @@ Grid {
 
             Grid {
                 id: grid
-                columns: Math.max(1, Math.min(5, root.hidden.length))
+                columns: Math.max(1, Math.min(5, root.hidden.length + (slot.visible ? 1 : 0)))
                 spacing: 4
 
                 Repeater {
-                    model: root.hidden
+                    model: ScriptModel { values: root.hidden }
                     TrayIcon {
                         id: hiddenIcon
                         required property var modelData
@@ -125,7 +215,14 @@ Grid {
                         width: 40
                         height: 40
                         highlighted: itemMenu.open && itemMenu.target === hiddenIcon
+                        movable: true
+                        opacity: root.dragged === hiddenIcon ? 0.35 : 1
+                        onDraggingChanged: if (dragging) root.drag(hiddenIcon, false)
+                        onPointerChanged: root.track(hiddenIcon)
+                        onDropped: root.drop(hiddenIcon, true)
+                        onDragCanceled: root.drop(hiddenIcon, false)
                         Component.onDestruction: {
+                            root.drop(hiddenIcon, false);
                             if (body.pointed === hiddenIcon)
                                 body.pointed = null;
                             if (itemMenu.target === hiddenIcon) {
@@ -148,6 +245,13 @@ Grid {
                         onActivated: drawer.open = false
                     }
                 }
+                // Lugar para el que llega desde la barra.
+                Item {
+                    id: slot
+                    visible: drawer.loose && (root.dragged !== null || root.hidden.length === 0)
+                    width: 40
+                    height: 40
+                }
             }
         }
 
@@ -165,7 +269,7 @@ Grid {
     PopupWindow {
         id: tip
         property bool shown: false
-        readonly property Item target: drawer.open && !itemMenu.open ? body.pointed : null
+        readonly property Item target: drawer.open && !itemMenu.open && !root.dragged ? body.pointed : null
         onTargetChanged: {
             shown = false;
             if (target)

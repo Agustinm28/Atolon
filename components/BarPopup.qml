@@ -104,7 +104,15 @@ PopupWindow {
         const p = target.mapToItem(null, target.width / 2, target.height / 2);
         center = bar.vertical ? p.y : p.x;
     }
-    // Posición vertical de la ventana en la pantalla.
+    // Posición de la ventana en la pantalla.
+    function screenX(): real {
+        const at = target.mapToItem(null, 0, 0).x;
+        if (bar.position === "left")
+            return at + target.width + gap;
+        if (bar.position === "right")
+            return bar.screen.width - bar.depth + at - gap - width;
+        return Math.max(0, Math.min(bar.edge - width, center - width / 2));
+    }
     function screenY(): real {
         const at = target.mapToItem(null, 0, 0).y;
         if (bar.position === "bottom")
