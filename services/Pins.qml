@@ -62,6 +62,15 @@ Singleton {
         list.splice(folder + 1, 0, id);
         save(list);
     }
+    // Ubica una app de la carpeta antes de otra, o al final si no se indica.
+    function moveInside(folder: int, id: string, before: string): void {
+        const list = copy();
+        const apps = list[folder].apps.filter(a => a !== id);
+        const at = apps.indexOf(before);
+        apps.splice(at < 0 ? apps.length : at, 0, id);
+        list[folder].apps = apps;
+        save(list);
+    }
     function rename(folder: int, name: string): void {
         const list = copy();
         if (typeof list[folder] !== "object" || !name.trim() || list[folder].name === name.trim())

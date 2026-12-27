@@ -15,7 +15,7 @@ Item {
     // Destino del arrastre: { slot, merge } o null.
     property var target: null
 
-    signal openFolder(int index)
+    signal openFolder(int index, Item item)
     signal launch(var entry)
     signal menuRequested(var entry, Item item, real x, real y)
 
@@ -105,7 +105,7 @@ Item {
                 } else if (entry) {
                     root.launch(entry);
                 } else {
-                    root.openFolder(modelData.index);
+                    root.openFolder(modelData.index, tile);
                 }
             }
         }

@@ -92,7 +92,7 @@ atolon restore
 ### Menú de aplicaciones
 
 - Se busca escribiendo directamente: flechas para elegir, Enter para abrir y Esc para volver o cerrar.
-- Arrastrar una app fijada entre otras la reordena; soltarla sobre otra crea una carpeta. El nombre de la carpeta se edita dentro de ella.
+- Arrastrar una app fijada entre otras la reordena; soltarla sobre otra crea una carpeta. Las carpetas se abren flotando sobre el menú: adentro se edita el nombre y se reordenan las apps arrastrando; soltar una afuera la saca.
 - El clic derecho permite fijar apps al menú o a la barra, y sacarlas de una carpeta.
 
 ### Bandeja

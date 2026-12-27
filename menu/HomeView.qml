@@ -12,7 +12,7 @@ ListView {
     required property real cellWidth
     readonly property bool grid: Config.menu.view !== "list"
 
-    signal openFolder(int index)
+    signal openFolder(int index, Item item)
     signal launch(var entry)
     signal menuRequested(var entry, Item item, real x, real y)
 
@@ -45,7 +45,7 @@ ListView {
             width: parent.width
             columns: root.columns
             cellWidth: root.cellWidth
-            onOpenFolder: index => root.openFolder(index)
+            onOpenFolder: (index, item) => root.openFolder(index, item)
             onLaunch: entry => root.launch(entry)
             onMenuRequested: (entry, item, x, y) => root.menuRequested(entry, item, x, y)
         }

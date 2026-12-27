@@ -59,6 +59,7 @@ Scope {
             id: panel
 
             property int folder: -1
+            property point folderAt
             readonly property string query: input.text.trim()
             readonly property int columns: Math.max(3, Config.menu.columns)
             readonly property real cellWidth: Math.floor(body.width / columns)
@@ -129,7 +130,11 @@ Scope {
                     selectionColor: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize + 2
-                    onTextChanged: contextMenu.hide()
+                    onTextChanged: {
+                        contextMenu.hide();
+                        if (text)
+                            panel.folder = -1;
+                    }
 
                     Keys.onPressed: event => {
                         const list = results.item;
@@ -162,28 +167,15 @@ Scope {
                 // Se conserva detrás de los resultados para no perder el desplazamiento.
                 HomeView {
                     anchors.fill: parent
-                    visible: panel.query === "" && panel.folder < 0
+                    visible: panel.query === ""
                     columns: panel.columns
                     cellWidth: panel.cellWidth
-                    onOpenFolder: index => panel.folder = index
+                    onOpenFolder: (index, item) => {
+                        panel.folderAt = item.mapToItem(panel, item.width / 2, item.height / 2);
+                        panel.folder = index;
+                    }
                     onLaunch: entry => root.launch(entry)
                     onMenuRequested: (entry, item, x, y) => contextMenu.showApp(entry, item, x, y)
-                }
-                Loader {
-                    anchors.fill: parent
-                    active: panel.query === "" && panel.folder >= 0
-                    sourceComponent: FolderView {
-                        folder: panel.folder
-                        columns: panel.columns
-                        cellWidth: panel.cellWidth
-                        onBack: {
-                            panel.folder = -1;
-                            input.forceActiveFocus();
-                        }
-                        onReleased: input.forceActiveFocus()
-                        onLaunch: entry => root.launch(entry)
-                        onMenuRequested: (entry, item, x, y) => contextMenu.showApp(entry, item, x, y)
-                    }
                 }
                 Loader {
                     id: results
@@ -261,6 +253,20 @@ Scope {
                         ], power, 0, 0)
                         Symbol { anchors.centerIn: parent; text: "power_settings_new" }
                     }
+                }
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: panel.folder >= 0
+                sourceComponent: FolderView {
+                    folder: panel.folder
+                    origin: panel.folderAt
+                    maxColumns: Math.floor((panel.width - 48) / 98)
+                    onClosed: panel.folder = -1
+                    onReleased: input.forceActiveFocus()
+                    onLaunch: entry => root.launch(entry)
+                    onMenuRequested: (entry, item, x, y) => contextMenu.showApp(entry, item, x, y)
                 }
             }
 
