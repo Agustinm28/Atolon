@@ -1,0 +1,109 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.config
+
+// Aspecto de las apps y del escritorio. Los cambios los hace look.py, que deja el
+// resultado en look.json; la barra los mantiene al día con follow().
+Singleton {
+    id: root
+
+    readonly property alias fonts: adapter.fonts
+    readonly property alias icons: adapter.icons
+    readonly property alias shape: adapter.shape
+    readonly property alias opacity: adapter.opacity
+    readonly property alias busy: adapter.busy
+    readonly property alias error: adapter.error
+    readonly property bool following: fonts || icons || shape || opacity
+    // Lo que se puede elegir y lo que está en uso; null hasta que se pide con load().
+    property var info: null
+
+    readonly property string style: JSON.stringify({
+        family: Theme.fontFamily, radius: Theme.radius, radiusSmall: Theme.radiusSmall,
+        opacity: Math.round(Theme.popup.a * 100), dark: Theme.luma(Theme.text) > 0.5
+    })
+
+    function command(args: var): var {
+        return ["python3", Quickshell.shellPath("platform/kde/look.py")].concat(args);
+    }
+    // Sin partes, todas las disponibles.
+    function set(on: bool, parts: var): void {
+        Quickshell.execDetached(command((on ? ["on", style] : ["off"]).concat(parts)));
+    }
+    function choose(what: string, value: string): void {
+        Quickshell.execDetached(command([what, value]));
+    }
+    function load(): void {
+        reader.running = false;
+        reader.running = true;
+    }
+    // Solo la barra: con dos procesos se aplicaría cada cambio dos veces.
+    function follow(): void {
+        watching = true;
+        settle.restart();
+    }
+
+    property bool watching: false
+    onStyleChanged: if (watching) settle.restart()
+    // Cada cambio reescribe el archivo, también los que hace la barra.
+    Timer {
+        id: refresher
+        interval: 150
+        onTriggered: if (root.info && !root.busy) root.load()
+    }
+    // Espera a que se suelte el control deslizante o termine de cargar el tema.
+    Timer {
+        id: settle
+        interval: 700
+        onTriggered: {
+            if (updater.running)
+                restart();
+            else if (root.following) {
+                updater.command = root.command(["update", root.style]);
+                updater.running = true;
+            }
+        }
+    }
+    Process { id: updater }
+    Process {
+        id: reader
+        command: root.command(["info"])
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    if (text)
+                        root.info = JSON.parse(text);
+                } catch (e) {
+                    console.warn("No se pudo leer el aspecto del sistema:", e);
+                }
+            }
+        }
+    }
+
+    Connections {
+        target: Config
+        function onReady() { file.reload(); }
+    }
+    FileView {
+        id: file
+        path: Config.dir + "/look.json"
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: {
+            reload();
+            refresher.restart();
+        }
+
+        JsonAdapter {
+            id: adapter
+            property bool fonts: false
+            property bool icons: false
+            property bool shape: false
+            property bool opacity: false
+            property bool busy: false
+            property string error: ""
+        }
+    }
+}

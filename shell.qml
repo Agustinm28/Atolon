@@ -20,6 +20,7 @@ ShellRoot {
         Apps.list;
         ClipboardHistory.model;
         SystemColors.follow();
+        SystemLook.follow();
     }
 
     Variants {

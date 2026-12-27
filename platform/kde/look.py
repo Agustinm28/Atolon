@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+"""Aspecto de las apps y del escritorio de Plasma.
+
+Uso: look.py on|update ESTILO [PARTE…] | off [PARTE…] | info
+     look.py icons|cursor|cursorsize|font|fontsize|mono|wallpaper VALOR
+
+ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity y
+dark. PARTE es fonts, icons, shape u opacity; sin partes, todas las disponibles.
+on guarda lo que había y aplica el estilo; update lo pone al día en las partes
+encendidas; off devuelve lo anterior. info describe lo que se puede elegir.
+"""
+import fcntl
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from colors import CONFIG, DATA, HOME, Failure, run  # noqa: E402
+
+STATE = CONFIG / "atolon/look.json"
+PARTS = ["fonts", "icons", "shape", "opacity"]
+ICON_DIRS = [HOME / ".icons", DATA / "icons", Path("/usr/share/icons")]
+WALLPAPER_DIRS = [DATA / "wallpapers", Path("/usr/share/wallpapers")]
+IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".jxl"}
+# Los que usa Plasma cuando no hay nada elegido.
+TAIL = ",-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+FONTS = {("General", "font"): 10, ("General", "menuFont"): 10, ("General", "toolBarFont"): 10,
+         ("General", "smallestReadableFont"): 8, ("WM", "activeFont"): 10}
+
+
+def get(file, group, key):
+    return run("kreadconfig6", "--file", file, "--group", group, "--key", key)
+
+
+def put(file, group, key, value):
+    # Sin valor, quita la clave y vuelve el de fábrica.
+    run("kwriteconfig6", "--notify", "--file", file, "--group", group, "--key", key, *([str(value)] if value != "" else ["--delete", ""]))
+
+
+def emit(path, signal, *args):
+    run("gdbus", "emit", "--session", "--object-path", path, "--signal", signal, *map(str, args))
+
+
+def state(**changes):
+    current = {"busy": False, "error": "", **{part: False for part in PARTS}, "previous": {}, "applied": {}}
+    try:
+        current.update(json.loads(STATE.read_text()))
+    except (OSError, ValueError):
+        pass
+    if changes:
+        current.update(changes)
+        # Atolon lo vigila: se escribe sin reemplazar el archivo.
+        STATE.write_text(json.dumps(current, indent=4) + "\n")
+    return current
+
+
+# --- Qué cambia cada parte ----------------------------------------------------
+
+def darkly():
+    return get("kdeglobals", "KDE", "widgetStyle").lower() == "darkly"
+
+
+def klassy():
+    return get("kwinrc", "org.kde.kdecoration2", "library") == "org.kde.klassy"
+
+
+def available():
+    style = darkly()
+    return {"fonts": True, "icons": True, "shape": style or klassy(), "opacity": style}
+
+
+def font(group, key):
+    """Tipografía en uso como [familia, tamaño, resto]."""
+    value = get("kdeglobals", group, key) or f"Noto Sans,{FONTS[group, key]}{TAIL}"
+    return value.split(",", 2)
+
+
+def put_font(group, key, parts):
+    value = ",".join(parts)
+    put("kdeglobals", group, key, "" if value == f"Noto Sans,{FONTS[group, key]}{TAIL}" else value)
+
+
+def has_font(family):
+    # Los guiones, comas y dos puntos son parte de la sintaxis de fontconfig.
+    return bool(run("fc-list", re.sub(r"([-,:\\])", r"\\\1", family), "family"))
+
+
+def installed(name):
+    return any((base / name / "index.theme").exists() for base in ICON_DIRS)
+
+
+def variant(name, dark):
+    """La versión clara u oscura del mismo tema de íconos, si existe."""
+    base = re.sub(r"[-_](dark|light)$", "", name, flags=re.I)
+    options = [base + "-Dark", base + "-dark", base + "_dark"] if dark else [base + "-Light", base + "-light", base + "_light", base]
+    return next((option for option in options if installed(option)), name)
+
+
+def entries(part, style):
+    """Valores que lleva una parte: (archivo, grupo, clave, valor)."""
+    if part == "fonts":
+        return [("kdeglobals", group, key, style["family"]) for group, key in FONTS]
+    if part == "icons":
+        return [("kdeglobals", "Icons", "Theme", variant(current("icons", "kdeglobals", "Icons", "Theme") or "breeze", style["dark"]))]
+    if part == "shape":
+        # Las ventanas y los botones de las apps son más compactos que los paneles.
+        window, button = min(24, round(style["radius"] * 0.7)), round(style["radiusSmall"] * 0.7)
+        return ([("klassy/klassyrc", "Windeco", "WindowCornerRadius", str(window))] if klassy() else []) \
+            + ([("darklyrc", "Common", "CornerRadius", str(button))] if darkly() else [])
+    return [("darklyrc", "Style", key, str(style["opacity"])) for key in
+            ("DolphinSidebarOpacity", "MenuBarOpacity", "MenuOpacity", "TabBarOpacity", "ToolBarOpacity")]
+
+
+def current(part, file, group, key):
+    return font(group, key)[0] if part == "fonts" else get(file, group, key)
+
+
+def write(part, items):
+    for file, group, key, value in items:
+        if part == "fonts":
+            put_font(group, key, [value or "Noto Sans", *font(group, key)[1:]])
+        elif part == "icons":
+            use_icons(value)
+        else:
+            put(file, group, key, value)
+
+
+def refresh(parts):
+    """Avisa a las apps abiertas."""
+    if "fonts" in parts:
+        emit("/KDEPlatformTheme", "org.kde.KDEPlatformTheme.refreshFonts")
+    if {"shape", "opacity"} & set(parts):
+        emit("/DarklyStyle", "org.kde.Darkly.Style.reparseConfiguration")
+    if {"shape", "fonts"} & set(parts):
+        emit("/KWin", "org.kde.KWin.reloadConfig")
+
+
+def use_icons(name):
+    if not name or not installed(name):
+        raise Failure(f"No está instalado: {name}")
+    if get("kdeglobals", "Icons", "Theme") == name:
+        return
+    tool = Path("/usr/lib/plasma-changeicons")
+    if tool.exists():
+        run(str(tool), name)
+    else:
+        put("kdeglobals", "Icons", "Theme", name)
+
+
+# --- Acciones -----------------------------------------------------------------
+
+def on(style, parts):
+    can = available()
+    # Al encender todo, lo que este equipo no puede seguir se saltea.
+    can_font = has_font(style["family"])
+    for part in parts or [p for p in PARTS if can[p] and (p != "fonts" or can_font)]:
+        if not can[part]:
+            raise Failure("Las apps no usan Darkly ni Klassy")
+        now = state()
+        if part == "fonts" and not can_font:
+            raise Failure(f"No está instalado: {style['family']}")
+        items = entries(part, style)
+        if not now[part]:
+            before = [[f, g, k, current(part, f, g, k)] for f, g, k, _ in items]
+            now["previous"][part] = before
+        # Se anota antes de escribir: si algo falla, off lo puede deshacer.
+        now["applied"][part] = items
+        state(previous=now["previous"], applied=now["applied"], **{part: True})
+        write(part, items)
+        refresh([part])
+
+
+def forget(part):
+    now = state()
+    now["previous"].pop(part, None)
+    now["applied"].pop(part, None)
+    state(previous=now["previous"], applied=now["applied"], **{part: False})
+
+
+def update(style, _):
+    for part in PARTS:
+        now = state()
+        if not now[part]:
+            continue
+        last = [tuple(item) for item in now["applied"].get(part, [])]
+        if any(current(part, f, g, k) != value for f, g, k, value in last):
+            # Se cambió desde Plasma u otra app: se respeta.
+            forget(part)
+            continue
+        items = entries(part, style)
+        if items != last:
+            now["applied"][part] = items
+            # Un ajuste nuevo de esta parte también tiene que poder volver atrás.
+            known = {tuple(item[:3]) for item in now["previous"].get(part, [])}
+            now["previous"].setdefault(part, []).extend([f, g, k, current(part, f, g, k)] for f, g, k, _ in items if (f, g, k) not in known)
+            state(applied=now["applied"], previous=now["previous"])
+            write(part, items)
+            refresh([part])
+
+
+def off(parts):
+    for part in parts or PARTS:
+        now = state()
+        if not now[part]:
+            continue
+        applied = {tuple(item[:3]): item[3] for item in now["applied"].get(part, [])}
+        # Lo que se cambió por fuera mientras tanto queda como está.
+        back = [item for item in now["previous"].get(part, [])
+                if current(part, *item[:3]) == applied.get(tuple(item[:3]), item[3])]
+        if part == "icons":
+            back = [item for item in back if installed(item[3])]
+        write(part, back)
+        refresh([part])
+        forget(part)
+
+
+def choose(what, value):
+    now = state()
+    if what == "icons":
+        use_icons(value)
+        if now["icons"]:
+            now["previous"]["icons"] = [["kdeglobals", "Icons", "Theme", value]]
+            now["applied"]["icons"] = [["kdeglobals", "Icons", "Theme", value]]
+            state(previous=now["previous"], applied=now["applied"])
+    elif what in ("cursor", "cursorsize"):
+        if what == "cursor" and not any((base / value / "cursors").is_dir() for base in ICON_DIRS):
+            raise Failure(f"No está instalado: {value}")
+        # plasma-apply-cursortheme no cambia el tamaño si el tema es el mismo.
+        put("kcminputrc", "Mouse", *(("cursorTheme", value) if what == "cursor" else ("cursorSize", int(value))))
+        emit("/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", 5, 0)
+    elif what in ("font", "mono"):
+        if not has_font(value):
+            raise Failure(f"No está instalado: {value}")
+        if what == "font":
+            forget("fonts")
+            write("fonts", [("kdeglobals", group, key, value) for group, key in FONTS])
+        else:
+            old = (get("kdeglobals", "General", "fixed") or f"Hack,10{TAIL}").split(",", 1)
+            put("kdeglobals", "General", "fixed", f"{value},{old[1]}")
+        refresh(["fonts"])
+    elif what == "fontsize":
+        size = max(6, min(24, int(value)))
+        for group, key in FONTS:
+            family, _, rest = font(group, key)
+            put_font(group, key, [family, str(size - 2 if key == "smallestReadableFont" else size), rest])
+        refresh(["fonts"])
+    elif what == "wallpaper":
+        if not Path(value).exists():
+            raise Failure(f"No existe el archivo: {value}")
+        run("plasma-apply-wallpaperimage", value)
+
+
+# --- Qué se puede elegir --------------------------------------------------------
+
+def themes():
+    icons, cursors = {}, {}
+    for base in ICON_DIRS:
+        for index in sorted(base.glob("*/index.theme")):
+            text = index.read_text(errors="replace")
+            name = index.parent.name
+            title = re.search(r"^Name=(.+)$", text, re.M)
+            item = {"value": name, "text": title[1].strip() if title else name}
+            if (index.parent / "cursors").is_dir():
+                cursors.setdefault(name, item)
+            if re.search(r"^Directories=.", text, re.M) and not re.search(r"^Hidden=true", text, re.M | re.I) and "[" in text[1:] \
+                    and any(index.parent.glob("*/")) and not (index.parent / "cursors").is_dir():
+                icons.setdefault(name, item)
+
+    def ordered(found):
+        # Dos temas pueden mostrar el mismo nombre: se aclara con la carpeta.
+        titles = [item["text"] for item in found.values()]
+        for item in found.values():
+            if titles.count(item["text"]) > 1:
+                item["text"] += f" ({item['value']})"
+        return sorted(found.values(), key=lambda item: item["text"].lower())
+    return ordered(icons), ordered(cursors)
+
+
+def thumbnail(path):
+    name = hashlib.md5(path.as_uri().encode()).hexdigest() + ".png"
+    cache = [HOME / ".cache/thumbnails" / size / name for size in ("x-large", "large")]
+    return str(next((file for file in cache if file.exists()), path))
+
+
+def wallpapers():
+    found = []
+    for base in WALLPAPER_DIRS:
+        if not base.is_dir():
+            continue
+        for path in sorted(base.iterdir(), key=lambda p: p.name.lower()):
+            if (path / "contents/images").is_dir():
+                images = [p for p in (path / "contents/images").iterdir() if p.suffix.lower() in IMAGES]
+                shot = next(iter(path.glob("contents/screenshot.*")), None) or min(images, key=lambda p: p.stat().st_size, default=None)
+                if shot:
+                    found.append({"value": str(path), "preview": thumbnail(shot)})
+            else:
+                files = [path] if path.is_file() else sorted(path.iterdir(), key=lambda p: p.name.lower()) if path.is_dir() else []
+                found += [{"value": str(p), "preview": thumbnail(p)} for p in files if p.suffix.lower() in IMAGES]
+    return found
+
+
+def wallpaper():
+    """Fondo de la primera pantalla; vacío si Plasma no responde."""
+    try:
+        text = run("busctl", "--user", "--json=short", "--auto-start=no", "call", "org.kde.plasmashell", "/PlasmaShell",
+                   "org.kde.PlasmaShell", "wallpaper", "u", "0")
+        data = json.loads(text)["data"][0]
+        return data["Image"]["data"].removeprefix("file://").rstrip("/")
+    except (Failure, KeyError, ValueError, IndexError):
+        return None
+
+
+def info():
+    icons, cursors = themes()
+    paper = wallpaper()
+    return {
+        "available": available(),
+        "icons": icons, "icon": get("kdeglobals", "Icons", "Theme") or "breeze",
+        "cursors": cursors, "cursor": get("kcminputrc", "Mouse", "cursorTheme") or "breeze_cursors",
+        "cursorSize": int(get("kcminputrc", "Mouse", "cursorSize") or 24),
+        "font": font("General", "font")[0], "fontSize": round(float(font("General", "font")[1])),
+        "mono": (get("kdeglobals", "General", "fixed") or "Hack").split(",")[0],
+        "wallpaper": paper or "", "desktop": paper is not None, "wallpapers": wallpapers(),
+    }
+
+
+def main(args):
+    known = lambda parts: all(part in PARTS for part in parts)
+    if args == ["info"]:
+        print(json.dumps(info()))
+        return 0
+    if len(args) >= 2 and args[0] in ("on", "update") and known(args[2:]):
+        action = lambda: {"on": on, "update": update}[args[0]](json.loads(args[1]), args[2:])
+    elif args and args[0] == "off" and known(args[1:]):
+        action = lambda: off(args[1:])
+    elif len(args) == 2 and args[0] in ("icons", "cursor", "cursorsize", "font", "fontsize", "mono", "wallpaper"):
+        action = lambda: choose(*args)
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    # De a uno: la barra y la configuración pueden pedir cambios a la vez.
+    with open(STATE.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        quiet = args[0] == "update"
+        if not quiet:
+            state(busy=True, error="")
+        try:
+            action()
+        except (Failure, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as problem:
+            state(busy=False, error=str(problem) or type(problem).__name__)
+            print(problem, file=sys.stderr)
+            return 1
+        if not quiet or state()["error"]:
+            state(busy=False, error="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

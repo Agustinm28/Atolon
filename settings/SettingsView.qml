@@ -25,7 +25,8 @@ Item {
         { title: I18n.tr("Controles rápidos"), icon: "tune", view: quick },
         { title: I18n.tr("Notificaciones"), icon: "notifications", view: notifications },
         { title: I18n.tr("Inicio y Plasma"), icon: "rocket_launch", view: session },
-        { id: "sound", title: I18n.tr("Sonido"), icon: "volume_up", view: sound, group: I18n.tr("Sistema") },
+        { id: "look", title: I18n.tr("Aspecto del sistema"), icon: "format_paint", view: look, group: I18n.tr("Sistema") },
+        { id: "sound", title: I18n.tr("Sonido"), icon: "volume_up", view: sound },
         { id: "displays", title: I18n.tr("Pantallas"), icon: "monitor", view: displays, footer: displaysFooter },
         { id: "network", title: I18n.tr("Red"), icon: "lan", view: network },
         { id: "bluetooth", title: "Bluetooth", icon: "bluetooth", view: bluetooth },
@@ -39,6 +40,7 @@ Item {
     Component { id: quick; QuickPage {} }
     Component { id: notifications; NotificationsPage {} }
     Component { id: session; SessionPage {} }
+    Component { id: look; SystemLookPage {} }
     Component { id: sound; SoundPage {} }
     Component { id: displays; DisplaysPage {} }
     Component { id: network; NetworkPage {} }

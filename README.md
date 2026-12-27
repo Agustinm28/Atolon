@@ -192,9 +192,17 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 
 ### Apps y ventanas
 
-**Apariencia → Usar los colores de Atolon** lleva el tema a las apps Qt y GTK y a los bordes de las ventanas. Genera un esquema de colores de Plasma llamado `Atolon`, que sigue al tema y al acento. Las apps GTK abiertas pueden necesitar reabrirse.
+**Aspecto del sistema → Seguir el estilo de Atolon** lleva el tema a las apps y a las ventanas. Cada parte tiene su interruptor:
 
-Está apagado de fábrica. Al apagarlo vuelven los colores anteriores, y si se elige otro esquema desde Plasma, Atolon lo respeta. No cambia el estilo de las apps, la decoración de las ventanas ni los íconos.
+- **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento.
+- **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
+- **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
+- **Tipografía:** la familia de Atolon; el tamaño se elige aparte.
+- **Íconos claros u oscuros:** la versión del tema de íconos que va con el tema.
+
+Está apagado de fábrica. Al apagar una parte vuelve lo que había antes, y si se la cambia desde Plasma, Atolon lo respeta y deja de seguirla. Las apps abiertas pueden necesitar reabrirse.
+
+La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto de las apps. Esos cambios son los mismos que haría Plasma y no se deshacen solos.
 
 ## Estructura
 
