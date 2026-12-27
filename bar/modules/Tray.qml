@@ -29,7 +29,9 @@ Grid {
         Config.tray.visible = list.includes(k) ? list.filter(i => i !== k) : list.concat([k]);
     }
 
-    columns: bar.vertical ? 1 : 100
+    // Con columnas de más, Grid suma una separación al final.
+    rows: bar.vertical ? -1 : 1
+    columns: bar.vertical ? 1 : -1
     spacing: BarMetrics.gap
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter

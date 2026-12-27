@@ -38,7 +38,9 @@ Item {
         id: grid
         x: root.vertical ? root.bar.pad : root.bar.px((root.width - width) / 2)
         y: root.vertical ? root.bar.px((root.height - height) / 2) : root.bar.pad
-        columns: root.vertical ? 1 : 100
+        // Con columnas de más, Grid suma una separación al final.
+        rows: root.vertical ? -1 : 1
+        columns: root.vertical ? 1 : -1
         spacing: BarMetrics.gap
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter

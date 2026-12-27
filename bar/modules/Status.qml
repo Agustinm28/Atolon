@@ -39,7 +39,9 @@ Pressable {
     Grid {
         id: grid
         anchors.centerIn: parent
-        columns: root.bar.vertical ? 1 : 100
+        // Con columnas de más, Grid suma una separación al final.
+        rows: root.bar.vertical ? -1 : 1
+        columns: root.bar.vertical ? 1 : -1
         // El mismo paso que los íconos de la bandeja.
         spacing: BarMetrics.slot + BarMetrics.gap - BarMetrics.glyph
 

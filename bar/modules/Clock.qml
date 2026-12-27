@@ -25,7 +25,9 @@ Pressable {
     Grid {
         id: row
         anchors.centerIn: parent
-        columns: root.bar.vertical ? 1 : 2
+        // Con columnas de más, Grid suma una separación al final.
+        rows: root.bar.vertical ? -1 : 1
+        columns: root.bar.vertical ? 1 : -1
         spacing: root.bar.vertical ? 6 : 10
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
