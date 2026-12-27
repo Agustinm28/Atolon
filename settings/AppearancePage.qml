@@ -3,6 +3,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import qs.components
 import qs.config
+import qs.platform.kde
 
 Column {
     id: root
@@ -82,6 +83,29 @@ Column {
             value: Config.accent
             accepts: text => text === "" || /^#[0-9a-fA-F]{6}$/.test(text)
             onEdited: v => Config.accent = v
+        }
+    }
+
+    Group {
+        title: "Apps y ventanas"
+        SwitchOption {
+            title: "Usar los colores de Atolon"
+            note: SystemColors.busy ? "Aplicando los cambios…"
+                : SystemColors.active ? "Siguen al tema y al acento. Al apagarlo vuelven los colores que tenías"
+                : "En las apps y los bordes de las ventanas. Tus colores actuales se guardan"
+            enabled: !SystemColors.busy
+            checked: SystemColors.active
+            onToggled: v => SystemColors.set(v)
+        }
+        Label {
+            visible: SystemColors.error !== "" && !SystemColors.busy
+            x: 16
+            width: parent.width - 32
+            bottomPadding: 12
+            text: "No se pudo completar: " + SystemColors.error
+            color: Theme.attention
+            wrapMode: Text.Wrap
+            maximumLineCount: 4
         }
     }
 

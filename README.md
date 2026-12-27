@@ -144,6 +144,12 @@ Un tema es un JSON en `themes/` con los valores que cambian respecto de la base 
 
 Los colores con transparencia usan el formato `#AARRGGBB`.
 
+### Apps y ventanas
+
+**Apariencia → Usar los colores de Atolon** lleva el tema a las apps Qt y GTK y a los bordes de las ventanas. Genera un esquema de colores de Plasma llamado `Atolon`, que sigue al tema y al acento. Las apps GTK abiertas pueden necesitar reabrirse.
+
+Está apagado de fábrica. Al apagarlo vuelven los colores anteriores, y si se elige otro esquema desde Plasma, Atolon lo respeta. No cambia el estilo de las apps, la decoración de las ventanas ni los íconos.
+
 ## Estructura
 
 - `config/`: preferencias y tokens de diseño

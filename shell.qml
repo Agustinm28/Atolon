@@ -15,6 +15,7 @@ ShellRoot {
     Component.onCompleted: {
         Apps.list;
         ClipboardHistory.model;
+        SystemColors.follow();
     }
 
     Variants {
