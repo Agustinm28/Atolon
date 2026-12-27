@@ -41,6 +41,14 @@ Singleton {
     function usable(entries: var): var {
         return Array.from(entries).map((entry, index) => ({ value: index, text: entry.description, out: entry.availability === Volume.Profile.Unavailable }));
     }
+    // Cada códec Bluetooth es un perfil, con el nombre al final de la descripción:
+    // «High Fidelity Playback (A2DP Sink, codec AAC)».
+    function codecs(card: var): var {
+        return Array.from(card.profiles).map((profile, index) => ({
+            value: index, text: profile.description.match(/,\s*\S+\s+([^,()]+)\)$/)?.[1] ?? "", priority: profile.priority,
+            call: profile.name.startsWith("headset"), out: profile.availability === Volume.Profile.Unavailable
+        })).filter(c => c.text && (!c.out || c.value === card.activeProfileIndex)).sort((a, b) => b.priority - a.priority);
+    }
     function cardName(card: var): string {
         return card.properties["device.description"] || card.name;
     }

@@ -72,6 +72,21 @@ Column {
                     checked: entry.modelData.trusted
                     onToggled: v => entry.modelData.trusted = v
                 }
+                // Solo los de audio conectados tienen una tarjeta de sonido.
+                Repeater {
+                    model: entry.modelData.connected ? Sound.cards : null
+                    SelectOption {
+                        required property var model
+                        readonly property var card: model.PulseObject
+                        readonly property bool own: card.name === "bluez_card." + entry.modelData.address.replace(/:/g, "_")
+                        visible: own && options.length > 0
+                        title: I18n.tr("Códec")
+                        note: I18n.tr("Los de llamadas usan el micrófono y suenan con menos calidad")
+                        options: own ? Sound.codecs(card).map(c => ({ value: c.value, text: c.text, note: c.call ? I18n.tr("Llamadas") : I18n.tr("Música") })) : []
+                        current: card.activeProfileIndex
+                        onPicked: v => card.activeProfileIndex = v
+                    }
+                }
                 InfoRow { title: I18n.tr("Dirección"); value: entry.modelData.address }
                 Item {
                     width: parent.width
