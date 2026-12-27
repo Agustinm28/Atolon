@@ -52,11 +52,24 @@ Scope {
             readonly property string position: Config.bar.position
             readonly property int gap: Config.bar.thickness + (Config.bar.mode === "full" ? 0 : Config.bar.margin) + 8
 
+            // Centro del botón a lo largo de la barra; sin botón, va a la esquina.
+            property real center: -1
+            Component.onCompleted: {
+                const button = ShellState.bars[root.screen.name]?.clipboardButton;
+                if (!button)
+                    return;
+                const p = button.mapToItem(null, button.width / 2, button.height / 2);
+                center = position === "left" || position === "right" ? p.y : p.x;
+            }
+            function along(edge: real, size: real): real {
+                return center < 0 ? edge - size - 12 : Math.round(Math.max(12, Math.min(edge - size - 12, center - size / 2)));
+            }
+
             color: Theme.popup
             width: 380
             height: Math.min(520, window.height - gap - 8)
-            x: position === "left" ? gap : window.width - width - (position === "right" ? gap : 12)
-            y: position === "top" ? gap : window.height - height - (position === "bottom" ? gap : 12)
+            x: position === "left" ? gap : position === "right" ? window.width - width - gap : along(window.width, width)
+            y: position === "top" ? gap : position === "bottom" ? window.height - height - gap : along(window.height, height)
 
             NumberAnimation on opacity { from: 0; to: 1; duration: Theme.animation; easing.type: Easing.OutCubic }
 

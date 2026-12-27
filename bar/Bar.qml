@@ -46,6 +46,8 @@ PanelWindow {
     readonly property bool wanted: !autohide || hover.hovered || holds > 0 || menuOpen || clipboardOpen || attention
     property bool revealed: true
     readonly property bool menuOpen: ShellState.menuScreen === screen.name
+    // Botón del portapapeles, si está en la barra: el panel se abre sobre él.
+    property Item clipboardButton: null
     readonly property bool clipboardOpen: ShellState.clipboardScreen === screen.name
 
     // Partes de la barra que reciben clics, en coordenadas de la pantalla.
