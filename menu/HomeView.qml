@@ -34,7 +34,7 @@ ListView {
 
         Label {
             visible: Pins.shown.length > 0
-            text: "Fijadas"
+            text: I18n.tr("Fijadas")
             font.weight: Font.DemiBold
             font.pixelSize: Theme.fontSize + 1
             leftPadding: 10
@@ -56,7 +56,7 @@ ListView {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 10
-                text: "Todas"
+                text: I18n.tr("Todas")
                 font.weight: Font.DemiBold
                 font.pixelSize: Theme.fontSize + 1
             }

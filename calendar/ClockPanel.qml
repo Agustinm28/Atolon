@@ -20,7 +20,7 @@ Column {
         if (!at)
             return "";
         const minutes = Math.floor((now.getTime() - at.getTime()) / 60000);
-        return minutes < 1 ? "ahora" : minutes < 60 ? "hace " + minutes + " min"
+        return minutes < 1 ? I18n.tr("ahora") : minutes < 60 ? I18n.tr("hace %1 min").arg(minutes)
             : at.toDateString() === now.toDateString() ? Qt.formatTime(at, "HH:mm") : Qt.formatDateTime(at, "dd/MM HH:mm");
     }
 
@@ -39,7 +39,7 @@ Column {
             Label {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Notificaciones"
+                text: I18n.tr("Notificaciones")
                 font.weight: Font.DemiBold
                 font.pixelSize: Theme.fontSize + 1
             }
@@ -79,7 +79,7 @@ Column {
             height: visible ? 56 : 0
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: "No hay notificaciones"
+            text: I18n.tr("No hay notificaciones")
             color: Theme.textMuted
         }
         ListView {
@@ -115,7 +115,7 @@ Column {
         height: 30
         verticalAlignment: Text.AlignVCenter
         text: {
-            const s = root.now.toLocaleDateString(Qt.locale("es"), "dddd d 'de' MMMM");
+            const s = root.now.toLocaleDateString(I18n.locale, I18n.tr("dddd d 'de' MMMM"));
             return s[0].toUpperCase() + s.slice(1);
         }
         color: Theme.textMuted

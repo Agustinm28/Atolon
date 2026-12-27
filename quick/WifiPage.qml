@@ -1,6 +1,7 @@
 import QtQuick
 import qs.platform.kde
 import qs.services
+import qs.config
 
 DetailPage {
     id: root
@@ -11,7 +12,7 @@ DetailPage {
     switchable: true
     checked: Connectivity.wifiOn
     onToggled: Connectivity.setWifi(!Connectivity.wifiOn)
-    settingsText: "Más opciones de red"
+    settingsText: I18n.tr("Más opciones de red")
     onSettings: {
         Desktop.openAtolonSettings("network");
         done();

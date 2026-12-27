@@ -37,21 +37,21 @@ Column {
 
         SwitchOption {
             visible: Displays.draft.length > 1
-            title: "Usar esta pantalla"
-            note: root.output?.mirror ? "Ahora duplica a otra pantalla; se cambia desde Más opciones" : ""
+            title: I18n.tr("Usar esta pantalla")
+            note: root.output?.mirror ? I18n.tr("Ahora duplica a otra pantalla; se cambia desde Más opciones") : ""
             checked: root.on
             onToggled: v => Displays.setEnabled(root.output.name, v)
         }
         SwitchOption {
             visible: root.on && Displays.draft.length > 1
-            title: "Pantalla principal"
-            note: checked ? "Para cambiarla, elegí otra pantalla como principal" : ""
+            title: I18n.tr("Pantalla principal")
+            note: checked ? I18n.tr("Para cambiarla, elegí otra pantalla como principal") : ""
             checked: root.output?.priority === 1
             onToggled: v => { if (v) Displays.setPrimary(root.output.name); }
         }
         SelectOption {
             visible: root.on
-            title: "Resolución"
+            title: I18n.tr("Resolución")
             options: root.output ? Displays.resolutions(root.output) : []
             current: root.output ? Displays.modeOf(root.output).width + "x" + Displays.modeOf(root.output).height : ""
             onPicked: v => {
@@ -61,33 +61,33 @@ Column {
         }
         SelectOption {
             visible: root.on
-            title: "Frecuencia de actualización"
+            title: I18n.tr("Frecuencia de actualización")
             options: root.output ? Displays.rates(root.output) : []
             current: root.output ? Displays.modeOf(root.output).id : ""
             onPicked: v => Displays.edit(root.output.name, { mode: v })
         }
         NumberOption {
             visible: root.on
-            title: "Escala"
-            note: "Tamaño del texto y de las ventanas"
+            title: I18n.tr("Escala")
+            note: I18n.tr("Tamaño del texto y de las ventanas")
             from: 50
             to: 300
             step: 5
-            unit: " %"
+            unit: I18n.tr(" %")
             value: Math.round((root.output?.scale ?? 1) * 100)
             onChanged: v => Displays.edit(root.output.name, { scale: v / 100 })
         }
         SelectOption {
             visible: root.on
-            title: "Orientación"
+            title: I18n.tr("Orientación")
             options: Displays.rotations
             current: root.output?.rotation
             onPicked: v => Displays.edit(root.output.name, { rotation: v })
         }
         SelectOption {
             visible: root.on && root.output.vrr !== undefined
-            title: "Frecuencia variable"
-            note: "FreeSync o G-Sync. En automática, solo con apps a pantalla completa"
+            title: I18n.tr("Frecuencia variable")
+            note: I18n.tr("FreeSync o G-Sync. En automática, solo con apps a pantalla completa")
             options: Displays.vrrPolicies
             current: root.output?.vrr
             onPicked: v => Displays.edit(root.output.name, { vrr: v })
@@ -95,11 +95,11 @@ Column {
         SwitchOption {
             visible: root.on && root.output.hdr !== undefined
             title: "HDR"
-            note: "Activa también la gama de colores amplia"
+            note: I18n.tr("Activa también la gama de colores amplia")
             checked: root.output?.hdr === true
             onToggled: v => Displays.edit(root.output.name, root.output.wcg === undefined ? { hdr: v } : { hdr: v, wcg: v })
         }
     }
 
-    ActionButton { text: "Más opciones de pantalla"; onClicked: Desktop.openSettings("kcm_kscreen") }
+    ActionButton { text: I18n.tr("Más opciones de pantalla"); onClicked: Desktop.openSettings("kcm_kscreen") }
 }

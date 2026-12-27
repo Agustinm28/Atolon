@@ -51,7 +51,7 @@ Column {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         color: Theme.textMuted
-        text: Connectivity.wifiOn ? "Buscando redes…" : "El Wi-Fi está apagado"
+        text: Connectivity.wifiOn ? I18n.tr("Buscando redes…") : I18n.tr("El Wi-Fi está apagado")
     }
 
     Repeater {
@@ -81,9 +81,9 @@ Column {
                 highlighted: entry.modelData.connected
                 icon: Connectivity.signalIcon(entry.modelData.signalStrength)
                 title: entry.modelData.name
-                note: root.failed === entry.modelData.name ? "No se pudo conectar"
-                    : entry.modelData.stateChanging ? "Conectando…"
-                    : entry.modelData.connected ? "Conectada" : entry.modelData.known ? "Guardada" : ""
+                note: root.failed === entry.modelData.name ? I18n.tr("No se pudo conectar")
+                    : entry.modelData.stateChanging ? I18n.tr("Conectando…")
+                    : entry.modelData.connected ? I18n.tr("Conectada") : entry.modelData.known ? I18n.tr("Guardada") : ""
                 trailing: entry.modelData.security === WifiSecurityType.Open ? "" : "lock"
                 onClicked: root.pick(entry.modelData)
             }
@@ -107,7 +107,7 @@ Column {
                             x: 10
                             anchors.verticalCenter: parent.verticalCenter
                             visible: password.text === ""
-                            text: "Contraseña"
+                            text: I18n.tr("Contraseña")
                             color: Theme.textMuted
                         }
                         TextInput {

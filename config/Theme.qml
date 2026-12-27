@@ -13,7 +13,7 @@ Singleton {
         surfacePressed: "#0fffffff", border: "#1affffff", text: "#ffffff",
         textMuted: "#b3ffffff", accent: "#d9a0e6", attention: "#f5a35c",
         popup: "#f2242828", radius: 14, radiusSmall: 7, borderWidth: 1,
-        spacing: 4, padding: 6, iconSize: 26, fontFamily: "Inter", fontSize: 12,
+        spacing: 4, padding: 6, fontFamily: "Inter", fontSize: 12,
         blur: true, animation: 180
     })
     readonly property var bundled: parse(bundledFile)
@@ -38,7 +38,6 @@ Singleton {
     readonly property int borderWidth: tokens.borderWidth
     readonly property int spacing: tokens.spacing
     readonly property int padding: tokens.padding
-    readonly property int iconSize: tokens.iconSize
     readonly property string fontFamily: tokens.fontFamily
     readonly property int fontSize: tokens.fontSize
     readonly property bool blur: tokens.blur

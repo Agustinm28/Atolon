@@ -8,10 +8,10 @@ Column {
     readonly property var info: ({
         wifi: { title: "Wi-Fi", icon: "wifi" },
         bluetooth: { title: "Bluetooth", icon: "bluetooth" },
-        airplane: { title: "Modo avión", icon: "flight" },
-        nightlight: { title: "Luz nocturna", icon: "nightlight" },
-        dnd: { title: "No molestar", icon: "notifications_off" },
-        power: { title: "Perfil de energía", icon: "bolt" }
+        airplane: { title: I18n.tr("Modo avión"), icon: "flight" },
+        nightlight: { title: I18n.tr("Luz nocturna"), icon: "nightlight" },
+        dnd: { title: I18n.tr("No molestar"), icon: "notifications_off" },
+        power: { title: I18n.tr("Perfil de energía"), icon: "bolt" }
     })
     readonly property var on: Array.from(Config.quick.tiles).filter(id => id in info)
     readonly property var off: Object.keys(info).filter(id => !on.includes(id))
@@ -20,7 +20,7 @@ Column {
     spacing: 20
 
     Group {
-        title: "Botones"
+        title: I18n.tr("Botones")
         Repeater {
             model: root.on.concat(root.off)
             OrderRow {
@@ -46,8 +46,8 @@ Column {
         }
     }
     Group {
-        title: "Contenido del panel"
-        SwitchOption { title: "Brillo de los monitores"; checked: Config.quick.brightness; onToggled: v => Config.quick.brightness = v }
-        SwitchOption { title: "Multimedia"; note: "Lo que está sonando, con sus controles"; checked: Config.quick.media; onToggled: v => Config.quick.media = v }
+        title: I18n.tr("Contenido del panel")
+        SwitchOption { title: I18n.tr("Brillo de los monitores"); checked: Config.quick.brightness; onToggled: v => Config.quick.brightness = v }
+        SwitchOption { title: I18n.tr("Multimedia"); note: I18n.tr("Lo que está sonando, con sus controles"); checked: Config.quick.media; onToggled: v => Config.quick.media = v }
     }
 }

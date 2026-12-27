@@ -14,16 +14,16 @@ Rectangle {
     readonly property string status: {
         const d = job.details;
         if (job.failed)
-            return job.message || "No se pudo completar";
+            return job.message || I18n.tr("No se pudo completar");
         if (job.finished)
-            return "Listo";
+            return I18n.tr("Listo");
         const parts = [];
         if (job.paused)
-            parts.push("En pausa");
+            parts.push(I18n.tr("En pausa"));
         if (d && d.totalBytes > 0)
-            parts.push(size(d.processedBytes) + " de " + size(d.totalBytes));
+            parts.push(size(d.processedBytes) + I18n.tr(" de ") + size(d.totalBytes));
         else if (d && d.totalFiles > 1)
-            parts.push(d.processedFiles + " de " + d.totalFiles + " archivos");
+            parts.push(d.processedFiles + I18n.tr(" de ") + d.totalFiles + I18n.tr(" archivos"));
         if (d && !job.paused && d.speed > 0) {
             parts.push(size(d.speed) + "/s");
             if (d.totalBytes > 0)
@@ -39,7 +39,7 @@ Rectangle {
             bytes /= 1000;
             i++;
         }
-        return (i > 1 && bytes < 100 ? bytes.toFixed(1).replace(".", ",") : Math.round(bytes)) + " " + units[i];
+        return (i > 1 && bytes < 100 ? bytes.toFixed(1).replace(".", I18n.locale.decimalPoint) : Math.round(bytes)) + " " + units[i];
     }
     function remaining(seconds: real): string {
         return seconds < 60 ? Math.max(1, Math.round(seconds)) + " s" : seconds < 3600 ? Math.round(seconds / 60) + " min"

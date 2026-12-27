@@ -6,18 +6,18 @@ Column {
     id: root
 
     readonly property var info: ({
-        launcher: { title: "Botón de inicio", icon: "apps" },
-        search: { title: "Buscar", icon: "search" },
-        tasks: { title: "Ventanas y apps fijadas", icon: "select_window" },
-        tray: { title: "Bandeja", icon: "expand_less" },
-        clipboard: { title: "Portapapeles", icon: "content_paste" },
-        status: { title: "Red y volumen", icon: "tune" },
-        clock: { title: "Reloj", icon: "schedule" }
+        launcher: { title: I18n.tr("Botón de inicio"), icon: "apps" },
+        search: { title: I18n.tr("Buscar"), icon: "search" },
+        tasks: { title: I18n.tr("Ventanas y apps fijadas"), icon: "select_window" },
+        tray: { title: I18n.tr("Bandeja"), icon: "expand_less" },
+        clipboard: { title: I18n.tr("Portapapeles"), icon: "content_paste" },
+        status: { title: I18n.tr("Red y volumen"), icon: "tune" },
+        clock: { title: I18n.tr("Reloj"), icon: "schedule" }
     })
     readonly property var sections: [
-        { key: "start", title: "Inicio" },
-        { key: "center", title: "Centro" },
-        { key: "end", title: "Final" }
+        { key: "start", title: I18n.tr("Inicio") },
+        { key: "center", title: I18n.tr("Centro") },
+        { key: "end", title: I18n.tr("Final") }
     ]
     readonly property var hidden: Object.keys(info).filter(id => !list("start").concat(list("center"), list("end")).includes(id))
 
@@ -49,7 +49,7 @@ Column {
         icon: root.info[module]?.icon ?? "extension"
         title: root.info[module]?.title ?? module
         Choice {
-            options: [{ value: "start", text: "Inicio" }, { value: "center", text: "Centro" }, { value: "end", text: "Final" }, { value: "", icon: "visibility_off" }]
+            options: [{ value: "start", text: I18n.tr("Inicio") }, { value: "center", text: I18n.tr("Centro") }, { value: "end", text: I18n.tr("Final") }, { value: "", icon: "visibility_off" }]
             current: row.section
             onPicked: v => root.place(row.module, v)
         }
@@ -57,7 +57,7 @@ Column {
 
     Label {
         width: parent.width
-        text: "Elegí en qué parte de la barra va cada módulo y en qué orden."
+        text: I18n.tr("Elegí en qué parte de la barra va cada módulo y en qué orden.")
         color: Theme.textMuted
         wrapMode: Text.Wrap
     }
@@ -73,7 +73,7 @@ Column {
                 x: 16
                 height: visible ? 44 : 0
                 verticalAlignment: Text.AlignVCenter
-                text: "Vacío"
+                text: I18n.tr("Vacío")
                 color: Theme.textMuted
             }
             Repeater {
@@ -91,7 +91,7 @@ Column {
         }
     }
     Group {
-        title: "Ocultos"
+        title: I18n.tr("Ocultos")
         visible: root.hidden.length > 0
         Repeater {
             model: root.hidden

@@ -33,17 +33,17 @@ Column {
     Component.onDestruction: if (Connectivity.bluetoothOn) Connectivity.adapter.discovering = false
 
     Group {
-        Empty { visible: Connectivity.adapter === null; text: "Este equipo no tiene Bluetooth" }
+        Empty { visible: Connectivity.adapter === null; text: I18n.tr("Este equipo no tiene Bluetooth") }
         SwitchOption {
             visible: Connectivity.adapter !== null
-            title: "Usar Bluetooth"
+            title: I18n.tr("Usar Bluetooth")
             checked: Connectivity.bluetoothOn
             onToggled: v => Connectivity.setBluetooth(v)
         }
         SwitchOption {
             visible: Connectivity.bluetoothOn
-            title: "Visible para otros dispositivos"
-            note: Connectivity.adapter ? "Aparece como «" + Connectivity.adapter.name + "»" : ""
+            title: I18n.tr("Visible para otros dispositivos")
+            note: Connectivity.adapter ? I18n.tr("Aparece como «%1»").arg(Connectivity.adapter.name) : ""
             checked: Connectivity.adapter?.discoverable ?? false
             onToggled: v => Connectivity.adapter.discoverable = v
         }
@@ -51,8 +51,8 @@ Column {
 
     Group {
         visible: Connectivity.bluetoothOn
-        title: "Tus dispositivos"
-        Empty { visible: root.paired.length === 0; text: "Todavía no vinculaste ningún dispositivo" }
+        title: I18n.tr("Tus dispositivos")
+        Empty { visible: root.paired.length === 0; text: I18n.tr("Todavía no vinculaste ningún dispositivo") }
         Repeater {
             model: ScriptModel { values: root.paired }
             ExpandRow {
@@ -63,24 +63,24 @@ Column {
                 note: Connectivity.deviceNote(modelData)
                 active: modelData.connected
                 trailing: ActionButton {
-                    text: entry.modelData.connected ? "Desconectar" : "Conectar"
+                    text: entry.modelData.connected ? I18n.tr("Desconectar") : I18n.tr("Conectar")
                     onClicked: entry.modelData.connected ? entry.modelData.disconnect() : entry.modelData.connect()
                 }
                 SwitchOption {
-                    title: "Conectar automáticamente"
-                    note: "Acepta la conexión cuando el dispositivo la inicia"
+                    title: I18n.tr("Conectar automáticamente")
+                    note: I18n.tr("Acepta la conexión cuando el dispositivo la inicia")
                     checked: entry.modelData.trusted
                     onToggled: v => entry.modelData.trusted = v
                 }
-                InfoRow { title: "Dirección"; value: entry.modelData.address }
+                InfoRow { title: I18n.tr("Dirección"); value: entry.modelData.address }
                 Item {
                     width: parent.width
                     height: 46
                     ConfirmButton {
                         x: parent.width - width - 16
                         anchors.verticalCenter: parent.verticalCenter
-                        label: "Olvidar"
-                        question: "¿Desvincular?"
+                        label: I18n.tr("Olvidar")
+                        question: I18n.tr("¿Desvincular?")
                         onConfirmed: entry.modelData.forget()
                     }
                 }
@@ -90,8 +90,8 @@ Column {
 
     Group {
         visible: Connectivity.bluetoothOn
-        title: "Dispositivos cercanos"
-        Empty { visible: root.found.length === 0; text: "Buscando… Poné el dispositivo en modo de vinculación" }
+        title: I18n.tr("Dispositivos cercanos")
+        Empty { visible: root.found.length === 0; text: I18n.tr("Buscando… Poné el dispositivo en modo de vinculación") }
         Repeater {
             model: ScriptModel { values: root.found }
             Quick.DetailRow {
@@ -100,11 +100,11 @@ Column {
                 width: parent.width - 12
                 icon: Connectivity.deviceIcon(modelData)
                 title: modelData.name
-                note: Connectivity.deviceNote(modelData) || "Clic para vincular"
+                note: Connectivity.deviceNote(modelData) || I18n.tr("Clic para vincular")
                 onClicked: modelData.pairing ? modelData.cancelPair() : modelData.pair()
             }
         }
     }
 
-    ActionButton { text: "Más opciones de Bluetooth"; onClicked: Desktop.openSettings("kcm_bluetooth") }
+    ActionButton { text: I18n.tr("Más opciones de Bluetooth"); onClicked: Desktop.openSettings("kcm_bluetooth") }
 }

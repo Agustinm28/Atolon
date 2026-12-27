@@ -15,7 +15,7 @@ Item {
     readonly property var registry: ({ launcher, search, tasks, tray, clipboard, status, clock })
     readonly property bool empty: modules.length === 0
     readonly property bool vertical: bar.vertical
-    readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + Theme.padding * 2
+    readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + bar.pad * 2
 
     width: vertical ? bar.thickness : natural
     height: vertical ? natural : bar.thickness
@@ -36,9 +36,10 @@ Item {
 
     Grid {
         id: grid
-        anchors.centerIn: parent
+        x: root.vertical ? root.bar.pad : root.bar.px((root.width - width) / 2)
+        y: root.vertical ? root.bar.px((root.height - height) / 2) : root.bar.pad
         columns: root.vertical ? 1 : 100
-        spacing: Theme.spacing
+        spacing: BarMetrics.gap
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
 
@@ -52,7 +53,7 @@ Item {
 
                 // Espacio que le queda a un módulo que puede recortarse (las tareas).
                 readonly property real available: {
-                    let used = Theme.padding * 2 + Theme.spacing * Math.max(0, repeater.count - 1);
+                    let used = root.bar.pad * 2 + BarMetrics.gap * Math.max(0, repeater.count - 1);
                     for (let i = 0; i < repeater.count; i++) {
                         const other = repeater.itemAt(i);
                         if (other && other !== loader)

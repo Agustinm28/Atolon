@@ -9,7 +9,7 @@ Item {
     required property date today
     property int month: today.getMonth()
     property int year: today.getFullYear()
-    readonly property var locale: Qt.locale("es")
+    readonly property var locale: I18n.locale
     readonly property int start: Config.clock.weekStart % 7
     readonly property real cell: width / 7
     // Días del mes anterior que completan la primera semana.

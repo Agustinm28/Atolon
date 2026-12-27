@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.config
 import qs.components
 import qs.menu
+import qs.platform.kde
 import qs.services
 
 PanelWindow {
@@ -15,11 +16,28 @@ PanelWindow {
     readonly property string position: Config.positions.includes(Config.bar.position) ? Config.bar.position : "bottom"
     readonly property bool vertical: position === "left" || position === "right"
     readonly property bool autohide: Config.bar.autohide
-    readonly property int thickness: Math.max(32, Config.bar.thickness)
+    // Ajusta una medida a píxeles enteros del monitor, para que nada quede borroso
+    // con escalas como 125 %.
+    function px(value: real): real {
+        return Math.round(value * devicePixelRatio) / devicePixelRatio;
+    }
+    readonly property real thickness: px(BarMetrics.thickness)
     readonly property int margin: mode === "full" ? 0 : Math.max(0, Config.bar.margin)
-    // Lado de los botones cuadrados de los módulos.
-    readonly property int cell: thickness - Theme.padding * 2
-    readonly property int strip: thickness + margin
+    // Lado de los botones cuadrados de los módulos y su distancia al borde.
+    readonly property int cell: BarMetrics.item
+    readonly property real pad: px((thickness - cell) / 2)
+    readonly property int strip: Math.round(thickness + margin)
+    // Lado de la ventana: el primero que ocupa píxeles enteros. Lo que sobra queda
+    // transparente, del lado del escritorio.
+    readonly property int depth: {
+        const whole = v => Math.abs(v * devicePixelRatio - Math.round(v * devicePixelRatio)) < 0.01;
+        const least = Math.ceil(thickness + margin);
+        for (let v = least; v < least + 12; v++) {
+            if (whole(v))
+                return v;
+        }
+        return least;
+    }
     readonly property real edge: vertical ? height : width
 
     // Los módulos lo incrementan mientras necesitan la barra a la vista.
@@ -36,8 +54,8 @@ PanelWindow {
         if (!item || !revealed)
             return Qt.rect(0, 0, 0, 0);
         const nested = item !== track;
-        return Qt.rect((position === "right" ? screen.width - strip : 0) + track.x + (nested ? item.x : 0),
-            (position === "bottom" ? screen.height - strip : 0) + track.y + (nested ? item.y : 0), item.width, item.height);
+        return Qt.rect((position === "right" ? screen.width - depth : 0) + track.x + (nested ? item.x : 0),
+            (position === "bottom" ? screen.height - depth : 0) + track.y + (nested ? item.y : 0), item.width, item.height);
     }
 
     onWantedChanged: {
@@ -58,8 +76,8 @@ PanelWindow {
 
     screen: modelData
     color: "transparent"
-    implicitWidth: strip
-    implicitHeight: strip
+    implicitWidth: depth
+    implicitHeight: depth
     exclusionMode: autohide ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: autohide ? 0 : strip
     WlrLayershell.namespace: "atolon-bar"
@@ -78,8 +96,8 @@ PanelWindow {
         readonly property bool whole: root.revealed && root.autohide
         x: root.revealed ? (root.vertical ? 0 : track.x) : (root.position === "right" ? root.width - 2 : root.vertical ? 0 : track.x)
         y: root.revealed ? (root.vertical ? track.y : 0) : (root.position === "bottom" ? root.height - 2 : root.vertical ? track.y : 0)
-        width: root.revealed ? (root.vertical ? root.strip : track.width) : (root.vertical ? 2 : track.width)
-        height: root.revealed ? (root.vertical ? track.height : root.strip) : (root.vertical ? track.height : 2)
+        width: root.revealed ? (root.vertical ? root.depth : track.width) : (root.vertical ? 2 : track.width)
+        height: root.revealed ? (root.vertical ? track.height : root.depth) : (root.vertical ? track.height : 2)
 
         // Con la barra fija, los huecos entre islas dejan pasar los clics.
         Region {
@@ -87,16 +105,16 @@ PanelWindow {
             readonly property bool on: root.mode === "islands" && !root.autohide
             x: root.vertical ? 0 : track.x + startSection.width
             y: root.vertical ? track.y + startSection.height : 0
-            width: !on ? 0 : root.vertical ? root.strip : Math.max(0, centerSection.x - startSection.width)
-            height: !on ? 0 : root.vertical ? Math.max(0, centerSection.y - startSection.height) : root.strip
+            width: !on ? 0 : root.vertical ? root.depth : Math.max(0, centerSection.x - startSection.width)
+            height: !on ? 0 : root.vertical ? Math.max(0, centerSection.y - startSection.height) : root.depth
         }
         Region {
             intersection: Intersection.Subtract
             readonly property bool on: root.mode === "islands" && !root.autohide
             x: root.vertical ? 0 : track.x + centerSection.x + centerSection.width
             y: root.vertical ? track.y + centerSection.y + centerSection.height : 0
-            width: !on ? 0 : root.vertical ? root.strip : Math.max(0, endSection.x - centerSection.x - centerSection.width)
-            height: !on ? 0 : root.vertical ? Math.max(0, endSection.y - centerSection.y - centerSection.height) : root.strip
+            width: !on ? 0 : root.vertical ? root.depth : Math.max(0, endSection.x - centerSection.x - centerSection.width)
+            height: !on ? 0 : root.vertical ? Math.max(0, endSection.y - centerSection.y - centerSection.height) : root.depth
         }
     }
 
@@ -151,7 +169,7 @@ PanelWindow {
                 const wanted = Config.bar.length > 0 ? usable * Math.min(1, Config.bar.length) : 0;
                 return Math.min(usable, Math.max(fit, wanted));
             }
-            readonly property real travel: root.strip + 2
+            readonly property real travel: root.depth + 2
             property real offset: root.revealed ? 0 : travel
 
             Behavior on offset {
@@ -163,11 +181,11 @@ PanelWindow {
             width: root.vertical ? root.thickness : extent
             height: root.vertical ? extent : root.thickness
             x: root.position === "left" ? root.margin - offset
-                : root.position === "right" ? offset
-                : Math.round((root.width - width) / 2)
+                : root.position === "right" ? root.depth - root.margin - root.thickness + offset
+                : root.px((root.width - width) / 2)
             y: root.position === "top" ? root.margin - offset
-                : root.position === "bottom" ? offset
-                : Math.round((root.height - height) / 2)
+                : root.position === "bottom" ? root.depth - root.margin - root.thickness + offset
+                : root.px((root.height - height) / 2)
 
             Surface {
                 anchors.fill: parent
@@ -180,6 +198,42 @@ PanelWindow {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
                 onPressed: ShellState.closeAll()
+                onClicked: event => {
+                    if (event.button !== Qt.RightButton)
+                        return;
+                    spot.x = root.vertical ? 0 : event.x;
+                    spot.y = root.vertical ? event.y : 0;
+                    barMenu.open = true;
+                }
+            }
+            // Punto del clic, donde se ancla el menú.
+            Item {
+                id: spot
+                width: root.vertical ? parent.width : 1
+                height: root.vertical ? 1 : parent.height
+
+                BarPopup {
+                    id: barMenu
+                    bar: root
+                    target: spot
+                    grabFocus: true
+
+                    MenuList {
+                        entries: (Desktop.monitorId in Apps.byId ? [{ text: I18n.tr("Monitor del sistema"), icon: "monitoring", run: () => Desktop.launch(Desktop.monitorId) }] : []).concat([
+                            { text: I18n.tr("Mostrar el escritorio"), icon: "desktop_windows", run: () => Desktop.toggleDesktop() },
+                            { separator: true },
+                            { text: I18n.tr("Ocultar automáticamente"), icon: "visibility_off", checked: Config.bar.autohide, run: () => Config.bar.autohide = !Config.bar.autohide },
+                            { text: I18n.tr("Configuración de la barra"), icon: "dock_to_bottom", run: () => Desktop.openAtolonSettings("bar") },
+                            { separator: true },
+                            { text: I18n.tr("Configuración de Atolon"), icon: "palette", run: () => Desktop.openAtolonSettings("") },
+                            { text: I18n.tr("Configuración del sistema"), icon: "settings", run: () => Desktop.openSettings("") }
+                        ])
+                        onPicked: entry => {
+                            barMenu.open = false;
+                            entry.run();
+                        }
+                    }
+                }
             }
 
             Section {
@@ -192,15 +246,15 @@ PanelWindow {
                 bar: root
                 modules: Config.bar.center
                 maxExtent: (root.mode === "full" ? root.edge : track.usable) - (track.sideMax > 0 ? (track.sideMax + track.gap) * 2 : 0)
-                x: root.vertical ? 0 : Math.round((track.width - width) / 2)
-                y: root.vertical ? Math.round((track.height - height) / 2) : 0
+                x: root.vertical ? 0 : root.px((track.width - width) / 2)
+                y: root.vertical ? root.px((track.height - height) / 2) : 0
             }
             Section {
                 id: endSection
                 bar: root
                 modules: Config.bar.end
-                x: root.vertical ? 0 : track.width - width
-                y: root.vertical ? track.height - height : 0
+                x: root.vertical ? 0 : root.px(track.width - width)
+                y: root.vertical ? root.px(track.height - height) : 0
             }
         }
     }

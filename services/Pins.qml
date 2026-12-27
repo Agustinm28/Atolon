@@ -50,7 +50,7 @@ Singleton {
         if (from === into || typeof list[from] !== "string")
             return;
         if (typeof list[into] === "string")
-            list[into] = { name: "Carpeta", apps: [list[into], list[from]] };
+            list[into] = { name: I18n.tr("Carpeta"), apps: [list[into], list[from]] };
         else
             list[into].apps.push(list[from]);
         list.splice(from, 1);

@@ -167,7 +167,7 @@ def select(name):
         store("ColorScheme", "")
     run("plasma-apply-colorscheme", name)
     if read("ColorScheme") != name:
-        raise Failure(f"Plasma no aplicó el esquema {name}")
+        raise Failure(f"Plasma no aplicó el esquema: {name}")
 
 
 def write_scheme(text):

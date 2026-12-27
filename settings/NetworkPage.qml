@@ -21,20 +21,20 @@ Column {
     Label {
         visible: NetworkProfiles.error !== ""
         width: parent.width
-        text: "No se pudo completar: " + NetworkProfiles.error
+        text: I18n.tr("No se pudo completar: ") + NetworkProfiles.error
         color: Theme.attention
         wrapMode: Text.Wrap
         maximumLineCount: 4
     }
 
     Group {
-        title: "Estado"
+        title: I18n.tr("Estado")
         Label {
             visible: links.count === 0
             x: 16
             height: 48
             verticalAlignment: Text.AlignVCenter
-            text: "Sin conexión"
+            text: I18n.tr("Sin conexión")
             color: Theme.textMuted
         }
         Repeater {
@@ -44,19 +44,19 @@ Column {
                 required property var modelData
                 icon: NetworkProfiles.icon(modelData.type)
                 title: NetworkProfiles.kind(modelData.type) + " (" + modelData.device + ")"
-                note: "Conectada" + (modelData.speed && !modelData.speed.startsWith("unknown") ? " · " + modelData.speed : "")
+                note: I18n.tr("Conectada") + (modelData.speed && !modelData.speed.startsWith("unknown") ? " · " + modelData.speed : "")
                 active: true
-                InfoRow { title: "Dirección IPv4"; value: modelData.ip4 }
-                InfoRow { title: "Puerta de enlace"; value: modelData.gateway }
+                InfoRow { title: I18n.tr("Dirección IPv4"); value: modelData.ip4 }
+                InfoRow { title: I18n.tr("Puerta de enlace"); value: modelData.gateway }
                 InfoRow { title: "DNS"; value: modelData.dns }
-                InfoRow { title: "Dirección IPv6"; value: modelData.ip6 }
-                InfoRow { title: "Dirección MAC"; value: modelData.mac }
+                InfoRow { title: I18n.tr("Dirección IPv6"); value: modelData.ip6 }
+                InfoRow { title: I18n.tr("Dirección MAC"); value: modelData.mac }
             }
         }
         SwitchOption {
             visible: Connectivity.canFly
-            title: "Modo avión"
-            note: "Apaga el Wi-Fi y el Bluetooth"
+            title: I18n.tr("Modo avión")
+            note: I18n.tr("Apaga el Wi-Fi y el Bluetooth")
             checked: Connectivity.airplane
             onToggled: v => Connectivity.setAirplane(v)
         }
@@ -66,7 +66,7 @@ Column {
         visible: Connectivity.wifi !== null
         title: "Wi-Fi"
         SwitchOption {
-            title: "Usar Wi-Fi"
+            title: I18n.tr("Usar Wi-Fi")
             checked: Connectivity.wifiOn
             onToggled: v => Connectivity.setWifi(v)
         }
@@ -80,7 +80,7 @@ Column {
 
     Group {
         visible: NetworkProfiles.profiles.length > 0
-        title: "Conexiones guardadas"
+        title: I18n.tr("Conexiones guardadas")
         Repeater {
             model: ScriptModel { values: NetworkProfiles.profiles; objectProp: "uuid" }
             NetworkProfile {
@@ -90,5 +90,5 @@ Column {
         }
     }
 
-    ActionButton { text: "Más opciones de red"; onClicked: Desktop.openSettings("kcm_networkmanagement") }
+    ActionButton { text: I18n.tr("Más opciones de red"); onClicked: Desktop.openSettings("kcm_networkmanagement") }
 }

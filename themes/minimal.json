@@ -8,7 +8,6 @@
   "radius": 24,
   "radiusSmall": 18,
   "borderWidth": 0,
-  "iconSize": 24,
   "blur": false,
   "animation": 120
 }

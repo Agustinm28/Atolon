@@ -18,18 +18,18 @@ Item {
         scroll.contentY = 0;
     }
     readonly property var pages: [
-        { title: "Apariencia", icon: "palette", view: appearance },
-        { title: "Barra", icon: "dock_to_bottom", view: bar },
-        { title: "Módulos", icon: "widgets", view: modules },
-        { title: "Menú y paneles", icon: "apps", view: menu },
-        { title: "Controles rápidos", icon: "tune", view: quick },
-        { title: "Notificaciones", icon: "notifications", view: notifications },
-        { title: "Inicio y Plasma", icon: "rocket_launch", view: session },
-        { id: "sound", title: "Sonido", icon: "volume_up", view: sound, group: "Sistema" },
-        { id: "displays", title: "Pantallas", icon: "monitor", view: displays, footer: displaysFooter },
-        { id: "network", title: "Red", icon: "lan", view: network },
+        { title: I18n.tr("Apariencia"), icon: "palette", view: appearance },
+        { id: "bar", title: I18n.tr("Barra"), icon: "dock_to_bottom", view: bar },
+        { title: I18n.tr("Módulos"), icon: "widgets", view: modules },
+        { id: "menu", title: I18n.tr("Menú y paneles"), icon: "apps", view: menu },
+        { title: I18n.tr("Controles rápidos"), icon: "tune", view: quick },
+        { title: I18n.tr("Notificaciones"), icon: "notifications", view: notifications },
+        { title: I18n.tr("Inicio y Plasma"), icon: "rocket_launch", view: session },
+        { id: "sound", title: I18n.tr("Sonido"), icon: "volume_up", view: sound, group: I18n.tr("Sistema") },
+        { id: "displays", title: I18n.tr("Pantallas"), icon: "monitor", view: displays, footer: displaysFooter },
+        { id: "network", title: I18n.tr("Red"), icon: "lan", view: network },
         { id: "bluetooth", title: "Bluetooth", icon: "bluetooth", view: bluetooth },
-        { id: "power", title: "Energía", icon: "bolt", view: power }
+        { id: "power", title: I18n.tr("Energía"), icon: "bolt", view: power }
     ]
 
     Component { id: appearance; AppearancePage {} }
@@ -93,7 +93,7 @@ Item {
         y: parent.height - height - 12
         width: side.width
         icon: "settings"
-        text: "Configuración del sistema"
+        text: I18n.tr("Configuración del sistema")
         onClicked: Desktop.openSettings("")
     }
 

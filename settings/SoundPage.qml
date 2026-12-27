@@ -20,8 +20,8 @@ Column {
     }
 
     Group {
-        title: "Salida"
-        Empty { visible: sinks.count === 0; text: "No hay salidas de sonido disponibles" }
+        title: I18n.tr("Salida")
+        Empty { visible: sinks.count === 0; text: I18n.tr("No hay salidas de sonido disponibles") }
         Repeater {
             id: sinks
             model: Sound.sinks
@@ -32,8 +32,8 @@ Column {
                 icon: "speaker"
 
                 Option {
-                    title: "Probar"
-                    note: "Reproduce un sonido en cada altavoz"
+                    title: I18n.tr("Probar")
+                    note: I18n.tr("Reproduce un sonido en cada altavoz")
                     Row {
                         spacing: 8
                         Repeater {
@@ -41,7 +41,7 @@ Column {
                             ActionButton {
                                 required property int index
                                 readonly property string channel: sink.device.rawChannels[index]
-                                text: ({ "front-left": "Izquierdo", "front-right": "Derecho" })[channel] ?? sink.device.channels[index]
+                                text: ({ "front-left": I18n.tr("Izquierdo"), "front-right": I18n.tr("Derecho") })[channel] ?? sink.device.channels[index]
                                 highlighted: test.playingChannels.includes(channel)
                                 onClicked: test.testChannel(channel)
                             }
@@ -54,8 +54,8 @@ Column {
     }
 
     Group {
-        title: "Entrada"
-        Empty { visible: sources.count === 0; text: "No hay micrófonos disponibles" }
+        title: I18n.tr("Entrada")
+        Empty { visible: sources.count === 0; text: I18n.tr("No hay micrófonos disponibles") }
         Repeater {
             id: sources
             model: Sound.sources
@@ -67,8 +67,8 @@ Column {
                 input: true
 
                 Option {
-                    title: "Nivel"
-                    note: "Hablá para comprobar que el micrófono funciona"
+                    title: I18n.tr("Nivel")
+                    note: I18n.tr("Hablá para comprobar que el micrófono funciona")
                     Rectangle {
                         width: 200
                         height: 6
@@ -89,8 +89,8 @@ Column {
     }
 
     Group {
-        title: "Aplicaciones"
-        Empty { visible: streams.count === 0; text: "Ninguna aplicación está reproduciendo sonido" }
+        title: I18n.tr("Aplicaciones")
+        Empty { visible: streams.count === 0; text: I18n.tr("Ninguna aplicación está reproduciendo sonido") }
         Repeater {
             id: streams
             model: Sound.streams
@@ -112,6 +112,7 @@ Column {
                     x: 8
                     width: parent.width - 20
                     wheel: false
+                    iconEnabled: true
                     icon: Audio.icon(value, dimmed)
                     value: Sound.level(stream.item)
                     dimmed: stream.item.muted
@@ -120,7 +121,7 @@ Column {
                 }
                 SelectOption {
                     visible: sinks.count > 1
-                    title: "Se escucha en"
+                    title: I18n.tr("Se escucha en")
                     options: {
                         const found = [];
                         for (let i = 0; i < sinks.count; i++) {
@@ -138,7 +139,7 @@ Column {
     }
 
     Group {
-        title: "Perfiles de los dispositivos"
+        title: I18n.tr("Perfiles de los dispositivos")
         visible: cards.count > 0
         Repeater {
             id: cards
@@ -155,21 +156,21 @@ Column {
     }
 
     Group {
-        title: "Teclas de volumen"
+        title: I18n.tr("Teclas de volumen")
         NumberOption {
-            title: "Cambio por pulsación"
+            title: I18n.tr("Cambio por pulsación")
             from: 1
             to: 20
-            unit: " %"
+            unit: I18n.tr(" %")
             value: Sound.config.volumeStep
             onChanged: v => { Sound.config.volumeStep = v; Sound.config.save(); }
         }
         SwitchOption {
-            title: "Sonido al cambiar el volumen"
+            title: I18n.tr("Sonido al cambiar el volumen")
             checked: Sound.config.audioFeedback
             onToggled: v => { Sound.config.audioFeedback = v; Sound.config.save(); }
         }
     }
 
-    ActionButton { text: "Más opciones de sonido"; onClicked: Desktop.openSettings("kcm_pulseaudio") }
+    ActionButton { text: I18n.tr("Más opciones de sonido"); onClicked: Desktop.openSettings("kcm_pulseaudio") }
 }

@@ -42,7 +42,7 @@ ListView {
         row: true
         selected: ListView.isCurrentItem
         entry: modelData.entry
-        title: entry ? entry.name : "Buscar «" + root.query + "» en todo el sistema"
+        title: entry ? entry.name : I18n.tr("Buscar «%1» en todo el sistema").arg(root.query)
         onClicked: event => {
             if (event.button === Qt.RightButton) {
                 if (entry)

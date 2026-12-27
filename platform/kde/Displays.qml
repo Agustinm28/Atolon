@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 // Disposición de los monitores a través de kscreen-doctor, que aplica todo en
 // una sola operación. Se edita `draft`; tras aplicarlo hay que confirmarlo o
@@ -24,15 +25,15 @@ Singleton {
     property var expected: null
 
     readonly property var rotations: [
-        { value: 1, text: "Horizontal", arg: "none" },
-        { value: 2, text: "Vertical, a la izquierda", arg: "left" },
-        { value: 8, text: "Vertical, a la derecha", arg: "right" },
-        { value: 4, text: "Invertida", arg: "inverted" }
+        { value: 1, text: I18n.tr("Horizontal"), arg: "none" },
+        { value: 2, text: I18n.tr("Vertical, a la izquierda"), arg: "left" },
+        { value: 8, text: I18n.tr("Vertical, a la derecha"), arg: "right" },
+        { value: 4, text: I18n.tr("Invertida"), arg: "inverted" }
     ]
     readonly property var vrrPolicies: [
-        { value: 2, text: "Automática", arg: "automatic" },
-        { value: 1, text: "Siempre", arg: "always" },
-        { value: 0, text: "Nunca", arg: "never" }
+        { value: 2, text: I18n.tr("Automática"), arg: "automatic" },
+        { value: 1, text: I18n.tr("Siempre"), arg: "always" },
+        { value: 0, text: I18n.tr("Nunca"), arg: "never" }
     ]
 
     function reload(): void {
@@ -167,7 +168,7 @@ Singleton {
         for (const m of o.modes.slice().sort((a, b) => b.width * b.height - a.width * a.height || b.width - a.width)) {
             const value = m.width + "x" + m.height;
             if (!found.some(f => f.value === value))
-                found.push({ value, text: m.width + " × " + m.height, note: best && best.width === m.width && best.height === m.height ? "Recomendada" : "" });
+                found.push({ value, text: m.width + " × " + m.height, note: best && best.width === m.width && best.height === m.height ? I18n.tr("Recomendada") : "" });
         }
         return found;
     }
@@ -266,7 +267,7 @@ Singleton {
         stderr: StdioCollector { id: problems }
         onExited: code => {
             if (code !== 0)
-                root.error = problems.text.trim().split("\n").pop() || "kscreen-doctor terminó con el código " + code;
+                root.error = problems.text.trim().split("\n").pop() || I18n.tr("kscreen-doctor terminó con el código ") + code;
             settle.restart();
         }
     }
@@ -279,7 +280,7 @@ Singleton {
                 try {
                     list = root.parse(text);
                 } catch (e) {
-                    root.error = "No se pudo leer la configuración de las pantallas";
+                    root.error = I18n.tr("No se pudo leer la configuración de las pantallas");
                     return;
                 }
                 const wanted = root.expected;
@@ -297,7 +298,7 @@ Singleton {
                 else
                     root.previous = null;
                 if (!root.error && root.changes(list, wanted).length > 0)
-                    root.error = "Algunos cambios no se pudieron aplicar";
+                    root.error = I18n.tr("Algunos cambios no se pudieron aplicar");
             }
         }
     }

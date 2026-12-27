@@ -30,7 +30,7 @@ Item {
             available: Connectivity.adapter !== null,
             icon: Connectivity.bluetoothOn ? "bluetooth" : "bluetooth_disabled",
             label: Connectivity.connectedDevices.length === 1 ? Connectivity.connectedDevices[0].name
-                : Connectivity.connectedDevices.length > 1 ? Connectivity.connectedDevices.length + " conectados" : "Bluetooth",
+                : Connectivity.connectedDevices.length > 1 ? Connectivity.connectedDevices.length + I18n.tr(" conectados") : "Bluetooth",
             active: Connectivity.bluetoothOn,
             page: "bluetooth",
             run: () => Connectivity.setBluetooth(!Connectivity.bluetoothOn)
@@ -38,7 +38,7 @@ Item {
         airplane: {
             available: Connectivity.canFly,
             icon: "flight",
-            label: "Modo avión",
+            label: I18n.tr("Modo avión"),
             active: Connectivity.airplane,
             page: "",
             run: () => Connectivity.setAirplane(!Connectivity.airplane)
@@ -46,7 +46,7 @@ Item {
         nightlight: {
             available: true,
             icon: "nightlight",
-            label: "Luz nocturna",
+            label: I18n.tr("Luz nocturna"),
             active: System.nightActive,
             page: "",
             run: () => System.toggleNight()
@@ -54,7 +54,7 @@ Item {
         dnd: {
             available: true,
             icon: System.dnd ? "notifications_off" : "notifications",
-            label: "No molestar",
+            label: I18n.tr("No molestar"),
             active: System.dnd,
             page: "",
             run: () => System.setDnd(!System.dnd)
@@ -62,7 +62,7 @@ Item {
         power: {
             available: true,
             icon: PowerProfiles.profile === PowerProfile.PowerSaver ? "eco" : PowerProfiles.profile === PowerProfile.Performance ? "bolt" : "balance",
-            label: PowerProfiles.profile === PowerProfile.PowerSaver ? "Ahorro" : PowerProfiles.profile === PowerProfile.Performance ? "Rendimiento" : "Equilibrado",
+            label: PowerProfiles.profile === PowerProfile.PowerSaver ? I18n.tr("Ahorro") : PowerProfiles.profile === PowerProfile.Performance ? I18n.tr("Rendimiento") : I18n.tr("Equilibrado"),
             active: PowerProfiles.profile !== PowerProfile.Balanced,
             page: "",
             run: () => PowerProfiles.profile = root.profiles[(root.profiles.indexOf(PowerProfiles.profile) + 1) % root.profiles.length]
@@ -123,35 +123,26 @@ Item {
                 Repeater {
                     model: Config.quick.brightness ? System.displays : null
 
-                    Column {
+                    SliderRow {
                         id: display
                         required property string displayName
                         required property string label
                         required property int brightness
                         required property int maxBrightness
                         width: parent.width
-
-                        Label {
-                            x: 40
-                            width: parent.width - 80
-                            text: display.label
-                            color: Theme.textMuted
-                            font.pixelSize: Theme.fontSize - 1
-                        }
-                        SliderRow {
-                            width: parent.width
-                            implicitHeight: 34
-                            icon: "brightness_6"
-                            value: display.maxBrightness > 0 ? display.brightness / display.maxBrightness : 0
-                            // Nunca llega a cero: algunos monitores se apagan por completo.
-                            onMoved: v => System.setBrightness(display.displayName, Math.round(Math.max(0.01, v) * display.maxBrightness))
-                        }
+                        icon: "brightness_6"
+                        title: label
+                        value: maxBrightness > 0 ? brightness / maxBrightness : 0
+                        // Nunca llega a cero: algunos monitores se apagan por completo.
+                        onMoved: v => System.setBrightness(displayName, Math.round(Math.max(0.01, v) * maxBrightness))
                     }
                 }
                 SliderRow {
                     visible: Audio.available
                     width: parent.width
                     icon: Audio.icon(Audio.volume, Audio.muted)
+                    title: Audio.muted ? I18n.tr("Silenciado") : I18n.tr("Volumen")
+                    iconEnabled: true
                     value: Audio.volume
                     dimmed: Audio.muted
                     expandable: true
@@ -179,7 +170,7 @@ Item {
                     height: 32
                     verticalAlignment: Text.AlignVCenter
                     visible: UPower.displayDevice.isLaptopBattery
-                    text: Math.round(UPower.displayDevice.percentage * 100) + " % de batería"
+                    text: Math.round(UPower.displayDevice.percentage * 100) + I18n.tr(" % de batería")
                 }
                 Pressable {
                     x: parent.width - width - 4

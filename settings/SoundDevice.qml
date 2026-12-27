@@ -33,6 +33,7 @@ Column {
             x: 8
             width: parent.width - 20
             wheel: false
+            iconEnabled: true
             icon: root.input ? (dimmed ? "mic_off" : "mic") : Audio.icon(value, dimmed)
             value: Sound.level(root.device)
             dimmed: root.device.muted
@@ -41,7 +42,7 @@ Column {
         }
         SelectOption {
             visible: options.length > 1
-            title: "Conector"
+            title: I18n.tr("Conector")
             options: Sound.usable(root.device.ports).filter(p => !p.out || p.value === current)
             current: root.device.activePortIndex
             onPicked: v => root.device.activePortIndex = v

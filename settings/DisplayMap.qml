@@ -58,7 +58,7 @@ Rectangle {
                     color: Theme.textMuted
                     text: mode ? mode.width + " × " + mode.height : ""
                 }
-                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; visible: monitor.info?.priority === 1; text: "Principal"; color: Theme.accent }
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; visible: monitor.info?.priority === 1; text: I18n.tr("Principal"); color: Theme.accent }
             }
             MouseArea {
                 id: mouse

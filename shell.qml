@@ -48,9 +48,9 @@ ShellRoot {
 
         function theme(name: string): string {
             if (!/^[\w-]+$/.test(name))
-                return "Nombre de tema no válido: " + name;
+                return I18n.tr("Nombre de tema no válido: ") + name;
             Config.theme = name;
-            return Theme.found ? "ok" : "No existe el tema: " + name;
+            return Theme.found ? "ok" : I18n.tr("No existe el tema: ") + name;
         }
 
         function mode(name: string): string {
@@ -77,15 +77,15 @@ ShellRoot {
         // Reemplaza las notificaciones de Plasma o se las devuelve.
         function notifications(enabled: bool): string {
             if (Config.notifications.enabled === enabled)
-                return "Sin cambios";
+                return I18n.tr("Sin cambios");
             if (!enabled && Session.replaced)
-                return "Plasma no puede recibirlas sin su panel";
+                return I18n.tr("Plasma no puede recibirlas sin su panel");
             Config.notifications.enabled = enabled;
             if (enabled)
                 Qt.callLater(Desktop.takeNotifications);
             else
                 quitTimer.start();
-            return enabled ? "Atolon recibe las notificaciones; Plasma se reinicia" : "Atolon y Plasma se reinician";
+            return enabled ? I18n.tr("Atolon recibe las notificaciones; Plasma se reinicia") : I18n.tr("Atolon y Plasma se reinician");
         }
 
         function settings(): void {

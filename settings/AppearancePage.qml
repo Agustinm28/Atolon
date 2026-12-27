@@ -52,10 +52,22 @@ Column {
     }
 
     Group {
-        title: "Color de acento"
+        title: I18n.tr("Idioma")
+        Option {
+            title: I18n.tr("Idioma de Atolon")
+            Choice {
+                options: [{ value: "", text: I18n.tr("Del sistema") }].concat(I18n.languages)
+                current: Config.language
+                onPicked: v => Config.language = v
+            }
+        }
+    }
+
+    Group {
+        title: I18n.tr("Color de acento")
         Option {
             title: "Color"
-            note: Config.accent ? "Reemplaza al del tema" : "El que define el tema"
+            note: Config.accent ? I18n.tr("Reemplaza al del tema") : I18n.tr("El que define el tema")
             Row {
                 spacing: 8
                 Repeater {
@@ -76,8 +88,8 @@ Column {
             }
         }
         TextOption {
-            title: "Otro color"
-            note: "En formato #RRGGBB"
+            title: I18n.tr("Otro color")
+            note: I18n.tr("En formato #RRGGBB")
             fieldWidth: 120
             placeholder: "#RRGGBB"
             value: Config.accent
@@ -87,12 +99,12 @@ Column {
     }
 
     Group {
-        title: "Apps y ventanas"
+        title: I18n.tr("Apps y ventanas")
         SwitchOption {
-            title: "Usar los colores de Atolon"
-            note: SystemColors.busy ? "Aplicando los cambios…"
-                : SystemColors.active ? "Siguen al tema y al acento. Al apagarlo vuelven los colores que tenías"
-                : "En las apps y los bordes de las ventanas. Tus colores actuales se guardan"
+            title: I18n.tr("Usar los colores de Atolon")
+            note: SystemColors.busy ? I18n.tr("Aplicando los cambios…")
+                : SystemColors.active ? I18n.tr("Siguen al tema y al acento. Al apagarlo vuelven los colores que tenías")
+                : I18n.tr("En las apps y los bordes de las ventanas. Tus colores actuales se guardan")
             enabled: !SystemColors.busy
             checked: SystemColors.active
             onToggled: v => SystemColors.set(v)
@@ -102,7 +114,7 @@ Column {
             x: 16
             width: parent.width - 32
             bottomPadding: 12
-            text: "No se pudo completar: " + SystemColors.error
+            text: I18n.tr("No se pudo completar: ") + I18n.error(SystemColors.error)
             color: Theme.attention
             wrapMode: Text.Wrap
             maximumLineCount: 4
@@ -110,71 +122,65 @@ Column {
     }
 
     Group {
-        title: "Ajustes de este tema"
+        title: I18n.tr("Ajustes de este tema")
         NumberOption {
-            title: "Opacidad de la barra"
-            from: 0; to: 100; step: 5; unit: " %"
+            title: I18n.tr("Opacidad de la barra")
+            from: 0; to: 100; step: 5; unit: I18n.tr(" %")
             value: Math.round(root.alpha * 100)
             onChanged: v => Theme.setToken("background", root.withAlpha(Theme.background, v / 100))
         }
         NumberOption {
-            title: "Opacidad de menús y paneles"
-            from: 40; to: 100; step: 5; unit: " %"
+            title: I18n.tr("Opacidad de menús y paneles")
+            from: 40; to: 100; step: 5; unit: I18n.tr(" %")
             value: Math.round(Theme.popup.a * 100)
             onChanged: v => Theme.setToken("popup", root.withAlpha(Theme.popup, v / 100))
         }
         SwitchOption {
-            title: "Desenfoque del fondo"
-            note: "Se nota cuando hay transparencia"
+            title: I18n.tr("Desenfoque del fondo")
+            note: I18n.tr("Se nota cuando hay transparencia")
             checked: Theme.blur
             onToggled: v => Theme.setToken("blur", v)
         }
         NumberOption {
-            title: "Bordes redondeados"
+            title: I18n.tr("Bordes redondeados")
             to: 28; unit: " px"
             value: Theme.radius
             onChanged: v => Theme.setToken("radius", v)
         }
         NumberOption {
-            title: "Redondeo de botones"
+            title: I18n.tr("Redondeo de botones")
             to: 20; unit: " px"
             value: Theme.radiusSmall
             onChanged: v => Theme.setToken("radiusSmall", v)
         }
         NumberOption {
-            title: "Tamaño de los íconos"
-            from: 16; to: 40; unit: " px"
-            value: Theme.iconSize
-            onChanged: v => Theme.setToken("iconSize", v)
-        }
-        NumberOption {
-            title: "Tamaño del texto"
+            title: I18n.tr("Tamaño del texto")
             from: 10; to: 16; unit: " px"
             value: Theme.fontSize
             onChanged: v => Theme.setToken("fontSize", v)
         }
         TextOption {
-            title: "Tipografía"
+            title: I18n.tr("Tipografía")
             value: Theme.fontFamily
             accepts: text => Qt.fontFamilies().includes(text)
             onEdited: v => Theme.setToken("fontFamily", v)
         }
         NumberOption {
-            title: "Duración de las animaciones"
-            to: 500; step: 20; unit: " ms"; zero: "Sin animar"
+            title: I18n.tr("Duración de las animaciones")
+            to: 500; step: 20; unit: " ms"; zero: I18n.tr("Sin animar")
             value: Theme.animation
             onChanged: v => Theme.setToken("animation", v)
         }
         NumberOption {
-            title: "Velocidad de desplazamiento"
-            note: "De la rueda y del panel táctil, en los menús y paneles de Atolon"
-            from: 50; to: 300; step: 10; unit: " %"
+            title: I18n.tr("Velocidad de desplazamiento")
+            note: I18n.tr("De la rueda y del panel táctil, en los menús y paneles de Atolon")
+            from: 50; to: 300; step: 10; unit: I18n.tr(" %")
             value: Math.round(Config.scroll.speed * 100)
             onChanged: v => Config.scroll.speed = v / 100
         }
         Option {
-            title: "Restablecer el tema"
-            note: "Quita los ajustes que hiciste sobre este tema"
+            title: I18n.tr("Restablecer el tema")
+            note: I18n.tr("Quita los ajustes que hiciste sobre este tema")
             opacity: root.customized ? 1 : 0.5
             Pressable {
                 width: 110
@@ -182,7 +188,7 @@ Column {
                 filled: true
                 enabled: root.customized
                 onClicked: Theme.resetTokens()
-                Label { anchors.centerIn: parent; text: "Restablecer" }
+                Label { anchors.centerIn: parent; text: I18n.tr("Restablecer") }
             }
         }
     }

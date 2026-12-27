@@ -12,6 +12,7 @@ Singleton {
     readonly property var modes: ["pill", "islands", "full"]
     readonly property var positions: ["bottom", "top", "left", "right"]
 
+    property alias language: adapter.language
     property alias theme: adapter.theme
     property alias accent: adapter.accent
     property alias bar: adapter.bar
@@ -25,7 +26,7 @@ Singleton {
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
-            return "Valores posibles: " + allowed.join(", ");
+            return I18n.tr("Valores posibles: ") + allowed.join(", ");
         adapter.bar[key] = value;
         return "ok";
     }
@@ -56,6 +57,8 @@ Singleton {
         JsonAdapter {
             id: adapter
 
+            // "es", "en" o vacío: el del sistema.
+            property string language: ""
             property string theme: "windows11"
             // Vacío: usa el color de acento del tema.
             property string accent: ""
@@ -74,6 +77,13 @@ Singleton {
                 // Fracción del borde que ocupa la píldora; 0 la ajusta al contenido.
                 property real length: 0.7
                 property int thickness: 48
+                // Tamaños en píxeles; 0 los calcula a partir del grosor.
+                property int itemSize: 0
+                property int iconSize: 0
+                property int glyphSize: 0
+                property int fontSize: 0
+                // Separación entre elementos.
+                property int spacing: 4
                 property int margin: 8
                 // Nombres de monitores (p. ej. "DP-3"); vacío: todos.
                 property list<string> screens: []
@@ -86,9 +96,13 @@ Singleton {
                 property list<string> launchers: ["preferred://filemanager", "preferred://browser"]
                 property bool onlyCurrentDesktop: true
                 property bool onlyCurrentScreen: false
+                // Miniaturas de las ventanas al pasar el puntero.
+                property bool previews: true
             }
 
             property JsonObject menu: JsonObject {
+                // Botón de inicio: "atolon", "symbol:<nombre>", ícono del sistema o ruta.
+                property string icon: "atolon"
                 property int width: 720
                 property int height: 740
                 property int columns: 7

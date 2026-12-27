@@ -73,7 +73,7 @@ Scope {
                 border.color: Theme.border
 
                 Symbol { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "search"; color: Theme.accent }
-                Label { x: 40; anchors.verticalCenter: parent.verticalCenter; visible: input.text === ""; text: "Buscar en el portapapeles"; color: Theme.textMuted }
+                Label { x: 40; anchors.verticalCenter: parent.verticalCenter; visible: input.text === ""; text: I18n.tr("Buscar en el portapapeles"); color: Theme.textMuted }
                 TextInput {
                     id: input
                     x: 40
@@ -183,8 +183,8 @@ Scope {
                     wrapMode: Text.Wrap
                     maximumLineCount: 3
                     color: Theme.textMuted
-                    text: !ClipboardHistory.available ? "Disponible cuando Atolon reemplaza al panel de Plasma"
-                        : input.text ? "Sin resultados" : proxy.starred ? "No hay elementos fijados" : "Lo que copies va a aparecer acá"
+                    text: !ClipboardHistory.available ? I18n.tr("Disponible cuando Atolon reemplaza al panel de Plasma")
+                        : input.text ? I18n.tr("Sin resultados") : proxy.starred ? I18n.tr("No hay elementos fijados") : I18n.tr("Lo que copies va a aparecer acá")
                 }
             }
         }

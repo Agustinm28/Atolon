@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
+import qs.config
 
 // Conexiones: Wi-Fi, cable, Bluetooth y modo avión.
 Singleton {
@@ -40,10 +41,10 @@ Singleton {
             : i.includes("keyboard") ? "keyboard" : i.includes("gaming") ? "sports_esports" : i.includes("phone") ? "smartphone" : "bluetooth";
     }
     function deviceNote(device: var): string {
-        if (device.pairing) return "Vinculando…";
-        if (device.state === BluetoothDeviceState.Connecting) return "Conectando…";
-        if (device.connected) return "Conectado" + (device.batteryAvailable ? " · " + Math.round(device.battery * 100) + " %" : "");
-        return device.paired ? "Vinculado" : "";
+        if (device.pairing) return I18n.tr("Vinculando…");
+        if (device.state === BluetoothDeviceState.Connecting) return I18n.tr("Conectando…");
+        if (device.connected) return I18n.tr("Conectado") + (device.batteryAvailable ? " · " + Math.round(device.battery * 100) + I18n.tr(" %") : "");
+        return device.paired ? I18n.tr("Vinculado") : "";
     }
     function setWifi(on: bool): void {
         Networking.wifiEnabled = on;

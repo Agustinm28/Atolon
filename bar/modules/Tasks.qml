@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -15,7 +16,7 @@ ListView {
     implicitWidth: bar.vertical ? bar.cell : Math.min(natural, maxExtent)
     implicitHeight: bar.vertical ? Math.min(natural, maxExtent) : bar.cell
     orientation: bar.vertical ? ListView.Vertical : ListView.Horizontal
-    spacing: Theme.spacing
+    spacing: BarMetrics.gap
     clip: natural > maxExtent
     interactive: natural > maxExtent
     boundsBehavior: Flickable.StopAtBounds
@@ -23,6 +24,24 @@ ListView {
     model: TaskSource {
         id: source
         screenRect: Qt.rect(root.bar.screen.x, root.bar.screen.y, root.bar.screen.width, root.bar.screen.height)
+    }
+
+    // Ventana o grupo que muestra sus miniaturas, uno a la vez.
+    property var previewed: null
+    readonly property bool busy: ShellState.popup !== null || ShellState.menuScreen !== "" || ShellState.clipboardScreen !== ""
+    function closePreviews(): void {
+        // KWin descarta el siguiente popup si este no se oculta antes.
+        const popup = previewed?.previews;
+        if (popup)
+            popup.open = false;
+        previewed = null;
+    }
+    onBusyChanged: if (busy) closePreviews()
+    // Da tiempo a pasar del ícono a las miniaturas.
+    Timer {
+        interval: 300
+        running: root.previewed !== null && !root.previewed.hovered && !(root.previewed.previews?.hovered ?? false)
+        onTriggered: root.closePreviews()
     }
 
     Binding {
@@ -49,9 +68,46 @@ ListView {
         property bool tipBlocked: false
         onHoveredChanged: if (!hovered) tipBlocked = false
 
+        readonly property bool previewable: Config.tasks.previews && running
+        readonly property var previews: previewLoader.item
+        onPreviewableChanged: if (!previewable && root.previewed === task) root.closePreviews()
+        Component.onDestruction: if (root.previewed === task) root.previewed = null
+        function showPreviews(): void {
+            if (root.previewed === task)
+                return;
+            root.closePreviews();
+            root.previewed = task;
+        }
+        Timer {
+            // Con otras miniaturas a la vista, cambia enseguida.
+            interval: root.previewed ? 80 : 450
+            running: task.previewable && task.hovered && !task.tipBlocked && !root.busy && root.previewed !== task
+            onTriggered: task.showPreviews()
+        }
+        LazyLoader {
+            id: previewLoader
+            active: root.previewed === task
+            TaskPreviews {
+                bar: root.bar
+                target: task
+                source: root.model
+                row: task.index
+                entry: task.model
+                onDone: {
+                    task.tipBlocked = true;
+                    root.closePreviews();
+                }
+            }
+        }
+
         onClicked: event => {
             tipBlocked = true;
             ShellState.closeAll();
+            if (event.button === Qt.LeftButton && group && previewable) {
+                showPreviews();
+                return;
+            }
+            root.closePreviews();
             if (event.button === Qt.RightButton) {
                 popup.show(true);
             } else if (event.button === Qt.MiddleButton) {
@@ -70,7 +126,7 @@ ListView {
 
         AppIcon {
             anchors.centerIn: parent
-            width: Theme.iconSize
+            width: BarMetrics.icon
             height: width
             source: task.model.decoration
             opacity: task.model.IsStartup ? 0.5 : 1
@@ -84,8 +140,8 @@ ListView {
             width: vertical ? 3 : extent
             height: vertical ? extent : 3
             radius: 1.5
-            x: !vertical ? (parent.width - width) / 2 : root.bar.position === "left" ? 0 : parent.width - width
-            y: vertical ? (parent.height - height) / 2 : root.bar.position === "top" ? 0 : parent.height - height
+            x: !vertical ? (parent.width - width) / 2 : root.bar.position === "left" ? 1 : parent.width - width - 1
+            y: vertical ? (parent.height - height) / 2 : root.bar.position === "top" ? 1 : parent.height - height - 1
             color: task.model.IsDemandingAttention ? Theme.attention : task.model.IsActive ? Theme.accent : Theme.textMuted
 
             Behavior on extent {
@@ -96,14 +152,14 @@ ListView {
         Timer {
             id: tipTimer
             interval: 500
-            running: task.hovered && !popup.open
+            running: task.hovered && !task.previewable && !popup.open
         }
 
         BarPopup {
             bar: root.bar
             target: task
             holdsBar: false
-            open: task.hovered && !task.tipBlocked && !tipTimer.running && !popup.open
+            open: task.hovered && !task.previewable && !task.tipBlocked && !tipTimer.running && !popup.open
 
             Label {
                 width: Math.min(implicitWidth, 320)
@@ -127,11 +183,11 @@ ListView {
                 } else {
                     const pinned = source.isPinned(url);
                     entries = [
-                        { text: "Nueva ventana", run: () => source.newInstance(row) },
-                        { text: pinned ? "Desfijar de la barra" : "Fijar a la barra", run: () => source.setPinned(url, !pinned) }
+                        { text: I18n.tr("Nueva ventana"), run: () => source.newInstance(row) },
+                        { text: pinned ? I18n.tr("Desfijar de la barra") : I18n.tr("Fijar a la barra"), run: () => source.setPinned(url, !pinned) }
                     ];
                     if (task.running)
-                        entries = entries.concat([{ text: task.group ? "Cerrar todas las ventanas" : "Cerrar ventana", run: () => source.close(row) }]);
+                        entries = entries.concat([{ text: task.group ? I18n.tr("Cerrar todas las ventanas") : I18n.tr("Cerrar ventana"), run: () => source.close(row, -1) }]);
                 }
                 open = true;
             }

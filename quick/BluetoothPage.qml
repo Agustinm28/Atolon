@@ -13,7 +13,7 @@ DetailPage {
     switchable: true
     checked: Connectivity.bluetoothOn
     onToggled: Connectivity.setBluetooth(!Connectivity.bluetoothOn)
-    settingsText: "Más opciones de Bluetooth"
+    settingsText: I18n.tr("Más opciones de Bluetooth")
     onSettings: {
         Desktop.openAtolonSettings("bluetooth");
         done();
@@ -35,7 +35,7 @@ DetailPage {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         color: Theme.textMuted
-        text: Connectivity.bluetoothOn ? "Buscando dispositivos…" : "El Bluetooth está apagado"
+        text: Connectivity.bluetoothOn ? I18n.tr("Buscando dispositivos…") : I18n.tr("El Bluetooth está apagado")
     }
     Repeater {
         model: Connectivity.devices

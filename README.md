@@ -34,7 +34,7 @@ El último comando sirve para asignar el menú a un atajo de teclado desde la Co
 
 ### Configuración
 
-Se abre con el ícono de paleta del menú, con el clic derecho en el botón de inicio o por comando:
+Se abre con el engranaje del menú, con el clic derecho en el botón de inicio o en una parte vacía de la barra, o por comando:
 
 ```sh
 qs ipc -p /ruta/a/Atolon call atolon settings
@@ -42,6 +42,8 @@ qs -p /ruta/a/Atolon/settings.qml    # sin la barra abierta
 ```
 
 Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
+
+El clic derecho en una parte vacía de la barra también abre el monitor del sistema, muestra el escritorio y activa el autoocultado.
 
 #### Sistema
 
@@ -117,9 +119,13 @@ qs ipc -p /ruta/a/Atolon call atolon clipboard
 |---|---|
 | `bar.length` | Fracción del borde que ocupa la píldora; `0` la ajusta al contenido |
 | `bar.thickness`, `bar.margin` | Grosor y separación del borde, en píxeles |
+| `bar.iconSize`, `bar.itemSize`, `bar.glyphSize`, `bar.fontSize` | Tamaño de los íconos de las apps, los botones, los íconos del sistema y el texto; `0` los calcula a partir del grosor |
+| `bar.spacing` | Separación entre elementos, en píxeles |
 | `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
 | `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `status`, `clock` |
+| `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero; sin ellas, el clic en un grupo muestra una lista |
 | `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
+| `menu.icon` | Botón de inicio: `atolon`, `symbol:<nombre>` (Material Symbols), un ícono del sistema o la ruta de una imagen |
 | `menu.width`, `menu.height`, `menu.columns` | Tamaño del menú y columnas de la cuadrícula |
 | `menu.view` | `grid` o `list` para la sección "Todas" |
 | `menu.pinned` | Ids de apps y carpetas: `{ "name": "Juegos", "apps": ["steam"] }` |
@@ -130,6 +136,7 @@ qs ipc -p /ruta/a/Atolon call atolon clipboard
 | `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
 | `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
+| `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
 | `accent` | Reemplaza el color de acento del tema |
 
 La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
@@ -160,7 +167,8 @@ Está apagado de fábrica. Al apagarlo vuelven los colores anteriores, y si se e
 
 ## Estructura
 
-- `config/`: preferencias y tokens de diseño
+- `config/`: preferencias, tokens de diseño, medidas de la barra e idioma
+- `i18n/`: traducciones; la clave de cada texto es el original en español
 - `components/`: piezas visuales comunes
 - `bar/`: la barra y sus módulos
 - `menu/`: el menú de aplicaciones

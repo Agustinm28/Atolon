@@ -12,9 +12,10 @@ Pressable {
     id: root
 
     required property var bar
+    readonly property real pad: (BarMetrics.slot - BarMetrics.glyph) / 2
 
-    implicitWidth: bar.vertical ? bar.cell : grid.implicitWidth + 20
-    implicitHeight: bar.vertical ? grid.implicitHeight + 16 : bar.cell
+    implicitWidth: bar.vertical ? bar.cell : grid.implicitWidth + pad * 2
+    implicitHeight: bar.vertical ? grid.implicitHeight + pad * 2 : bar.cell
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     highlighted: popup.open
     onClicked: event => {
@@ -33,15 +34,16 @@ Pressable {
         id: grid
         anchors.centerIn: parent
         columns: root.bar.vertical ? 1 : 100
-        spacing: 10
+        // El mismo paso que los íconos de la bandeja.
+        spacing: BarMetrics.slot + BarMetrics.gap - BarMetrics.glyph
 
-        Symbol { text: "notifications_off"; visible: System.dnd && !Notifications.enabled; font.pixelSize: 18 }
-        Symbol { text: Connectivity.icon; font.pixelSize: 18 }
-        Symbol { text: Audio.icon(Audio.volume, Audio.muted); visible: Audio.available; font.pixelSize: 18 }
+        Symbol { text: "notifications_off"; visible: System.dnd && !Notifications.enabled; font.pixelSize: BarMetrics.glyph }
+        Symbol { text: Connectivity.icon; font.pixelSize: BarMetrics.glyph }
+        Symbol { text: Audio.icon(Audio.volume, Audio.muted); visible: Audio.available; font.pixelSize: BarMetrics.glyph }
         Symbol {
             readonly property real level: UPower.displayDevice.percentage
             visible: UPower.displayDevice.isLaptopBattery
-            font.pixelSize: 18
+            font.pixelSize: BarMetrics.glyph
             text: !UPower.onBattery ? "battery_charging_full" : level > 0.9 ? "battery_full" : level > 0.5 ? "battery_5_bar" : level > 0.2 ? "battery_3_bar" : "battery_alert"
         }
     }

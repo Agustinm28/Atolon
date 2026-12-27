@@ -17,7 +17,10 @@ PopupWindow {
     // queda constante y solo cambia el panel que contiene.
     property size canvas: Qt.size(0, 0)
     readonly property bool fixed: canvas.width > 0
+    // Del borde del módulo al popup: lo que falta hasta el borde de la barra y 8 px.
+    readonly property real gap: bar.pad + 8
     default property alias content: holder.data
+    readonly property alias hovered: hover.hovered
 
     readonly property int side: ({ bottom: Edges.Top, top: Edges.Bottom, left: Edges.Right, right: Edges.Left })[bar.position]
 
@@ -32,10 +35,10 @@ PopupWindow {
         gravity: root.side
         adjustment: PopupAdjustment.Slide
         margins {
-            top: root.bar.position === "bottom" ? -14 : 0
-            bottom: root.bar.position === "top" ? -14 : 0
-            left: root.bar.position === "right" ? -14 : 0
-            right: root.bar.position === "left" ? -14 : 0
+            top: root.bar.position === "bottom" ? -root.gap : 0
+            bottom: root.bar.position === "top" ? -root.gap : 0
+            left: root.bar.position === "right" ? -root.gap : 0
+            right: root.bar.position === "left" ? -root.gap : 0
         }
     }
 
@@ -101,6 +104,15 @@ PopupWindow {
         const p = target.mapToItem(null, target.width / 2, target.height / 2);
         center = bar.vertical ? p.y : p.x;
     }
+    // Posición vertical de la ventana en la pantalla.
+    function screenY(): real {
+        const at = target.mapToItem(null, 0, 0).y;
+        if (bar.position === "bottom")
+            return bar.screen.height - bar.depth + at - gap - height;
+        if (bar.position === "top")
+            return at + target.height + gap;
+        return Math.max(0, Math.min(bar.edge - height, center - height / 2));
+    }
     // Reproduce el ajuste del compositor para centrar el panel sobre el destino.
     function along(window: real, size: real): real {
         const start = Math.max(0, Math.min(bar.edge - window, center - window / 2));
@@ -116,6 +128,8 @@ PopupWindow {
             : root.bar.position === "right" ? root.width - width : root.bar.vertical ? 0 : root.along(root.width, width)
         y: !root.fixed || root.bar.position === "top" ? 0
             : root.bar.position === "bottom" ? root.height - height : root.along(root.height, height)
+
+        HoverHandler { id: hover }
 
         Item {
             id: holder

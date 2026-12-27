@@ -19,9 +19,9 @@ Item {
         wrapMode: Text.Wrap
         maximumLineCount: 2
         color: Displays.error && !Displays.confirming ? Theme.attention : Theme.text
-        text: Displays.confirming ? (Displays.error ? Displays.error + ". " : "") + "¿Conservar los cambios? Se deshacen en " + Displays.seconds + " s"
-            : Displays.error ? "No se pudo completar: " + Displays.error
-            : "Hay cambios sin aplicar"
+        text: Displays.confirming ? (Displays.error ? Displays.error + ". " : "") + I18n.tr("¿Conservar los cambios? Se deshacen en ") + Displays.seconds + " s"
+            : Displays.error ? I18n.tr("No se pudo completar: ") + Displays.error
+            : I18n.tr("Hay cambios sin aplicar")
     }
     Row {
         id: actions
@@ -31,12 +31,12 @@ Item {
         enabled: !Displays.busy
 
         ActionButton {
-            text: Displays.confirming ? "Deshacer" : Displays.dirty ? "Descartar" : "Cerrar"
+            text: Displays.confirming ? I18n.tr("Deshacer") : Displays.dirty ? I18n.tr("Descartar") : I18n.tr("Cerrar")
             onClicked: Displays.confirming ? Displays.revert() : Displays.discard()
         }
         ActionButton {
             visible: Displays.confirming || Displays.dirty
-            text: Displays.confirming ? "Conservar" : "Aplicar"
+            text: Displays.confirming ? I18n.tr("Conservar") : I18n.tr("Aplicar")
             onClicked: Displays.confirming ? Displays.keep() : Displays.apply()
         }
     }

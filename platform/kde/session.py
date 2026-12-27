@@ -212,7 +212,7 @@ X-KDE-Shortcuts={text}
             if [sequence(k) for k in get_keys(ours)] == [sequence([key])]:
                 break
         else:
-            raise Failure(f"No se pudo asignar {text}")
+            raise Failure(f"No se pudo asignar: {text}")
     state(meta=True)
 
 
@@ -245,8 +245,10 @@ WantedBy=plasma-core.target
 """)
     write(APPS / "atolon-settings.desktop", f"""[Desktop Entry]
 Type=Application
-Name=Configuración de Atolon
-Comment=Temas, barra, menú y notificaciones
+Name=Atolon settings
+Name[es]=Configuración de Atolon
+Comment=Themes, taskbar, menu and notifications
+Comment[es]=Temas, barra, menú y notificaciones
 Exec={'env ' + quoted('ATOLON_CONFIG=' + str(PREFS)) + ' ' if env else ''}qs -p {quoted(ROOT / "settings.qml")}
 Icon={ROOT}/assets/atolon.svg
 Categories=Settings;

@@ -31,6 +31,11 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", "qs ipc -p \"$0\" call settings open \"$1\" >/dev/null 2>&1 || ATOLON_PAGE=\"$1\" exec qs -p \"$0\"",
             Quickshell.shellPath("settings.qml"), page]);
     }
+    readonly property string monitorId: "org.kde.plasma-systemmonitor"
+    // La segunda vez, las ventanas vuelven a su lugar.
+    function toggleDesktop(): void {
+        call("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component.invokeShortcut", ["Show Desktop"]);
+    }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }
 
     // Al reiniciarse, Plasma cede las notificaciones si Atolon ya las espera, y

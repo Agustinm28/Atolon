@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 // Conexiones guardadas y datos de cada interfaz, a través de nmcli. Las
 // contraseñas nunca se leen: las administra NetworkManager.
@@ -21,8 +22,8 @@ Singleton {
     readonly property var env: ({ LC_ALL: "C" })
 
     function kind(type: string): string {
-        return ({ "802-3-ethernet": "Cable", ethernet: "Cable", "802-11-wireless": "Wi-Fi", wifi: "Wi-Fi", vpn: "VPN", wireguard: "VPN WireGuard",
-            bridge: "Puente", tun: "Túnel", bluetooth: "Bluetooth", gsm: "Datos móviles" })[type] ?? type;
+        return ({ "802-3-ethernet": I18n.tr("Cable"), ethernet: I18n.tr("Cable"), "802-11-wireless": "Wi-Fi", wifi: "Wi-Fi", vpn: "VPN", wireguard: "VPN WireGuard",
+            bridge: I18n.tr("Puente"), tun: I18n.tr("Túnel"), bluetooth: "Bluetooth", gsm: I18n.tr("Datos móviles") })[type] ?? type;
     }
     function icon(type: string): string {
         return type.includes("wireless") || type === "wifi" ? "wifi" : type.includes("ethernet") ? "lan"
@@ -121,7 +122,7 @@ Singleton {
         stderr: StdioCollector { id: problems }
         onExited: code => {
             if (code !== 0)
-                root.error = problems.text.trim().split("\n").pop().replace(/^Error: /, "") || "nmcli terminó con el código " + code;
+                root.error = problems.text.trim().split("\n").pop().replace(/^Error: /, "") || I18n.tr("nmcli terminó con el código ") + code;
             root.refresh();
         }
     }

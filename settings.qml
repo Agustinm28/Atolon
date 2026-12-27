@@ -11,7 +11,7 @@ import qs.settings
 ShellRoot {
     FloatingWindow {
         id: window
-        title: "Configuración de Atolon"
+        title: I18n.tr("Configuración de Atolon")
         implicitWidth: 960
         implicitHeight: 700
         minimumSize: Qt.size(720, 480)

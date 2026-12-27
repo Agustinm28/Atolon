@@ -12,7 +12,7 @@ Pressable {
 
     required property var bar
 
-    implicitWidth: bar.vertical ? bar.cell : row.implicitWidth + 16
+    implicitWidth: bar.vertical ? bar.cell : 4 * Math.ceil((row.implicitWidth + 16) / 4)
     implicitHeight: bar.vertical ? row.implicitHeight + 12 : bar.cell
     highlighted: popup.open
     onClicked: popup.toggle()
@@ -32,15 +32,16 @@ Pressable {
 
         Column {
             id: column
-            spacing: 1
 
             Label {
+                font.pixelSize: BarMetrics.text
                 x: root.bar.vertical ? (column.width - width) / 2 : column.width - width
-                text: Qt.formatDateTime(clock.date, root.bar.vertical ? "HH\nmm" : Config.clock.time)
+                text: clock.date.toLocaleString(I18n.locale, root.bar.vertical ? "HH\nmm" : Config.clock.time)
             }
             Label {
+                font.pixelSize: BarMetrics.text
                 x: root.bar.vertical ? (column.width - width) / 2 : column.width - width
-                text: Qt.formatDateTime(clock.date, root.bar.vertical ? "dd/MM" : Config.clock.date)
+                text: clock.date.toLocaleString(I18n.locale, root.bar.vertical ? "dd/MM" : Config.clock.date)
                 color: root.bar.vertical ? Theme.textMuted : Theme.text
             }
         }
@@ -48,7 +49,7 @@ Pressable {
         Symbol {
             visible: Notifications.enabled
             text: Jobs.active > 0 ? "downloading" : System.dnd ? "notifications_paused" : Notifications.unread > 0 ? "notifications_unread" : "notifications"
-            font.pixelSize: 18
+            font.pixelSize: BarMetrics.glyph
             color: Notifications.unread > 0 && !System.dnd ? Theme.accent : Theme.text
         }
     }

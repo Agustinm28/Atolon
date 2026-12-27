@@ -69,7 +69,7 @@ Item {
         y: 118
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: ({ windows11: "Windows 11", minimal: "Minimalista", glass: "Vidrio" })[root.name] ?? root.name
+        text: ({ windows11: "Windows 11", minimal: I18n.tr("Minimalista"), glass: I18n.tr("Vidrio") })[root.name] ?? root.name
         font.weight: root.current ? Font.DemiBold : Font.Normal
     }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Config.theme = root.name }

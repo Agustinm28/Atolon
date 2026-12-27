@@ -28,8 +28,9 @@ Pressable {
 
         MenuList {
             entries: [
-                { text: "Configuración de Atolon", icon: "palette", run: () => Desktop.openAtolonSettings("") },
-                { text: "Configuración del sistema", icon: "settings", run: () => Desktop.openSettings("") }
+                { text: I18n.tr("Cambiar el ícono"), icon: "imagesmode", run: () => Desktop.openAtolonSettings("menu") },
+                { text: I18n.tr("Configuración de Atolon"), icon: "palette", run: () => Desktop.openAtolonSettings("") },
+                { text: I18n.tr("Configuración del sistema"), icon: "settings", run: () => Desktop.openSettings("") }
             ]
             onPicked: entry => {
                 popup.open = false;
@@ -38,10 +39,5 @@ Pressable {
         }
     }
 
-    AppIcon {
-        anchors.centerIn: parent
-        width: Theme.iconSize
-        height: width
-        source: "start-here-kde"
-    }
+    LauncherIcon { anchors.centerIn: parent }
 }

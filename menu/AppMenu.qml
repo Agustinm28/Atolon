@@ -113,7 +113,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     x: input.x
                     visible: input.text === ""
-                    text: "Buscar aplicaciones"
+                    text: I18n.tr("Buscar aplicaciones")
                     color: Theme.textMuted
                     font.pixelSize: input.font.pixelSize
                 }
@@ -246,15 +246,6 @@ Scope {
                             Desktop.openAtolonSettings("");
                             root.close();
                         }
-                        Symbol { anchors.centerIn: parent; text: "palette" }
-                    }
-                    Pressable {
-                        width: 36
-                        height: 36
-                        onClicked: {
-                            Desktop.openSettings("");
-                            root.close();
-                        }
                         Symbol { anchors.centerIn: parent; text: "settings" }
                     }
                     Pressable {
@@ -262,11 +253,11 @@ Scope {
                         width: 36
                         height: 36
                         onClicked: contextMenu.show([
-                            { text: "Bloquear", icon: "lock", run: () => { root.close(); Desktop.lock(); } },
-                            { text: "Suspender", icon: "bedtime", run: () => { root.close(); Desktop.suspend(); } },
-                            { text: "Cerrar sesión", icon: "logout", run: () => { root.close(); Desktop.prompt("promptLogout"); } },
-                            { text: "Reiniciar", icon: "restart_alt", run: () => { root.close(); Desktop.prompt("promptReboot"); } },
-                            { text: "Apagar", icon: "power_settings_new", run: () => { root.close(); Desktop.prompt("promptShutDown"); } }
+                            { text: I18n.tr("Bloquear"), icon: "lock", run: () => { root.close(); Desktop.lock(); } },
+                            { text: I18n.tr("Suspender"), icon: "bedtime", run: () => { root.close(); Desktop.suspend(); } },
+                            { text: I18n.tr("Cerrar sesión"), icon: "logout", run: () => { root.close(); Desktop.prompt("promptLogout"); } },
+                            { text: I18n.tr("Reiniciar"), icon: "restart_alt", run: () => { root.close(); Desktop.prompt("promptReboot"); } },
+                            { text: I18n.tr("Apagar"), icon: "power_settings_new", run: () => { root.close(); Desktop.prompt("promptShutDown"); } }
                         ], power, 0, 0)
                         Symbol { anchors.centerIn: parent; text: "power_settings_new" }
                     }
@@ -288,13 +279,13 @@ Scope {
                     const pinned = Pins.has(id);
                     const onBar = Pins.isOnBar(id);
                     const folder = panel.query === "" ? panel.folder : -1;
-                    const entries = [{ text: "Abrir", icon: "open_in_new", run: () => root.launch(entry) }];
+                    const entries = [{ text: I18n.tr("Abrir"), icon: "open_in_new", run: () => root.launch(entry) }];
                     for (const action of Array.from(entry.actions).slice(0, 6))
                         entries.push({ text: action.name, icon: "chevron_right", run: () => { Desktop.run(action.command); root.close(); } });
-                    entries.push({ text: pinned ? "Desfijar del menú" : "Fijar al menú", icon: "keep", run: () => pinned ? Pins.unpin(id) : Pins.pin(id) });
-                    entries.push({ text: onBar ? "Desfijar de la barra" : "Fijar a la barra", icon: "dock_to_bottom", run: () => Pins.setOnBar(id, !onBar) });
+                    entries.push({ text: pinned ? I18n.tr("Desfijar del menú") : I18n.tr("Fijar al menú"), icon: "keep", run: () => pinned ? Pins.unpin(id) : Pins.pin(id) });
+                    entries.push({ text: onBar ? I18n.tr("Desfijar de la barra") : I18n.tr("Fijar a la barra"), icon: "dock_to_bottom", run: () => Pins.setOnBar(id, !onBar) });
                     if (folder >= 0)
-                        entries.push({ text: "Sacar de la carpeta", icon: "folder_off", run: () => Pins.takeOut(folder, id) });
+                        entries.push({ text: I18n.tr("Sacar de la carpeta"), icon: "folder_off", run: () => Pins.takeOut(folder, id) });
                     show(entries, item, x, y);
                 }
                 function hide(): void { visible = false; }
