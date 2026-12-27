@@ -37,22 +37,28 @@ DetailPage {
         color: Theme.textMuted
         text: Connectivity.bluetoothOn ? I18n.tr("Buscando dispositivos…") : I18n.tr("El Bluetooth está apagado")
     }
-    Repeater {
-        model: Connectivity.devices
+    // Los conectados llevan fondo: sin espacio, dos seguidos parecen uno solo.
+    Column {
+        width: parent.width
+        spacing: 4
 
-        DetailRow {
-            required property var modelData
-            highlighted: modelData.connected
-            icon: Connectivity.deviceIcon(modelData)
-            title: modelData.name
-            note: Connectivity.deviceNote(modelData)
-            onClicked: {
-                if (modelData.connected)
-                    modelData.disconnect();
-                else if (modelData.paired)
-                    modelData.connect();
-                else
-                    modelData.pair();
+        Repeater {
+            model: Connectivity.devices
+
+            DetailRow {
+                required property var modelData
+                highlighted: modelData.connected
+                icon: Connectivity.deviceIcon(modelData)
+                title: modelData.name
+                note: Connectivity.deviceNote(modelData)
+                onClicked: {
+                    if (modelData.connected)
+                        modelData.disconnect();
+                    else if (modelData.paired)
+                        modelData.connect();
+                    else
+                        modelData.pair();
+                }
             }
         }
     }
