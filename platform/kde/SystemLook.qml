@@ -15,13 +15,15 @@ Singleton {
     readonly property alias opacity: adapter.opacity
     readonly property alias busy: adapter.busy
     readonly property alias error: adapter.error
+    // Cambia cada vez que se cambian los íconos.
+    readonly property alias redrawn: adapter.redrawn
     readonly property bool following: fonts || icons || shape || opacity
     // Lo que se puede elegir y lo que está en uso; null hasta que se pide con load().
     property var info: null
 
     readonly property string style: JSON.stringify({
         family: Theme.fontFamily, radius: Theme.radius, radiusSmall: Theme.radiusSmall,
-        opacity: Math.round(Theme.popup.a * 100), dark: Theme.luma(Theme.text) > 0.5
+        opacity: Math.round(Theme.popup.a * 100), accent: Theme.accent.toString(), dark: Theme.luma(Theme.text) > 0.5
     })
 
     function command(args: var): var {
@@ -104,6 +106,7 @@ Singleton {
             property bool opacity: false
             property bool busy: false
             property string error: ""
+            property int redrawn: 0
         }
     }
 }

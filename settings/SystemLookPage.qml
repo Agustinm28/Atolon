@@ -78,8 +78,8 @@ Column {
                 onToggled: v => SystemLook.set(v, ["fonts"])
             }
             Follow {
-                title: I18n.tr("Íconos claros u oscuros")
-                about: I18n.tr("Usa la versión de tus íconos que va con el tema")
+                title: I18n.tr("Íconos")
+                about: I18n.tr("Carpetas y lugares con tu color de acento; el resto son los tuyos, en su versión clara u oscura")
                 checked: SystemLook.icons
                 onToggled: v => SystemLook.set(v, ["icons"])
             }
@@ -193,7 +193,7 @@ Column {
         title: I18n.tr("Íconos y puntero")
         SelectOption {
             title: I18n.tr("Íconos")
-            note: SystemLook.icons ? I18n.tr("Se usa la versión clara u oscura según el tema") : ""
+            note: SystemLook.icons ? I18n.tr("Para apps y archivos; las carpetas son las de Atolon") : ""
             options: root.info?.icons ?? []
             current: root.info?.icon
             onPicked: v => SystemLook.choose("icons", v)

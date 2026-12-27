@@ -202,7 +202,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
 - **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
 - **Tipografía:** la familia de Atolon; el tamaño se elige aparte.
-- **Íconos claros u oscuros:** la versión del tema de íconos que va con el tema.
+- **Íconos:** carpetas y lugares propios con el color de acento, en un tema llamado `Atolon`. El resto viene de tus íconos, en su versión clara u oscura. Los símbolos son de [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); `dev/icons.py` los vuelve a generar.
 
 Está apagado de fábrica. Al apagar una parte vuelve lo que había antes, y si se la cambia desde Plasma, Atolon lo respeta y deja de seguirla. Las apps abiertas pueden necesitar reabrirse.
 

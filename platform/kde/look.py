@@ -4,8 +4,8 @@
 Uso: look.py on|update ESTILO [PARTE…] | off [PARTE…] | info
      look.py icons|cursor|cursorsize|font|fontsize|mono|wallpaper VALOR
 
-ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity y
-dark. PARTE es fonts, icons, shape u opacity; sin partes, todas las disponibles.
+ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity,
+accent y dark. PARTE es fonts, icons, shape u opacity; sin partes, todas las disponibles.
 on guarda lo que había y aplica el estilo; update lo pone al día en las partes
 encendidas; off devuelve lo anterior. info describe lo que se puede elegir.
 """
@@ -13,15 +13,18 @@ import fcntl
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from colors import CONFIG, DATA, HOME, Failure, run  # noqa: E402
+import icons  # noqa: E402
+from colors import CONFIG, DATA, HOME, Failure, light, parse, run  # noqa: E402
 
 STATE = CONFIG / "atolon/look.json"
 PARTS = ["fonts", "icons", "shape", "opacity"]
+OWN_ICONS = DATA / "icons" / icons.NAME
 ICON_DIRS = [HOME / ".icons", DATA / "icons", Path("/usr/share/icons")]
 WALLPAPER_DIRS = [DATA / "wallpapers", Path("/usr/share/wallpapers")]
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".jxl"}
@@ -45,7 +48,7 @@ def emit(path, signal, *args):
 
 
 def state(**changes):
-    current = {"busy": False, "error": "", **{part: False for part in PARTS}, "previous": {}, "applied": {}}
+    current = {"busy": False, "error": "", "dark": True, **{part: False for part in PARTS}, "previous": {}, "applied": {}}
     try:
         current.update(json.loads(STATE.read_text()))
     except (OSError, ValueError):
@@ -104,7 +107,7 @@ def entries(part, style):
     if part == "fonts":
         return [("kdeglobals", group, key, style["family"]) for group, key in FONTS]
     if part == "icons":
-        return [("kdeglobals", "Icons", "Theme", variant(current("icons", "kdeglobals", "Icons", "Theme") or "breeze", style["dark"]))]
+        return [("kdeglobals", "Icons", "Theme", icons.NAME)]
     if part == "shape":
         # Las ventanas y los botones de las apps son más compactos que los paneles.
         window, button = min(24, round(style["radius"] * 0.7)), round(style["radiusSmall"] * 0.7)
@@ -112,6 +115,20 @@ def entries(part, style):
             + ([("darklyrc", "Common", "CornerRadius", str(button))] if darkly() else [])
     return [("darklyrc", "Style", key, str(style["opacity"])) for key in
             ("DolphinSidebarOpacity", "MenuBarOpacity", "MenuOpacity", "TabBarOpacity", "ToolBarOpacity")]
+
+
+def base_icons():
+    """El tema de íconos elegido, sobre el que van los de Atolon."""
+    saved = state()["previous"].get("icons") if state()["icons"] else None
+    name = saved[0][3] if saved else get("kdeglobals", "Icons", "Theme")
+    return name if name and name != icons.NAME else "breeze"
+
+
+def draw_icons(style):
+    if state()["dark"] != style["dark"]:
+        state(dark=style["dark"])
+    accent = "#" + style["accent"][-6:]
+    return icons.build(OWN_ICONS, variant(base_icons(), style["dark"]), accent, light(parse(accent)))
 
 
 def current(part, file, group, key):
@@ -130,7 +147,15 @@ def write(part, items):
 
 def refresh(parts):
     """Avisa a las apps abiertas."""
-    if "fonts" in parts:
+    if "icons" in parts:
+        # El nombre del tema no cambia: sin este aviso seguirían los dibujos viejos.
+        for group in range(6):
+            emit("/KIconLoader", "org.kde.KIconLoader.iconChanged", group)
+        # Las ventanas abiertas recién se redibujan con los avisos de colores y de texto.
+        emit("/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", 0, 0)
+        # Le avisa a la barra, que tampoco los redibuja sola.
+        state(redrawn=state().get("redrawn", 0) + 1)
+    if {"icons", "fonts"} & set(parts):
         emit("/KDEPlatformTheme", "org.kde.KDEPlatformTheme.refreshFonts")
     if {"shape", "opacity"} & set(parts):
         emit("/DarklyStyle", "org.kde.Darkly.Style.reparseConfiguration")
@@ -169,6 +194,8 @@ def on(style, parts):
         # Se anota antes de escribir: si algo falla, off lo puede deshacer.
         now["applied"][part] = items
         state(previous=now["previous"], applied=now["applied"], **{part: True})
+        if part == "icons":
+            draw_icons(style)
         write(part, items)
         refresh([part])
 
@@ -178,6 +205,8 @@ def forget(part):
     now["previous"].pop(part, None)
     now["applied"].pop(part, None)
     state(previous=now["previous"], applied=now["applied"], **{part: False})
+    if part == "icons":
+        shutil.rmtree(OWN_ICONS, ignore_errors=True)
 
 
 def update(style, _):
@@ -191,6 +220,9 @@ def update(style, _):
             forget(part)
             continue
         items = entries(part, style)
+        drawn = part == "icons" and draw_icons(style)
+        if drawn and items == last:
+            refresh([part])
         if items != last:
             now["applied"][part] = items
             # Un ajuste nuevo de esta parte también tiene que poder volver atrás.
@@ -220,11 +252,16 @@ def off(parts):
 def choose(what, value):
     now = state()
     if what == "icons":
-        use_icons(value)
-        if now["icons"]:
+        if now["icons"] and installed(value):
+            # Pasa a ser la base; los de Atolon se rehacen encima.
+            index = OWN_ICONS / "index.theme"
+            text = index.read_text()
             now["previous"]["icons"] = [["kdeglobals", "Icons", "Theme", value]]
-            now["applied"]["icons"] = [["kdeglobals", "Icons", "Theme", value]]
-            state(previous=now["previous"], applied=now["applied"])
+            state(previous=now["previous"])
+            index.write_text(re.sub(r"^Inherits=[^,]*", f"Inherits={variant(value, now['dark'])}", text, flags=re.M))
+            refresh(["icons"])
+        else:
+            use_icons(value)
     elif what in ("cursor", "cursorsize"):
         if what == "cursor" and not any((base / value / "cursors").is_dir() for base in ICON_DIRS):
             raise Failure(f"No está instalado: {value}")
@@ -256,27 +293,29 @@ def choose(what, value):
 # --- Qué se puede elegir --------------------------------------------------------
 
 def themes():
-    icons, cursors = {}, {}
+    found, cursors = {}, {}
     for base in ICON_DIRS:
         for index in sorted(base.glob("*/index.theme")):
             text = index.read_text(errors="replace")
             name = index.parent.name
+            if name == icons.NAME:
+                continue
             title = re.search(r"^Name=(.+)$", text, re.M)
             item = {"value": name, "text": title[1].strip() if title else name}
             if (index.parent / "cursors").is_dir():
                 cursors.setdefault(name, item)
             if re.search(r"^Directories=.", text, re.M) and not re.search(r"^Hidden=true", text, re.M | re.I) and "[" in text[1:] \
                     and any(index.parent.glob("*/")) and not (index.parent / "cursors").is_dir():
-                icons.setdefault(name, item)
+                found.setdefault(name, item)
 
-    def ordered(found):
+    def ordered(items):
         # Dos temas pueden mostrar el mismo nombre: se aclara con la carpeta.
-        titles = [item["text"] for item in found.values()]
-        for item in found.values():
+        titles = [item["text"] for item in items.values()]
+        for item in items.values():
             if titles.count(item["text"]) > 1:
                 item["text"] += f" ({item['value']})"
-        return sorted(found.values(), key=lambda item: item["text"].lower())
-    return ordered(icons), ordered(cursors)
+        return sorted(items.values(), key=lambda item: item["text"].lower())
+    return ordered(found), ordered(cursors)
 
 
 def thumbnail(path):
@@ -314,11 +353,12 @@ def wallpaper():
 
 
 def info():
-    icons, cursors = themes()
+    found, cursors = themes()
+    following = state()["icons"]
     paper = wallpaper()
     return {
         "available": available(),
-        "icons": icons, "icon": get("kdeglobals", "Icons", "Theme") or "breeze",
+        "icons": found, "icon": base_icons() if following else get("kdeglobals", "Icons", "Theme") or "breeze",
         "cursors": cursors, "cursor": get("kcminputrc", "Mouse", "cursorTheme") or "breeze_cursors",
         "cursorSize": int(get("kcminputrc", "Mouse", "cursorSize") or 24),
         "font": font("General", "font")[0], "fontSize": round(float(font("General", "font")[1])),
