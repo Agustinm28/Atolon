@@ -50,6 +50,11 @@ ListView {
         value: source.anyTaskDemandsAttention
     }
 
+    // Los demás le hacen lugar al que se arrastra.
+    moveDisplaced: Transition {
+        NumberAnimation { properties: "x,y"; duration: Theme.animation; easing.type: Easing.OutCubic }
+    }
+
     delegate: Pressable {
         id: task
 
@@ -62,6 +67,53 @@ ListView {
         height: root.bar.cell
         highlighted: running && model.IsActive
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+
+        // Arrastre a lo largo de la barra: el botón ocupa el lugar donde quedaría y el
+        // ícono sigue al puntero.
+        property bool moving: false
+        property real grab: 0
+        property real at: 0
+        property real shift: 0
+        readonly property real start: root.bar.vertical ? y : x
+        function follow(): void {
+            const p = mapToItem(root.contentItem, pointer.x, pointer.y);
+            const step = root.bar.cell + root.spacing;
+            at = root.bar.vertical ? p.y : p.x;
+            const to = Math.max(0, Math.min(root.count - 1, Math.floor((at + root.spacing / 2) / step)));
+            if (to !== index) {
+                source.reorder(index, to);
+                root.positionViewAtIndex(index, ListView.Contain);
+            }
+            place();
+        }
+        function place(): void {
+            const last = (root.count - 1) * (root.bar.cell + root.spacing);
+            shift = Math.max(0, Math.min(last, at - grab)) - start;
+        }
+        function settle(): void {
+            if (!moving)
+                return;
+            moving = false;
+            back.start();
+            source.saveOrder();
+        }
+        z: moving || back.running ? 1 : 0
+        dragTarget: root.count > 1 ? handle : null
+        onDraggingChanged: if (dragging) {
+            tipBlocked = true;
+            root.closePreviews();
+            ShellState.closeAll();
+            back.stop();
+            grab = root.bar.vertical ? pressedAt.y : pressedAt.x;
+            moving = true;
+            follow();
+        }
+        onPointerChanged: if (moving) follow()
+        onStartChanged: if (moving) place()
+        onDropped: settle()
+        onDragCanceled: settle()
+        Item { id: handle }
+        NumberAnimation { id: back; target: task; property: "shift"; to: 0; duration: Theme.animation; easing.type: Easing.OutCubic }
 
         // El tooltip debe cerrarse antes de abrir otro popup: KWin descarta un popup
         // con foco si no es el último de la pila.
@@ -130,6 +182,7 @@ ListView {
             height: width
             source: task.model.decoration
             opacity: task.model.IsStartup ? 0.5 : 1
+            transform: Translate { x: root.bar.vertical ? 0 : task.shift; y: root.bar.vertical ? task.shift : 0 }
         }
 
         // Ventanas abiertas: un punto por cada una, o una línea que se alarga en la activa.

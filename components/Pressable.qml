@@ -15,6 +15,8 @@ Rectangle {
     readonly property bool dragging: mouse.drag.active
     // Al arrastrar, sigue al puntero también fuera de la ventana.
     readonly property point pointer: Qt.point(mouse.mouseX, mouse.mouseY)
+    // Dónde se apretó: el arrastre empieza unos píxeles después.
+    property point pressedAt
 
     signal clicked(var event)
     signal dropped
@@ -38,7 +40,10 @@ Rectangle {
         preventStealing: root.dragTarget !== null
 
         property bool moved: false
-        onPressed: moved = false
+        onPressed: event => {
+            moved = false;
+            root.pressedAt = Qt.point(event.x, event.y);
+        }
         drag.onActiveChanged: if (drag.active) moved = true
         onCanceled: if (moved) root.dragCanceled()
         onReleased: if (moved) root.dropped()

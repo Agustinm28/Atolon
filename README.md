@@ -89,6 +89,10 @@ atolon restore
 - Las notificaciones de apps que usan el portal, como algunas Flatpak, llegan a Atolon a partir del siguiente inicio de sesión.
 - Sin instalar, usa la ruta actual del repositorio: si lo movés, hay que volver a Plasma y activarlo de nuevo.
 
+### Ventanas y apps en la barra
+
+Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
+
 ### Menú de aplicaciones
 
 - Se busca escribiendo directamente: flechas para elegir, Enter para abrir y Esc para volver o cerrar.

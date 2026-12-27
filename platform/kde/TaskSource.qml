@@ -29,6 +29,9 @@ TM.TasksModel {
             titles.push(data(indexOf(row, i), Qt.DisplayRole) ?? "");
         return titles;
     }
+    // El orden de las fijadas se guarda recién con saveOrder().
+    function reorder(row: int, to: int): void { move(row, to); }
+    function saveOrder(): void { syncLaunchers(); }
     // Le indica a KWin hacia dónde animar la ventana al minimizarla.
     function publishGeometry(row: int, item: Item): void {
         const p = item.mapToGlobal(0, 0);
