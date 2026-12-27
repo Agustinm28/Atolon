@@ -36,7 +36,7 @@ Rectangle {
         };
     }
 
-    Component.onCompleted: sync()
+    onNotificationChanged: sync()
     Connections {
         target: root.notification
         function onSummaryChanged() { root.sync(); }
