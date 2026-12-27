@@ -1,0 +1,35 @@
+#!/bin/sh
+# Inicia Atolon, abre su configuración o le envía una orden.
+#   atolon                    la barra
+#   atolon settings [página]  la configuración; si ya está abierta, la trae al frente
+#   atolon theme glass        cualquier orden del README
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+qs=$(command -v qs || echo /usr/bin/qs)
+
+# El sistema nombra un proceso según el archivo que se ejecuta: el enlace hace
+# que figure como Atolon y no como "qs".
+start() {
+    name=$1
+    shift
+    # Menos memoria reservada de más y devolución rápida de la que se libera.
+    export MALLOC_CONF="narenas:1,tcache:false,thp:never,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+    dir="$XDG_RUNTIME_DIR/atolon"
+    if [ -n "$XDG_RUNTIME_DIR" ] && mkdir -p "$dir" && ln -sfn "$(readlink -f "$qs")" "$dir/$name"; then
+        exec "$dir/$name" "$@"
+    fi
+    exec "$qs" "$@"
+}
+
+case "$1" in
+    "")
+        start atolon -p "$root"
+        ;;
+    settings)
+        "$qs" ipc -p "$root/settings.qml" call settings open "$2" >/dev/null 2>&1 && exit
+        export ATOLON_PAGE="$2"
+        start atolon-settings -p "$root/settings.qml"
+        ;;
+    *)
+        exec "$qs" ipc -p "$root" call atolon "$@"
+        ;;
+esac

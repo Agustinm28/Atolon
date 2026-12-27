@@ -1,4 +1,6 @@
 //@ pragma AppId atolon-settings
+// El lanzador ajusta la memoria con esta variable; no debe pasar a otros programas.
+//@ pragma Env MALLOC_CONF=
 import QtQuick
 import Quickshell
 import Quickshell.Io

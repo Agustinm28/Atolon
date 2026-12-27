@@ -15,19 +15,19 @@ Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](
 ## Uso
 
 ```sh
-qs -p /ruta/a/Atolon
+/ruta/a/Atolon/bin/atolon
 ```
 
-La configuración se crea en `~/.config/atolon/config.json` y los cambios se aplican al guardar. Para usar otro archivo: `ATOLON_CONFIG=/ruta/config.json qs -p .`
+La configuración se crea en `~/.config/atolon/config.json` y los cambios se aplican al guardar. Para usar otro archivo: `ATOLON_CONFIG=/ruta/config.json bin/atolon`
 
 También se puede cambiar desde la terminal:
 
 ```sh
-qs ipc -p /ruta/a/Atolon call atolon mode islands     # pill, islands, full
-qs ipc -p /ruta/a/Atolon call atolon position top     # bottom, top, left, right
-qs ipc -p /ruta/a/Atolon call atolon theme glass      # atolon, glass, sand
-qs ipc -p /ruta/a/Atolon call atolon autohide false
-qs ipc -p /ruta/a/Atolon call atolon menu             # abre o cierra el menú
+bin/atolon mode islands     # pill, islands, full
+bin/atolon position top     # bottom, top, left, right
+bin/atolon theme glass      # atolon, glass, sand
+bin/atolon autohide false
+bin/atolon menu             # abre o cierra el menú
 ```
 
 El último comando sirve para asignar el menú a un atajo de teclado desde la Configuración de Plasma.
@@ -37,8 +37,7 @@ El último comando sirve para asignar el menú a un atajo de teclado desde la Co
 Se abre con el engranaje del menú, con el clic derecho en el botón de inicio o en una parte vacía de la barra, o por comando:
 
 ```sh
-qs ipc -p /ruta/a/Atolon call atolon settings
-qs -p /ruta/a/Atolon/settings.qml    # sin la barra abierta
+bin/atolon settings
 ```
 
 Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
@@ -97,8 +96,8 @@ Aparece sobre la barra al usar las teclas de volumen o del micrófono, y con la 
 El clic en el reloj abre el calendario. De forma opcional, Atolon también puede recibir las notificaciones en lugar de Plasma, con avisos en pantalla e historial en ese mismo panel:
 
 ```sh
-qs ipc -p /ruta/a/Atolon call atolon notifications true    # las recibe Atolon
-qs ipc -p /ruta/a/Atolon call atolon notifications false   # vuelven a Plasma
+bin/atolon notifications true    # las recibe Atolon
+bin/atolon notifications false   # vuelven a Plasma
 ```
 
 - Solo un programa puede recibirlas a la vez, así que el comando reinicia `plasmashell`: el fondo y los paneles parpadean unos segundos, pero las ventanas siguen abiertas. Al devolverlas también se reinicia Atolon.
@@ -114,7 +113,7 @@ Con el panel de Plasma reemplazado, Meta+V abre el historial, con búsqueda y el
 En Configuración se puede activar el guardado de imágenes y agregar un botón a la barra (módulo `clipboard`).
 
 ```sh
-qs ipc -p /ruta/a/Atolon call atolon clipboard
+bin/atolon clipboard
 ```
 
 ## Opciones principales
@@ -149,11 +148,9 @@ La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll
 
 ## Memoria
 
-Al iniciar con la sesión, el servicio ajusta el asignador de memoria de Quickshell (`MALLOC_CONF`) y la barra ocupa menos de la mitad. Para tener lo mismo al abrirla a mano:
+`bin/atolon` inicia Quickshell con su asignador de memoria ajustado (`MALLOC_CONF`) y con el nombre `atolon`, que es como aparece en el monitor del sistema; la configuración figura como `atolon-settings`. Abrirlo con `qs -p` funciona igual, pero ocupa más.
 
-```sh
-MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true qs -p /ruta/a/Atolon
-```
+Con dos monitores usa unos 65 MB propios al iniciar. Cerca de dos tercios son el piso de Qt y del controlador de video.
 
 ## Temas
 

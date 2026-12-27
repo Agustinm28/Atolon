@@ -16,7 +16,7 @@ Singleton {
     function call(service: string, path: string, method: string, args: var): void {
         Quickshell.execDetached(["qdbus6", service, path, method].concat(args ?? []));
     }
-    // Abre un programa sin el ajuste de memoria que el servicio le da a la barra.
+    // Abre un programa sin el ajuste de memoria que el lanzador le da a la barra.
     function run(command: var): void {
         Quickshell.execDetached({ command: Array.from(command), environment: { MALLOC_CONF: null } });
     }
@@ -28,8 +28,7 @@ Singleton {
     }
     // La configuración de Atolon es otro proceso: si ya está abierta, la trae al frente.
     function openAtolonSettings(page: string): void {
-        Quickshell.execDetached(["sh", "-c", "qs ipc -p \"$0\" call settings open \"$1\" >/dev/null 2>&1 || ATOLON_PAGE=\"$1\" exec qs -p \"$0\"",
-            Quickshell.shellPath("settings.qml"), page]);
+        Quickshell.execDetached([Quickshell.shellPath("bin/atolon"), "settings", page]);
     }
     readonly property string monitorId: "org.kde.plasma-systemmonitor"
     // La segunda vez, las ventanas vuelven a su lugar.
@@ -48,7 +47,7 @@ Singleton {
     // Plasma y se abre de nuevo, como servicio si estaba así.
     function returnNotifications(): void {
         Quickshell.execDetached(["sh", "-c", "if systemctl --user -q is-active atolon.service; then systemctl --user stop atolon.service; " + restartPlasma
-            + "; systemctl --user start atolon.service; else qs kill -p \"$0\"; sleep 0.5; " + restartPlasma + "; exec qs -p \"$0\"; fi", Quickshell.shellDir]);
+            + "; systemctl --user start atolon.service; else qs kill -p \"$0\"; sleep 0.5; " + restartPlasma + "; exec \"$0/bin/atolon\"; fi", Quickshell.shellDir]);
     }
 
     function lock(): void { Quickshell.execDetached(["loginctl", "lock-session"]); }

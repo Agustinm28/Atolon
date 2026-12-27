@@ -31,9 +31,8 @@ APPS = DATA / "applications"
 PLASMA = "plasma-plasmashell.service"
 ATOLON = "atolon.service"
 
-# Quickshell usa jemalloc, que por defecto retiene mucha memoria ya liberada:
-# con menos zonas y devolución al segundo, la barra ocupa menos de la mitad.
-MALLOC = "narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true"
+# Le da su nombre al proceso y ajusta la memoria.
+LAUNCHER = ROOT / "bin/atolon"
 
 PANEL_PLUGINS = {"org.kde.panel", "org.kde.plasma.private.systemtray"}
 # Función del comando de Atolon, tecla de Qt, nombre de la tecla y descripción.
@@ -233,8 +232,7 @@ After=plasma-ksmserver.service
 Before={PLASMA}
 
 [Service]
-Environment={quoted("MALLOC_CONF=" + MALLOC)}
-{env}ExecStart={shutil.which("qs") or "/usr/bin/qs"} -p {quoted(ROOT)}
+{env}ExecStart={quoted(LAUNCHER)}
 Restart=always
 RestartSec=1
 KillMode=process
@@ -249,7 +247,7 @@ Name=Atolon settings
 Name[es]=Configuración de Atolon
 Comment=Themes, taskbar, menu and notifications
 Comment[es]=Temas, barra, menú y notificaciones
-Exec={'env ' + quoted('ATOLON_CONFIG=' + str(PREFS)) + ' ' if env else ''}qs -p {quoted(ROOT / "settings.qml")}
+Exec={'env ' + quoted('ATOLON_CONFIG=' + str(PREFS)) + ' ' if env else ''}{quoted(LAUNCHER)} settings
 Icon={ROOT}/assets/atolon.svg
 Categories=Settings;
 """)
@@ -310,7 +308,7 @@ def replace():
             except Exception as problem:
                 print(problem, file=sys.stderr)
         systemctl("stop", ATOLON, check=False)
-        subprocess.Popen(["qs", "-p", str(ROOT)], start_new_session=True,
+        subprocess.Popen([str(LAUNCHER)], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         raise
 
