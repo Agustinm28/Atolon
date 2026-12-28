@@ -2,13 +2,13 @@
     {
         "version": "2026.28.12.2",
         "es": [
-            "Suspender, reiniciar y apagar piden confirmación en el menú y en el inicio de sesión",
+            "Suspender, reiniciar y apagar piden confirmación en el inicio de sesión",
             "El fondo puede reemplazar la pantalla de carga de Plasma al entrar",
             "El instalador y los mensajes de la terminal usan el idioma del sistema",
             "Los modos de energía se ocultan si falta el servicio que los aplica"
         ],
         "en": [
-            "Sleep, restart and shut down ask for confirmation in the menu and on the login screen",
+            "Sleep, restart and shut down ask for confirmation on the login screen",
             "The wallpaper can replace Plasma's loading screen when logging in",
             "The installer and the terminal messages use the language of the system",
             "Power modes are hidden when the service that applies them is missing"

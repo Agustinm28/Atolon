@@ -34,14 +34,15 @@ jobs:
           ./install.sh --stage "$RUNNER_TEMP/atolon"
           test -f "$RUNNER_TEMP/atolon/shell.qml"
 
-      # Corregir las novedades de una versión ya publicada no la vuelve a publicar.
+      # Si la versión ya está publicada, solo se actualizan sus novedades: la etiqueta no se mueve.
       - name: Publish the release
         run: |
+          python3 packaging/release.py --notes > "$RUNNER_TEMP/notes.md"
           if git ls-remote --exit-code --tags origin "refs/tags/$version" > /dev/null; then
-            echo "$version is already published"
+            gh release edit "$version" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release upload "$version" releases.json --clobber
             exit 0
           fi
-          python3 packaging/release.py --notes > "$RUNNER_TEMP/notes.md"
           # Atolon lee releases.json del último Release: solo ve lo que terminó de publicarse.
           gh release create "$version" releases.json --target "$GITHUB_SHA" --title "Atolon $version" \
             --notes-file "$RUNNER_TEMP/notes.md" --latest
