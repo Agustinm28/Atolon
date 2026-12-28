@@ -8,7 +8,15 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var languages: [{ value: "es", text: "Español" }, { value: "en", text: "English" }]
+    readonly property var languages: [
+        { value: "es", text: "Español" },
+        { value: "en", text: "English" },
+        { value: "de", text: "Deutsch" },
+        { value: "fr", text: "Français" },
+        { value: "it", text: "Italiano" },
+        { value: "pt", text: "Português (Brasil)" },
+        { value: "ru", text: "Русский" }
+    ]
     // Variables que define Plasma, en el orden que respetan las demás apps.
     readonly property string systemLocale: {
         const all = Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || "";

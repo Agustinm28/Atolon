@@ -79,7 +79,7 @@ Claro, en tonos arena y terracota.
 
 - **Temas propios:** un tema es un archivo JSON chico.
 - **Apps y ventanas:** pueden seguir los colores, la fuente y los íconos de Atolon.
-- **Idiomas:** español e inglés. [Agregá el tuyo](CONTRIBUTING.md#translating).
+- **Idiomas:** español, inglés, alemán, francés, italiano, portugués de Brasil y ruso. [Agregá o mejorá uno](CONTRIBUTING.md#translating).
 
 ## Requisitos
 
@@ -186,6 +186,8 @@ atolon restore
 
 ### Ventanas y apps en la barra
 
+La línea al final de la barra muestra el escritorio; otro clic devuelve las ventanas. Se apaga en Configuración → Barra.
+
 Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
 
 ### Menú de aplicaciones
@@ -259,6 +261,7 @@ atolon clipboard
 | `bar.spacing` | Separación entre elementos, en píxeles |
 | `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
 | `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `status`, `clock` |
+| `bar.showDesktop` | Línea al final de la barra que muestra el escritorio |
 | `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero; sin ellas, el clic en un grupo muestra una lista |
 | `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
 | `menu.icon` | Botón de inicio: `atolon`, `symbol:<nombre>` (Material Symbols), un ícono del sistema o la ruta de una imagen |
@@ -276,7 +279,7 @@ atolon clipboard
 | `osd.brightness` | Indicador al usar las teclas de brillo |
 | `lock.wallpaper`, `lock.blur`, `lock.time` | Fondo (vacío, el del escritorio), desenfoque y formato de la hora (vacío, el de la barra) de la pantalla de bloqueo |
 | `lock.date`, `lock.avatar`, `lock.media`, `lock.actions` | Qué muestra la pantalla de bloqueo: fecha, foto, música, y suspender o cambiar de usuario |
-| `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
+| `language` | `es`, `en`, `de`, `fr`, `it`, `pt`, `ru` o vacío: el idioma del sistema (inglés si no hay traducción) |
 | `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema |
 | `accent` | Reemplaza el color de acento del tema |
 

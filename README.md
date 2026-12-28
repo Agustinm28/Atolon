@@ -60,7 +60,7 @@ Light, in sand and terracotta tones.
 
 **Taskbar**
 
-- **Windows and apps:** pinned apps, live previews, unread counters and progress.
+- **Windows and apps:** pinned apps, live previews, unread counters, progress and a slim button to show the desktop.
 - **Tray and clock:** tray icons in a drawer, or always visible.
 - **Clipboard:** history with search and pinned items, with Meta+V.
 
@@ -79,7 +79,7 @@ Light, in sand and terracotta tones.
 
 - **Your own themes:** a theme is a small JSON file.
 - **Apps and windows:** they can follow the colors, font and icons of Atolon.
-- **Languages:** English and Spanish. [Add yours](CONTRIBUTING.md#translating).
+- **Languages:** English, Spanish, German, French, Italian, Brazilian Portuguese and Russian. [Add or improve one](CONTRIBUTING.md#translating).
 
 ## Requirements
 

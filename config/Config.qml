@@ -79,7 +79,7 @@ Singleton {
         JsonAdapter {
             id: adapter
 
-            // "es", "en" o vacío: el del sistema.
+            // Uno de los de I18n.languages, o vacío: el del sistema.
             property string language: ""
             property string theme: "atolon"
             // Vacío: usa el color de acento del tema.
@@ -114,6 +114,8 @@ Singleton {
                 property list<string> start: []
                 property list<string> center: ["launcher", "search", "tasks"]
                 property list<string> end: ["tray", "status", "clock"]
+                // Línea al final que muestra el escritorio.
+                property bool showDesktop: true
             }
 
             property JsonObject tasks: JsonObject {

@@ -21,11 +21,17 @@ It opens next to the Plasma panel and reloads when a file changes. On its first 
 
 The interface is written in Spanish, and that text is the key of each translation.
 
-1. Copy `i18n/en.json` to `i18n/<code>.json`, for example `i18n/fr.json`, and translate the values. Leave the keys as they are, and keep the spaces at the start or end of a value.
-2. Add the language to `languages` in `config/I18n.qml`: `{ value: "fr", text: "Français" }`.
+German, French, Italian, Brazilian Portuguese and Russian were translated with AI and no native speaker has reviewed them yet. Corrections are very welcome: edit the value in `i18n/<code>.json`, even if it is a single word.
+
+To add a language:
+
+1. Copy `i18n/en.json` to `i18n/<code>.json`, for example `i18n/pl.json`, and translate the values. Leave the keys as they are, and keep the spaces at the start or end of a value.
+2. Add the language to `languages` in `config/I18n.qml`: `{ value: "pl", text: "Polski" }`.
 3. Run `python3 packaging/check.py`: it lists what is missing.
 
-Terminal messages and release notes are only in Spanish and English for now.
+The buttons in the quick settings are narrow: prefer short words there.
+
+The installer, the command help and the release notes are only in Spanish and English for now.
 
 ## Changing the code
 

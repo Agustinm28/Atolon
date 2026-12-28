@@ -82,7 +82,9 @@ PanelWindow {
     implicitHeight: depth
     exclusionMode: autohide ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: autohide ? 0 : strip
-    WlrLayershell.namespace: "atolon-bar"
+    // Con este nombre KWin la trata como un panel y la deja a la vista al mostrar el
+    // escritorio.
+    WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
 
     anchors {
@@ -255,6 +257,7 @@ PanelWindow {
                 id: endSection
                 bar: root
                 modules: Config.bar.end
+                desktopButton: Config.bar.showDesktop
                 x: root.vertical ? 0 : root.px(track.width - width)
                 y: root.vertical ? root.px(track.height - height) : 0
             }

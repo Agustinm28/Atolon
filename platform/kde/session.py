@@ -55,7 +55,7 @@ def translated(text):
     locale = next(filter(None, map(os.environ.get, ("LC_ALL", "LC_MESSAGES", "LANG"))), "")
     if locale.startswith("es"):
         return text
-    texts = read_json(ROOT / "i18n/en.json", {})
+    texts = read_json(ROOT / f"i18n/{locale[:2]}.json", None) or read_json(ROOT / "i18n/en.json", {})
     start, colon, rest = text.partition(": ")
     return texts.get(text) or texts.get(start, start) + colon + rest
 

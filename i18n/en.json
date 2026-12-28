@@ -207,6 +207,8 @@
   "Monitores": "Monitors",
   "Mostrar en todos": "Show on all",
   "Ventanas": "Windows",
+  "Botón para mostrar el escritorio": "Show desktop button",
+  "Una línea al final de la barra. Otro clic vuelve a mostrar las ventanas": "A line at the end of the taskbar. Clicking again brings the windows back",
   "Miniaturas al pasar el puntero": "Previews on hover",
   "Con varias ventanas de una app, permiten elegir cuál ver. Sin ellas, el clic muestra una lista": "When an app has several windows, they let you choose one. Without them, clicking shows a list",
   "Mensajes sin leer": "Unread messages",

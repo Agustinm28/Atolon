@@ -81,13 +81,11 @@ Column {
 
     Group {
         title: I18n.tr("Idioma")
-        Option {
+        SelectOption {
             title: I18n.tr("Idioma de Atolon")
-            Choice {
-                options: [{ value: "", text: I18n.tr("Del sistema") }].concat(I18n.languages)
-                current: Config.language
-                onPicked: v => Config.language = v
-            }
+            options: [{ value: "", text: I18n.tr("Del sistema") }].concat(I18n.languages)
+            current: Config.language
+            onPicked: v => Config.language = v
         }
     }
 

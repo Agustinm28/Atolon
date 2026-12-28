@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.components
+import qs.bar
 import qs.bar.modules
 
 // Grupo de módulos (inicio, centro o fin) con fondo propio en modo islas.
@@ -10,12 +11,15 @@ Item {
     required property var bar
     required property list<string> modules
     property real maxExtent: Infinity
+    // Botón del escritorio, después de los módulos.
+    property bool desktopButton: false
+    readonly property int tail: desktopButton ? 12 : 0
 
     // Quickshell solo reconoce los imports estáticos: cada módulo se declara aquí.
     readonly property var registry: ({ launcher, search, tasks, tray, clipboard, status, clock })
-    readonly property bool empty: modules.length === 0
+    readonly property bool empty: modules.length === 0 && !desktopButton
     readonly property bool vertical: bar.vertical
-    readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + bar.pad * 2
+    readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + bar.pad * 2 + tail
 
     width: vertical ? bar.thickness : natural
     height: vertical ? natural : bar.thickness
@@ -34,10 +38,19 @@ Item {
         visible: root.bar.mode === "islands"
     }
 
+    Loader {
+        active: root.desktopButton
+        x: root.vertical ? 0 : root.width - width
+        y: root.vertical ? root.height - height : 0
+        width: root.vertical ? root.width : root.tail + root.bar.pad
+        height: root.vertical ? root.tail + root.bar.pad : root.height
+        sourceComponent: DesktopButton { bar: root.bar }
+    }
+
     Grid {
         id: grid
-        x: root.vertical ? root.bar.pad : root.bar.px((root.width - width) / 2)
-        y: root.vertical ? root.bar.px((root.height - height) / 2) : root.bar.pad
+        x: root.vertical ? root.bar.pad : root.bar.px((root.width - root.tail - width) / 2)
+        y: root.vertical ? root.bar.px((root.height - root.tail - height) / 2) : root.bar.pad
         // Con columnas de más, Grid suma una separación al final.
         rows: root.vertical ? -1 : 1
         columns: root.vertical ? 1 : -1

@@ -147,6 +147,12 @@ Column {
     Group {
         title: I18n.tr("Ventanas")
         SwitchOption {
+            title: I18n.tr("Botón para mostrar el escritorio")
+            note: I18n.tr("Una línea al final de la barra. Otro clic vuelve a mostrar las ventanas")
+            checked: Config.bar.showDesktop
+            onToggled: v => Config.bar.showDesktop = v
+        }
+        SwitchOption {
             title: I18n.tr("Miniaturas al pasar el puntero")
             note: I18n.tr("Con varias ventanas de una app, permiten elegir cuál ver. Sin ellas, el clic muestra una lista")
             checked: Config.tasks.previews
