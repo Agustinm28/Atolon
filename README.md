@@ -1,18 +1,39 @@
 # Atolon
 
-Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Por ahora funciona sobre KDE Plasma 6 en Wayland.
+**English** · [Español](README.es.md)
 
-**Estado:** en desarrollo. Incluye el sistema de temas, la barra (ventanas, apps fijadas y reloj), el menú de aplicaciones, el drawer de bandeja, los controles rápidos, el calendario, las notificaciones, el portapapeles y la ventana de configuración, que también maneja el sonido, las pantallas, la red, el Bluetooth y la energía.
+A modular, customizable desktop shell for Linux, built with [Quickshell](https://quickshell.org). It runs on KDE Plasma 6 on Wayland: it replaces the panel, the app menu and the notifications, and leaves windows, wallpaper and desktop widgets to Plasma.
 
-## Requisitos
+![Atolon with the menu open](docs/images/menu.webp)
 
-- Quickshell 0.3 o posterior, compilado para la versión de Qt instalada
-- Plasma 6 (KWin, `libtaskmanager`, Kirigami y PowerDevil)
-- PipeWire, NetworkManager, BlueZ y power-profiles-daemon para los controles rápidos
-- Python 3, para reemplazar el panel de Plasma
-- Fuentes Inter y Material Symbols Rounded
+| | | |
+|---|---|---|
+| ![Settings](docs/images/conf.webp) | ![Window layouts](docs/images/tiles.webp) | ![Lock screen](docs/images/lock.webp) |
+| Settings | Window layouts | Lock screen |
 
-## Instalación
+**Status:** in development, used daily by its author on CachyOS, which is based on Arch. It has not been tested on other distributions.
+
+## What it includes
+
+- **Taskbar** as a pill, islands or full width, on any edge: open windows with live previews, pinned apps, unread counters and progress, tray and clock.
+- **App menu** with folders and search for apps, settings and files, plus calculations and unit conversions.
+- **Quick settings:** Wi-Fi, Bluetooth, airplane mode, night light, do not disturb, power mode, brightness, volume and media.
+- **Notifications, calendar and clipboard history.**
+- **Window layouts** with Meta+Z.
+- **Lock and login screens** in the same style, both optional. Plasma and SDDM still check the password.
+- **Settings window** that also handles sound, displays, network, Bluetooth and power.
+- **Three themes** (Atolon, Glass and Sand) with their own interface and accent colors, which can be carried over to apps and windows.
+- **In English and Spanish.**
+
+## Requirements
+
+- Quickshell 0.3 or later, built for the installed version of Qt
+- Plasma 6 on Wayland (KWin, `libtaskmanager`, Kirigami and PowerDevil)
+- NetworkManager, Python 3 and libnotify
+- The Inter and Material Symbols Rounded fonts
+- Optional: BlueZ (Bluetooth), power-profiles-daemon (power modes) and SDDM (login screen). Whatever is missing is not shown
+
+## Installation
 
 ```sh
 git clone https://github.com/Agustinm28/Atolon.git
@@ -20,244 +41,67 @@ cd Atolon
 ./install.sh
 ```
 
-Revisa las dependencias y, si falta alguna, muestra el comando para instalarla. Copia Atolon a `~/.local/share/atolon` y agrega el comando `atolon`, sin permisos de administrador. No cambia el panel de Plasma hasta que se lo pidas:
+It checks the dependencies and, if any is missing, shows the command to install it. It copies Atolon to `~/.local/share/atolon` and adds the `atolon` command, without administrator permissions. The Plasma panel does not change until you ask for it.
+
+> **The first time it opens**, Atolon applies its style to apps and windows: colors, borders, font and icons. It saves what you had first, and you can turn it off in Settings → System look.
 
 ```sh
-atolon            # lo prueba junto al panel de Plasma
-atolon replace    # reemplaza el panel de Plasma
-atolon restore    # vuelve a Plasma
+atolon            # try it next to the Plasma panel
+atolon replace    # replace the Plasma panel
+atolon restore    # go back to Plasma
 ```
 
-Para actualizar, usá Configuración → Actualizaciones, o `git pull` y otra vez `./install.sh`. Para quitarlo, `./install.sh --uninstall`: devuelve los paneles de Plasma y conserva los ajustes en `~/.config/atolon`.
+If `atolon` is not found, use `~/.local/bin/atolon` or add that folder to your `PATH`.
 
-En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packaging/arch`. Antes de quitarlo con pacman hay que ejecutar `atolon restore`.
+On Arch you can also build a package with `makepkg -si` inside `packaging/arch`. Run `atolon restore` before removing it with pacman.
 
-## Uso
+### Updating
 
-Sin instalar, el mismo comando está en `bin/atolon`.
+Settings → Updates shows the installed version and what is new, and looks for new versions on GitHub once a day; you can turn that off. Nothing is installed until you press **Update**. The previous version is kept, and comes back on its own if the new one does not start.
 
-La configuración se crea en `~/.config/atolon/config.json` y los cambios se aplican al guardar. Para usar otro archivo: `ATOLON_CONFIG=/ruta/config.json atolon`
+Versions are numbered `year.day.month.N`, and N starts over every day: `2026.28.12.2` is the second one of December 28, 2026.
 
-También se puede cambiar desde la terminal:
+### Removing
+
+```sh
+./install.sh --uninstall
+```
+
+It brings the Plasma panels back and keeps your settings in `~/.config/atolon`.
+
+## Replacing the Plasma panel
+
+`atolon replace`, or Settings → Startup and Plasma, saves and removes the Plasma panels, starts Atolon with the session and gives it the Meta, Meta+V and Meta+Z keys, notifications and clipboard history.
+
+- If Atolon cannot start, the Plasma panels are left alone.
+- The Plasma configuration is copied to `~/.config/atolon/backup/` before each replacement.
+- Other panel widgets, such as the weather or KDE Connect, have no equivalent in Atolon.
+- `atolon restore` works from a terminal even if the taskbar does not open.
+
+## Configuration
+
+Open it with the gear in the menu, by right-clicking an empty part of the taskbar, or with `atolon settings`. Changes apply right away and are saved in `~/.config/atolon/config.json`, which can also be edited by hand.
+
+Some options can be changed from the terminal:
 
 ```sh
 atolon mode islands     # pill, islands, full
 atolon position top     # bottom, top, left, right
 atolon theme glass      # atolon, glass, sand
-atolon autohide false
-atolon menu             # abre o cierra el menú
 ```
 
-El último comando sirve para asignar el menú a un atajo de teclado desde la Configuración de Plasma.
-
-### Configuración
-
-Se abre con el engranaje del menú, con el clic derecho en el botón de inicio o en una parte vacía de la barra, o por comando:
-
-```sh
-atolon settings
-```
-
-Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original; «Restablecer la apariencia» vuelve todo a los valores de fábrica.
-
-El clic derecho en una parte vacía de la barra también abre el monitor del sistema, muestra el escritorio y activa el autoocultado.
-
-#### Sistema
-
-- **Sonido:** salida y entrada predeterminadas, volumen, conector, prueba de altavoces y nivel del micrófono, volumen y salida de cada aplicación, perfil de cada dispositivo y teclas de volumen.
-- **Red:** estado y datos de la conexión, Wi-Fi, modo avión y conexiones guardadas (VPN incluidas) con dirección IP y DNS.
-- **Bluetooth:** vincular, conectar y olvidar dispositivos, batería, visibilidad y códec de los de audio.
-- **Energía:** modo de energía, tiempos para atenuar, apagar la pantalla, suspender y bloquear, y botón de encendido.
-- **Pantallas:** posición (arrastrando los monitores), pantalla principal, resolución, frecuencia, escala, orientación, frecuencia variable, con exclusiones por app, y HDR. Los cambios se deshacen solos si no se confirman en 15 segundos o si se cierra la ventana.
-
-Usan los mismos servicios que Plasma, así que los cambios valen para todo el sistema. Para lo menos frecuente, cada página abre la Configuración de Plasma.
-
-### Actualizaciones
-
-Las versiones se numeran `año.día.mes.N`, y N vuelve a 1 cada día: `2026.28.12.2` es la segunda del 28 de diciembre de 2026. Configuración → Actualizaciones muestra la instalada y las novedades, y busca una vez por día en GitHub; se puede apagar.
-
-«Actualizar» instala la versión nueva y reinicia la barra. Guarda la anterior en `~/.local/share/atolon.previous`: si la nueva no arranca, vuelve sola. Un paquete o una copia que corre desde el repositorio solo reciben el aviso.
-
-Para publicar una versión, `packaging/release.py` calcula el número, anota las novedades en `releases.json` y muestra los comandos que faltan.
-
-### Reemplazar el panel de Plasma
-
-En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta, Meta+V y Meta+Z, las notificaciones, el historial del portapapeles y el progreso de copias. «Volver a Plasma» deja los paneles como estaban. El fondo, los widgets del escritorio y las ventanas no se tocan.
-
-También se puede hacer desde una terminal, incluso si la barra no abre:
-
-```sh
-atolon replace
-atolon restore
-```
-
-- Si Atolon no logra iniciarse, los paneles de Plasma no se tocan.
-- Antes de cada reemplazo se copia la configuración de Plasma a `~/.config/atolon/backup/`.
-- Los demás widgets del panel, como el clima o KDE Connect, no tienen equivalente en Atolon.
-- Las notificaciones de apps que usan el portal, como algunas Flatpak, llegan a Atolon a partir del siguiente inicio de sesión.
-- Sin instalar, usa la ruta actual del repositorio: si lo movés, hay que volver a Plasma y activarlo de nuevo.
-
-### Ventanas y apps en la barra
-
-Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
-
-### Menú de aplicaciones
-
-- Se busca escribiendo directamente: flechas para elegir, Enter para abrir y Esc para volver o cerrar.
-- Encuentra apps, páginas de la configuración de Atolon y del sistema, y archivos por su nombre en Documentos, Descargas, Escritorio, Imágenes, Videos y Música.
-- También resuelve cuentas (`15% de 240`, `sqrt(16)`) y conversiones (`5 km a mi`, `20 usd a eur`); Enter copia el resultado. Para las monedas, Plasma descarga la cotización.
-- Arrastrar una app fijada entre otras la reordena; soltarla sobre otra crea una carpeta. Las carpetas se abren flotando sobre el menú: adentro se edita el nombre y se reordenan las apps arrastrando; soltar una afuera la saca.
-- El clic derecho permite fijar apps al menú o a la barra, y sacarlas de una carpeta.
-
-### Acomodar ventanas
-
-Meta+Z muestra los diseños (mitades, tercios, cuartos…) para la ventana activa. Se elige una zona con un clic o con las flechas y Enter; Esc cancela. En un monitor vertical, las zonas van una sobre otra. También se abre con `atolon tiles`. En Configuración → Ventanas se cambia o se quita el atajo, se eligen los diseños y se agrega una separación entre las ventanas.
-
-### Pantalla de bloqueo
-
-En Configuración → Bloqueo e inicio, «Usar la de Atolon» cambia el aspecto de la pantalla de bloqueo: fondo, reloj, usuario, música y colores del tema. Plasma sigue bloqueando la sesión y comprobando la contraseña, y si la de Atolon no carga, usa la suya. La primera vez hay que cerrar la sesión y volver a entrar; después se prende y se apaga al instante. «Vista previa» la muestra sin bloquear.
-
-### Inicio de sesión
-
-En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo aspecto y elección de usuario y de sesión. SDDM corre fuera de tu cuenta, así que se copian ahí el fondo, la fuente y los colores: instalarlo, actualizarlo y quitarlo pide la contraseña de administrador. El tema anterior no se toca y vuelve al apagarlo. Si el de Atolon no carga, SDDM muestra su pantalla integrada. También copia a SDDM la configuración de monitores, para que no cambien de modo al entrar; al apagarlo vuelve la que tenía.
-
-«Mostrar el fondo mientras carga el escritorio» reemplaza la pantalla de carga de Plasma por el mismo fondo.
-
-### Bandeja
-
-La flecha abre el drawer. El clic derecho sobre un ícono muestra su menú; el alfiler de arriba lo deja siempre visible en la barra. También se puede arrastrar el ícono del drawer a la barra para fijarlo, o de la barra al drawer (o a la flecha) para devolverlo; soltarlo en otro lugar no cambia nada.
-
-### Controles rápidos
-
-Los íconos de red y volumen abren el panel: Wi-Fi, Bluetooth, modo avión, luz nocturna, no molestar, perfil de energía, brillo por monitor, volumen y multimedia. Sobre esos íconos, la rueda cambia el volumen y el clic central silencia.
-
-La luz nocturna queda encendida de forma permanente al activarla desde el panel. Si ya hay un horario configurado en Plasma, el botón solo lo suspende y lo reanuda.
-
-### Indicador de volumen y brillo
-
-Aparece sobre la barra al usar las teclas de volumen o del micrófono, y con la rueda sobre los íconos de red y volumen. Con las teclas de brillo aparece en los monitores que permiten ajustarlo, cada uno con su valor. Es independiente del de Plasma: si ves los dos, apagá el suyo con `kwriteconfig6 --file plasmarc --group OSD --key Enabled false` y reiniciá Plasma.
-
-### Calendario y notificaciones
-
-El clic en el reloj abre el calendario. De forma opcional, Atolon también puede recibir las notificaciones en lugar de Plasma, con avisos en pantalla e historial en ese mismo panel:
-
-```sh
-atolon notifications true    # las recibe Atolon
-atolon notifications false   # vuelven a Plasma
-```
-
-- Solo un programa puede recibirlas a la vez, así que el comando reinicia `plasmashell`: el fondo y los paneles parpadean unos segundos, pero las ventanas siguen abiertas. Al devolverlas también se reinicia Atolon.
-- Si Atolon se cierra con la opción activa, no hay avisos hasta que se vuelva a abrir o se reinicie `plasmashell`.
-- Con «Iniciar con la sesión», Atolon arranca antes que Plasma y las recibe. Si Plasma se adelanta: `systemctl --user restart plasma-plasmashell`.
-- Con «no molestar», los avisos van directo al historial, salvo los urgentes. Sobre una ventana a pantalla completa también se muestran solo los urgentes.
-- El progreso de copias y descargas aparece como un aviso con botones para pausar y cancelar cuando Atolon reemplaza al panel; mientras tanto lo muestra Plasma.
-
-### Portapapeles
-
-Con el panel de Plasma reemplazado, Meta+V abre el historial, con búsqueda y elementos fijados. Es el mismo historial de Plasma (Klipper), así que se conserva al pasar de uno a otro. Elegir un elemento lo deja listo para pegar con Ctrl+V; Supr lo borra.
-
-En Configuración se puede activar el guardado de imágenes y agregar un botón a la barra (módulo `clipboard`).
-
-```sh
-atolon clipboard
-```
-
-## Opciones principales
-
-| Clave | Descripción |
-|---|---|
-| `bar.length` | Fracción del borde que ocupa la píldora; `0` la ajusta al contenido |
-| `bar.thickness`, `bar.margin` | Grosor y separación del borde, en píxeles |
-| `bar.iconSize`, `bar.itemSize`, `bar.glyphSize`, `bar.fontSize` | Tamaño de los íconos de las apps, los botones, los íconos del sistema y el texto; `0` los calcula a partir del grosor |
-| `bar.spacing` | Separación entre elementos, en píxeles |
-| `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
-| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `status`, `clock` |
-| `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero; sin ellas, el clic en un grupo muestra una lista |
-| `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
-| `menu.icon` | Botón de inicio: `atolon`, `symbol:<nombre>` (Material Symbols), un ícono del sistema o la ruta de una imagen |
-| `menu.width`, `menu.height`, `menu.columns` | Tamaño del menú y columnas de la cuadrícula |
-| `menu.view` | `grid` o `list` para la sección "Todas" |
-| `menu.pinned` | Ids de apps y carpetas: `{ "name": "Juegos", "apps": ["steam"] }` |
-| `tray.visible` | Íconos de bandeja siempre a la vista |
-| `quick.tiles` | Botones del panel y su orden: `wifi`, `bluetooth`, `airplane`, `nightlight`, `dnd`, `power` |
-| `quick.brightness`, `quick.media` | Muestran el brillo y la tarjeta multimedia |
-| `clock.time`, `clock.date`, `clock.weekStart` | Formatos del reloj y primer día de la semana |
-| `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
-| `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
-| `notifications.jobs` | Mostrar el progreso de copias y descargas |
-| `osd.enabled`, `osd.allScreens` | Indicador al usar las teclas de volumen, y si aparece en todos los monitores o solo en el activo |
-| `osd.brightness` | Indicador al usar las teclas de brillo |
-| `lock.wallpaper`, `lock.blur`, `lock.time` | Fondo (vacío, el del escritorio), desenfoque y formato de la hora (vacío, el de la barra) de la pantalla de bloqueo |
-| `lock.date`, `lock.avatar`, `lock.media`, `lock.actions` | Qué muestra la pantalla de bloqueo: fecha, foto, música, y suspender o cambiar de usuario |
-| `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
-| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema |
-| `accent` | Reemplaza el color de acento del tema |
-
-La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
-
-## Memoria
-
-`bin/atolon` inicia Quickshell con su asignador de memoria ajustado (`MALLOC_CONF`) y con el nombre `atolon`, que es como aparece en el monitor del sistema; la configuración figura como `atolon-settings`. Abrirlo con `qs -p` funciona igual, pero ocupa más.
-
-Con dos monitores usa unos 65 MB propios al iniciar. Cerca de dos tercios son el piso de Qt y del controlador de video.
-
-## Temas
-
-| Tema | Estilo |
-| --- | --- |
-| `atolon` | El propio de Atolon: azul profundo y agua, con lo activo teñido de acento |
-| `glass` | Translúcido, con el fondo desenfocado |
-| `sand` | Claro, en tonos arena y terracota |
-
-En **Apariencia → Colores** se eligen aparte el color de la interfaz (barra, menús y paneles) y el de acento, de la paleta o a medida. Valen para todos los temas, que conservan su transparencia y si son claros u oscuros.
-
-Un tema es un JSON en `themes/` con los valores que cambian respecto de la base definida en `config/Theme.qml`. Para modificar uno sin tocar el repositorio, o crear uno nuevo, se usa `~/.config/atolon/themes/<nombre>.json`:
+A theme is a JSON file with the values that change from the base in `config/Theme.qml`. To modify one or create your own, use `~/.config/atolon/themes/<name>.json`:
 
 ```json
 { "accent": "#ff8a65", "radius": 20 }
 ```
 
-`indicator` elige la marca de las ventanas abiertas (`dot` o `line`) y `tint`, de 0 a 1, cuánto acento lleva lo que está activo.
+The [Spanish README](README.es.md) goes into more detail: every configuration key, each panel and the structure of the project.
 
-Los colores con transparencia usan el formato `#AARRGGBB`.
+## Contributing
 
-### Apps y ventanas
+The code is written in Spanish: comments, and also the interface texts, which are the keys of `i18n/en.json`. To run the repository without installing it, use `bin/atolon`; it reloads when a file changes.
 
-**Aspecto del sistema → Seguir el estilo de Atolon** lleva el tema a las apps y a las ventanas. Cada parte tiene su interruptor:
+## License
 
-- **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento.
-- **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
-- **Barras de título:** con Klassy, sin el ícono de la app y con botones livianos, que muestran el fondo al pasar el puntero.
-- **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
-- **Tipografía:** la familia de Atolon; el tamaño se elige aparte.
-- **Íconos:** carpetas y lugares propios con el color de acento, en un tema llamado `Atolon`. El resto viene de tus íconos, en su versión clara u oscura. Los símbolos son de [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); `dev/icons.py` los vuelve a generar.
-
-Viene todo encendido: se aplica la primera vez que inicia Atolon, que antes guarda lo que había. Al apagar una parte vuelve lo que había antes, y si se la cambia desde Plasma, Atolon lo respeta y deja de seguirla. Las apps abiertas pueden necesitar reabrirse.
-
-La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto de las apps. Esos cambios son los mismos que haría Plasma y no se deshacen solos.
-
-## Estructura
-
-- `bin/atolon`: el lanzador
-- `install.sh`, `packaging/`: instalador y paquete para Arch
-- `config/`: preferencias, tokens de diseño, medidas de la barra e idioma
-- `i18n/`: traducciones; la clave de cada texto es el original en español
-- `components/`: piezas visuales comunes
-- `bar/`: la barra y sus módulos
-- `menu/`: el menú de aplicaciones
-- `tray/`: íconos y menús de la bandeja
-- `quick/`: el panel de controles rápidos
-- `calendar/`: el panel del reloj
-- `notifications/`: avisos en pantalla y tarjetas
-- `settings.qml`, `settings/`: la ventana de configuración
-- `osd/`: el indicador de volumen y brillo en pantalla
-- `clipboard/`: el historial del portapapeles
-- `tiles/`: el selector de diseños de ventanas
-- `lock/`: la pantalla de bloqueo, que carga Plasma en su propio proceso
-- `login/`: el inicio de sesión, un tema de SDDM que comparte el aspecto del bloqueo
-- `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
-- `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)
-
-## Licencia
-
-GPL-3.0
+[GPL-3.0](LICENSE). The symbols come from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).

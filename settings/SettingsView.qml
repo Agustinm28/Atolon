@@ -13,9 +13,16 @@ Item {
         if (id && index >= 0)
             open(index);
     }
+    // Al abrir una página por comando o desde el menú, su fila puede haber quedado fuera de la lista.
+    function reveal(): void {
+        const row = rows.itemAt(page);
+        if (row)
+            nav.contentY = Math.max(0, Math.min(Math.max(nav.contentY, row.y + row.height - nav.height), row.y));
+    }
     function open(index: int): void {
         page = index;
         scroll.contentY = 0;
+        Qt.callLater(reveal);
     }
     readonly property var views: ({ appearance, bar, modules, menu, quick, notifications, windows, lock, session, updates, look, sound, displays, network, bluetooth, power })
     readonly property var pages: SettingsPages.list.map(p => Object.assign({ view: views[p.id], footer: p.id === "displays" ? displaysFooter : null }, p))
@@ -44,6 +51,7 @@ Item {
         y: 16
         width: 216
         height: parent.height - y - 64
+        onHeightChanged: Qt.callLater(root.reveal)
         contentHeight: side.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -55,6 +63,7 @@ Item {
             spacing: 2
 
             Repeater {
+                id: rows
                 model: root.pages.length
                 Column {
                     id: entry

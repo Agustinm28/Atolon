@@ -34,7 +34,16 @@ case "$1" in
         exec python3 -B "$root/platform/kde/session.py" "$1"
         ;;
     help | -h | --help)
-        sed -n '2,6s/^# \{0,1\}//p' "$0"
+        case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+            es*) sed -n '2,6s/^# \{0,1\}//p' "$0" ;;
+            *)
+                echo "Starts Atolon, opens its settings or sends it a command.
+  atolon                    the taskbar
+  atolon settings [page]    the settings; if already open, brings them to the front
+  atolon theme glass        any taskbar command: theme, mode, position, menu…
+  atolon replace | restore  replaces the Plasma panel, or brings it back"
+                ;;
+        esac
         ;;
     *)
         exec "$qs" ipc -p "$root" call atolon "$@"

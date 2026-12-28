@@ -24,6 +24,7 @@ Column {
     }
 
     Group {
+        visible: Power.hasProfiles
         title: I18n.tr("Modo de energía")
         Option {
             title: I18n.tr("Rendimiento del procesador")

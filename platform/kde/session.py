@@ -50,6 +50,16 @@ class Failure(Exception):
     pass
 
 
+def translated(text):
+    """El mensaje en el idioma del sistema, para la terminal."""
+    locale = next(filter(None, map(os.environ.get, ("LC_ALL", "LC_MESSAGES", "LANG"))), "")
+    if locale.startswith("es"):
+        return text
+    texts = read_json(ROOT / "i18n/en.json", {})
+    start, colon, rest = text.partition(": ")
+    return texts.get(text) or texts.get(start, start) + colon + rest
+
+
 def run(*args, check=True):
     done = subprocess.run(args, capture_output=True, text=True, timeout=60)
     if check and done.returncode:
@@ -320,7 +330,7 @@ def foreign():
 def register():
     other = foreign()
     if other:
-        print(f"Otra copia de Atolon está en uso y sigue a cargo de la sesión: {other}")
+        print(translated(f"Otra copia de Atolon está en uso y sigue a cargo de la sesión: {other}"))
         return
     install()
     if systemctl("is-active", ATOLON, check=False).stdout.strip() == "active":
@@ -492,7 +502,7 @@ def main(args):
         action()
     except Exception as problem:
         state(busy=False, error=str(problem) or type(problem).__name__)
-        print(problem, file=sys.stderr)
+        print(translated(str(problem)), file=sys.stderr)
         return 1
     state(busy=False)
     return 0

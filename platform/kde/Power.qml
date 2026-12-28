@@ -28,6 +28,14 @@ Singleton {
         lockResume: ["kscreenlockerrc", ["Daemon"], "LockOnResume", "true"]
     })
     property var values: ({})
+    // Está el servicio que aplica los modos de rendimiento.
+    property bool hasProfiles: false
+    Process {
+        running: true
+        command: ["busctl", "--system", "get-property", "org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "ActiveProfile"]
+        onExited: code => root.hasProfiles = code === 0
+    }
+
     property bool canSuspend: true
     property bool canHibernate: false
     readonly property bool ready: Object.keys(values).length > 0

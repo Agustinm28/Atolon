@@ -62,7 +62,7 @@ Item {
             run: () => System.setDnd(!System.dnd)
         },
         power: {
-            available: true,
+            available: Power.hasProfiles,
             icon: PowerProfiles.profile === PowerProfile.PowerSaver ? "eco" : PowerProfiles.profile === PowerProfile.Performance ? "bolt" : "balance",
             label: PowerProfiles.profile === PowerProfile.PowerSaver ? I18n.tr("Ahorro") : PowerProfiles.profile === PowerProfile.Performance ? I18n.tr("Rendimiento") : I18n.tr("Equilibrado"),
             active: PowerProfiles.profile !== PowerProfile.Balanced,
