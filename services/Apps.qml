@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Catálogo de aplicaciones instaladas y búsqueda.
 Singleton {
@@ -17,8 +18,24 @@ Singleton {
         id: settle
         interval: 100
         onTriggered: {
-            if (root.scanned.length !== root.list.length || root.scanned.some((e, i) => e !== root.list[i]))
-                root.list = root.scanned;
+            if (checker.running)
+                return restart();
+            checker.command = ["sh", "-c", 'PATH="$PATH:$HOME/.local/bin"; for c; do command -v -- "$c" >/dev/null || printf "%s\\n" "$c"; done', "sh"]
+                .concat([...new Set(root.scanned.map(e => e.command[0]).filter(c => c))]);
+            checker.running = true;
+        }
+    }
+    // Al desinstalar una app puede quedar su acceso, por ejemplo una copia en la
+    // carpeta personal: sin el programa no abre nada, así que no se muestra.
+    Process {
+        id: checker
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const missing = new Set(text.split("\n"));
+                const found = root.scanned.filter(e => !e.command[0] || !missing.has(e.command[0]));
+                if (found.length !== root.list.length || found.some((e, i) => e !== root.list[i]))
+                    root.list = found;
+            }
         }
     }
     readonly property var byId: {
