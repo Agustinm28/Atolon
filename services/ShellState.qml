@@ -7,9 +7,10 @@ import Quickshell
 Singleton {
     id: root
 
-    // Monitor que muestra el menú o el portapapeles; vacío: cerrado.
+    // Monitor que muestra el menú, el portapapeles o los diseños; vacío: cerrado.
     property string menuScreen: ""
     property string clipboardScreen: ""
+    property string tilesScreen: ""
     // Popup de la barra que está abierto.
     property var popup: null
     // Barras por monitor, para que los paneles les dejen pasar los clics.
@@ -20,7 +21,7 @@ Singleton {
     property double coveredAt: 0
 
     function closeAll(): void {
-        if (menuScreen !== "" || clipboardScreen !== "")
+        if (menuScreen !== "" || clipboardScreen !== "" || tilesScreen !== "")
             coveredAt = Date.now();
         const last = popup;
         popup = null;
@@ -28,6 +29,7 @@ Singleton {
             last.open = false;
         menuScreen = "";
         clipboardScreen = "";
+        tilesScreen = "";
     }
     function toggleMenu(screen: string): void {
         const next = menuScreen === screen ? "" : screen;
@@ -38,6 +40,11 @@ Singleton {
         const next = clipboardScreen === screen ? "" : screen;
         closeAll();
         clipboardScreen = next;
+    }
+    function toggleTiles(screen: string): void {
+        const next = tilesScreen === screen ? "" : screen;
+        closeAll();
+        tilesScreen = next;
     }
     // Indica si conviene esperar a que se libere el teclado antes de mostrarlo.
     function popupOpened(item: var): bool {

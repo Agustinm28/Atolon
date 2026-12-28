@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import org.kde.coreaddons as KCore
+import qs.config
 
 // Acciones del escritorio que dependen de Plasma.
 Singleton {
@@ -34,6 +35,10 @@ Singleton {
     // La segunda vez, las ventanas vuelven a su lugar.
     function toggleDesktop(): void {
         call("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component.invokeShortcut", ["Show Desktop"]);
+    }
+    // `zone`: [x, y, ancho, alto] en fracciones de la pantalla.
+    function tile(window: string, zone: var): void {
+        Quickshell.execDetached(["python3", Quickshell.shellPath("platform/kde/tile.py"), window].concat(zone.concat([Config.tiles.gap]).map(String)));
     }
     function openFile(path: string): void { run(["xdg-open", path]); }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }

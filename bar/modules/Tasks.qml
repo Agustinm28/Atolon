@@ -28,7 +28,7 @@ ListView {
 
     // Ventana o grupo que muestra sus miniaturas, uno a la vez.
     property var previewed: null
-    readonly property bool busy: ShellState.popup !== null || ShellState.menuScreen !== "" || ShellState.clipboardScreen !== ""
+    readonly property bool busy: ShellState.popup !== null || ShellState.menuScreen !== "" || ShellState.clipboardScreen !== "" || ShellState.tilesScreen !== ""
     function closePreviews(): void {
         // KWin descarta el siguiente popup si este no se oculta antes.
         const popup = previewed?.previews;

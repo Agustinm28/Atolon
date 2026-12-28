@@ -17,7 +17,7 @@ Item {
         page = index;
         scroll.contentY = 0;
     }
-    readonly property var views: ({ appearance, bar, modules, menu, quick, notifications, session, look, sound, displays, network, bluetooth, power })
+    readonly property var views: ({ appearance, bar, modules, menu, quick, notifications, windows, session, look, sound, displays, network, bluetooth, power })
     readonly property var pages: SettingsPages.list.map(p => Object.assign({ view: views[p.id], footer: p.id === "displays" ? displaysFooter : null }, p))
 
     Component { id: appearance; AppearancePage {} }
@@ -26,6 +26,7 @@ Item {
     Component { id: menu; MenuPage {} }
     Component { id: quick; QuickPage {} }
     Component { id: notifications; NotificationsPage {} }
+    Component { id: windows; WindowsPage {} }
     Component { id: session; SessionPage {} }
     Component { id: look; SystemLookPage {} }
     Component { id: sound; SoundPage {} }

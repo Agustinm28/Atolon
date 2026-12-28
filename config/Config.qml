@@ -27,6 +27,7 @@ Singleton {
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
     property alias scroll: adapter.scroll
+    property alias tiles: adapter.tiles
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -136,6 +137,13 @@ Singleton {
                 property string view: "grid"
                 // Ids de apps o carpetas: { "name": "Juegos", "apps": ["steam"] }
                 property var pinned: ["org.kde.konsole", "org.kde.dolphin", "systemsettings", "org.kde.discover"]
+            }
+
+            property JsonObject tiles: JsonObject {
+                // Diseños de TileLayouts que no se muestran.
+                property list<string> hidden: []
+                // Píxeles entre las ventanas acomodadas y con los bordes.
+                property int gap: 0
             }
 
             property JsonObject tray: JsonObject {

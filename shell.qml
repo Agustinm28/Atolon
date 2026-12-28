@@ -12,6 +12,7 @@ import qs.notifications
 import qs.osd
 import qs.platform.kde
 import qs.services
+import qs.tiles
 
 ShellRoot {
     // Carga el catálogo al iniciar para que el menú abra completo.
@@ -22,6 +23,7 @@ ShellRoot {
         ClipboardHistory.model;
         SystemColors.follow();
         SystemLook.follow();
+        Session.updateKeys();
     }
 
     Variants {
@@ -37,6 +39,11 @@ ShellRoot {
     LazyLoader {
         active: ShellState.clipboardScreen !== ""
         ClipboardPanel { screen: Quickshell.screens.find(s => s.name === ShellState.clipboardScreen) ?? Quickshell.screens[0] }
+    }
+
+    LazyLoader {
+        active: ShellState.tilesScreen !== ""
+        TilePicker { screen: Quickshell.screens.find(s => s.name === ShellState.tilesScreen) ?? Quickshell.screens[0] }
     }
 
     // Da tiempo a guardar la configuración y a responder el comando.
@@ -76,6 +83,11 @@ ShellRoot {
 
         function clipboard(): void {
             Desktop.withActiveOutput(name => ShellState.toggleClipboard(name));
+        }
+
+        // Diseños para acomodar la ventana activa.
+        function tiles(): void {
+            Desktop.withActiveOutput(name => ShellState.toggleTiles(name));
         }
 
         // Reemplaza las notificaciones de Plasma o se las devuelve.

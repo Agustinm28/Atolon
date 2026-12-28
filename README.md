@@ -74,7 +74,7 @@ Usan los mismos servicios que Plasma, así que los cambios valen para todo el si
 
 ### Reemplazar el panel de Plasma
 
-En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta y Meta+V, las notificaciones, el historial del portapapeles y el progreso de copias. «Volver a Plasma» deja los paneles como estaban. El fondo, los widgets del escritorio y las ventanas no se tocan.
+En Configuración → Inicio y Plasma, «Usar Atolon» guarda y quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta, Meta+V y Meta+Z, las notificaciones, el historial del portapapeles y el progreso de copias. «Volver a Plasma» deja los paneles como estaban. El fondo, los widgets del escritorio y las ventanas no se tocan.
 
 También se puede hacer desde una terminal, incluso si la barra no abre:
 
@@ -100,6 +100,10 @@ Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las a
 - También resuelve cuentas (`15% de 240`, `sqrt(16)`) y conversiones (`5 km a mi`, `20 usd a eur`); Enter copia el resultado. Para las monedas, Plasma descarga la cotización.
 - Arrastrar una app fijada entre otras la reordena; soltarla sobre otra crea una carpeta. Las carpetas se abren flotando sobre el menú: adentro se edita el nombre y se reordenan las apps arrastrando; soltar una afuera la saca.
 - El clic derecho permite fijar apps al menú o a la barra, y sacarlas de una carpeta.
+
+### Acomodar ventanas
+
+Meta+Z muestra los diseños (mitades, tercios, cuartos…) para la ventana activa. Se elige una zona con un clic o con las flechas y Enter; Esc cancela. En un monitor vertical, las zonas van una sobre otra. También se abre con `atolon tiles`. En Configuración → Ventanas se cambia o se quita el atajo, se eligen los diseños y se agrega una separación entre las ventanas.
 
 ### Bandeja
 
@@ -227,6 +231,7 @@ La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto
 - `settings.qml`, `settings/`: la ventana de configuración
 - `osd/`: el indicador de volumen en pantalla
 - `clipboard/`: el historial del portapapeles
+- `tiles/`: el selector de diseños de ventanas
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)
 

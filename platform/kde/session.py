@@ -2,6 +2,7 @@
 """Integra Atolon con la sesión de Plasma.
 
 Uso: session.py status | replace | restore | autostart on|off | meta on|off
+                | tiles on [TECLA NOMBRE] | tiles off | owner TECLA
                 | register | unregister
 
 replace quita los paneles de Plasma, los guarda y deja a Atolon en su lugar;
@@ -41,6 +42,7 @@ PANEL_PLUGINS = {"org.kde.panel", "org.kde.plasma.private.systemtray"}
 SHORTCUTS = [
     ("menu", 0x01000022, "Meta", "Menú de Atolon"),
     ("clipboard", 0x10000056, "Meta+V", "Portapapeles de Atolon"),
+    ("tiles", 0x1000005A, "Meta+Z", "Acomodar ventanas con Atolon"),
 ]
 
 
@@ -167,23 +169,48 @@ def get_keys(action):
     return [k[0] for k in accel("shortcutKeys", "as", len(action), *action)[0]]
 
 
-def meta(on):
+def shortcuts():
+    """Las teclas en uso: la de las ventanas se puede elegir."""
+    current = read_json(STATE, {})
+    chosen = current.get("tilesKey"), current.get("tilesKeys")
+    return [(name, *chosen, title) if name == "tiles" and all(chosen) else (name, key, text, title)
+            for name, key, text, title in SHORTCUTS]
+
+
+def owners(key):
+    """Acciones que tienen esa tecla: [acción, su nombre, componente, su nombre, …]."""
+    return accel("globalShortcutsByKey", "(ai)(i)", 4, key, 0, 0, 0, 0)[0]
+
+
+def assign(names, on):
+    """Toma o devuelve las teclas de esas funciones."""
+    current = read_json(STATE, {})
     # Quién tenía cada tecla, para devolvérsela.
-    previous = read_json(STATE, {}).get("metaWas", [])
-    entries = [APPS / f"atolon-{name}.desktop" for name, *_ in SHORTCUTS]
+    previous = current.get("metaWas", [])
+    chosen = [(APPS / f"atolon-{name}.desktop", key, text, title) for name, key, text, title in shortcuts() if name in names]
     if not on:
-        for entry, (name, key, text, title) in zip(entries, SHORTCUTS):
+        for entry, key, text, title in chosen:
             accel("doRegister", "as", 4, entry.name, "_launch", title, title)
             set_keys([entry.name, "_launch", title, title], [])
             accel("unregister", "ss", entry.name, "_launch")
             entry.unlink(missing_ok=True)
         run("kbuildsycoca6", check=False)
+        # Las que Atolon sigue usando no se devuelven todavía.
+        held = [sequence([key]) for name, key, *_ in shortcuts()
+                if name not in names and current.get("tiles" if name == "tiles" else "meta")]
+        released = [sequence([key]) for _, key, *_ in chosen]
+        rest = []
         for old in previous:
-            set_keys(old["action"], old["keys"])
-        state(meta=False, metaWas=[])
+            keys = [sequence(k) for k in old["keys"]]
+            if any(k in released for k in keys):
+                set_keys(old["action"], [k for k in keys if k not in held])
+            if any(k in held for k in keys):
+                rest.append(old)
+        state(metaWas=rest)
         return
 
-    for entry, (name, key, text, title) in zip(entries, SHORTCUTS):
+    for entry, key, text, title in chosen:
+        name = entry.stem.removeprefix("atolon-")
         write(entry, f"""[Desktop Entry]
 Type=Application
 Name={title}
@@ -192,7 +219,7 @@ Icon={ROOT}/assets/atolon.svg
 NoDisplay=true
 X-KDE-Shortcuts={text}
 """)
-        for found in accel("globalShortcutsByKey", "(ai)(i)", 4, key, 0, 0, 0, 0)[0]:
+        for found in owners(key):
             # [acción, texto, componente, texto, contexto, texto, teclas, por defecto]
             action = [found[2], found[0], found[3], found[1]]
             if action[0] == entry.name:
@@ -203,7 +230,7 @@ X-KDE-Shortcuts={text}
             set_keys(action, [k for k in keys if sequence(k) != sequence([key])])
     state(metaWas=previous)
     run("kbuildsycoca6", check=False)
-    for entry, (name, key, text, title) in zip(entries, SHORTCUTS):
+    for entry, key, text, title in chosen:
         ours = [entry.name, "_launch", title, title]
         # KDE registra los accesos nuevos un momento después de crearlos.
         for _ in range(10):
@@ -214,7 +241,31 @@ X-KDE-Shortcuts={text}
                 break
         else:
             raise Failure(f"No se pudo asignar: {text}")
-    state(meta=True)
+
+
+def meta(on):
+    """Meta y Meta+V."""
+    assign(["menu", "clipboard"], on)
+    state(meta=on)
+
+
+def tiles(on, key=None, keys=None):
+    """Diseños de ventanas: Meta+Z u otra combinación."""
+    if key and state().get("tiles"):
+        # Devuelve la anterior antes de tomar la nueva.
+        assign(["tiles"], False)
+    if key:
+        state(tiles=False, tilesKey=key, tilesKeys=keys)
+    assign(["tiles"], on)
+    state(tiles=on)
+
+
+def owner(key):
+    for found in owners(key):
+        if found[2] == "atolon-tiles.desktop":
+            continue
+        return "atolon" if found[2].startswith("atolon-") else f"{found[1]} ({found[3]})"
+    return ""
 
 
 # --- Inicio con la sesión ---------------------------------------------------
@@ -288,6 +339,8 @@ def unregister():
             autostart(False)
         if state()["meta"]:
             meta(False)
+        if state().get("tiles"):
+            tiles(False)
     if read_json(STORE / "colors.json", {}).get("active"):
         run(sys.executable, str(ROOT / "platform/kde/colors.py"), "off")
     if any(read_json(STORE / "look.json", {}).get(part) for part in ("fonts", "icons", "shape", "header", "opacity")):
@@ -344,11 +397,13 @@ def replace():
     try:
         autostart(True)
         meta(True)
+        tiles(True)
         start_atolon()
     except Exception:
         # Deshace lo hecho hasta acá: el escritorio queda como estaba.
         notifications(was)
-        for undo in ((lambda: meta(False)) if not before["meta"] else None,
+        for undo in ((lambda: tiles(False)) if not before.get("tiles") else None,
+                     (lambda: meta(False)) if not before["meta"] else None,
                      (lambda: autostart(False)) if not before["autostart"] else None):
             try:
                 undo and undo()
@@ -405,6 +460,7 @@ def restore():
         PORTALS.unlink(missing_ok=True)
     autostart(False)
     meta(False)
+    tiles(False)
 
 
 def main(args):
@@ -414,8 +470,14 @@ def main(args):
     actions = {("replace",): replace, ("restore",): restore,
                ("register",): register, ("unregister",): unregister,
                ("autostart", "on"): lambda: autostart(True), ("autostart", "off"): lambda: autostart(False),
-               ("meta", "on"): lambda: meta(True), ("meta", "off"): lambda: meta(False)}
+               ("meta", "on"): lambda: meta(True), ("meta", "off"): lambda: meta(False),
+               ("tiles", "on"): lambda: tiles(True), ("tiles", "off"): lambda: tiles(False)}
+    if len(args) == 2 and args[0] == "owner" and args[1].isdigit():
+        print(owner(int(args[1])))
+        return 0
     action = actions.get(tuple(args))
+    if len(args) == 4 and args[:2] == ["tiles", "on"] and args[2].isdigit() and args[3].isprintable():
+        action = lambda: tiles(True, int(args[2]), args[3])
     if not action:
         print(__doc__, file=sys.stderr)
         return 2

@@ -102,6 +102,7 @@ Singleton {
         QtObject {
             required property var model
             readonly property string app: root.key(model.AppId ?? "")
+            readonly property string id: String(model.WinIdList?.[0] ?? "")
             readonly property string title: model.display ?? ""
             readonly property bool active: model.IsActive === true
             onActiveChanged: root.seen = Object.assign({}, root.seen, { [app]: new Date() })

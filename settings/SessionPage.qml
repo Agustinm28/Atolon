@@ -19,7 +19,7 @@ Column {
                 : root.confirming && Session.replaced ? I18n.tr("Vuelven los paneles de Plasma como estaban, y Atolon se cierra y deja de iniciar con la sesión.")
                 : root.confirming ? I18n.tr("Se guardan y quitan los paneles de Plasma. El fondo parpadea unos segundos; tus ventanas siguen abiertas.")
                 : Session.replaced ? I18n.tr("Los paneles de Plasma están guardados y se pueden recuperar.")
-                : I18n.tr("Quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta y Meta+V, las notificaciones y el portapapeles.")
+                : I18n.tr("Quita los paneles de Plasma, inicia Atolon con la sesión y le pasa las teclas Meta, Meta+V y Meta+Z, las notificaciones y el portapapeles.")
             Row {
                 spacing: 8
                 Pressable {
