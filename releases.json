@@ -1,5 +1,18 @@
 [
     {
+        "version": "2026.28.12.3",
+        "es": [
+            "Atolon también en alemán, francés, italiano, portugués de Brasil y ruso",
+            "Una línea al final de la barra muestra el escritorio; se puede apagar en la configuración",
+            "La barra queda a la vista al mostrar el escritorio"
+        ],
+        "en": [
+            "Atolon is also available in German, French, Italian, Brazilian Portuguese and Russian",
+            "A line at the end of the taskbar shows the desktop; it can be turned off in the settings",
+            "The taskbar stays visible when showing the desktop"
+        ]
+    },
+    {
         "version": "2026.28.12.2",
         "es": [
             "Suspender, reiniciar y apagar piden confirmación en el inicio de sesión",
