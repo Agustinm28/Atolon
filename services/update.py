@@ -41,11 +41,14 @@ class Failure(Exception):
 
 
 def order(version):
-    """2026.28.12.1 es año.día.mes.número: se compara por fecha."""
+    """2026.12.29.1 es año.mes.día.número. Las tres primeras, del 28 de diciembre de
+    2026, tenían el día antes que el mes: 2026.28.12.1."""
     found = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})\.(\d{1,4})", str(version))
     if not found:
         raise Failure("La lista de versiones no es válida")
-    year, day, month, number = map(int, found.groups())
+    year, month, day, number = map(int, found.groups())
+    if month > 12:
+        month, day = day, month
     return year, month, day, number
 
 
