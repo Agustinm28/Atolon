@@ -127,6 +127,8 @@ Singleton {
                 property int width: 720
                 property int height: 740
                 property int columns: 7
+                // Filas de apps agregadas recientemente, hasta 3; 0 oculta la sección.
+                property int recentRows: 1
                 // "grid" o "list"
                 property string view: "grid"
                 // Ids de apps o carpetas: { "name": "Juegos", "apps": ["steam"] }

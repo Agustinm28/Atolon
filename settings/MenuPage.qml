@@ -33,6 +33,13 @@ Column {
             value: Config.menu.columns
             onChanged: v => Config.menu.columns = v
         }
+        NumberOption {
+            title: I18n.tr("Filas de agregadas recientemente")
+            from: 0; to: 3
+            zero: I18n.tr("Oculta")
+            value: Config.menu.recentRows
+            onChanged: v => Config.menu.recentRows = v
+        }
         Option {
             title: I18n.tr("Lista de todas las apps")
             Choice {

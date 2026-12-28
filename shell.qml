@@ -18,6 +18,7 @@ ShellRoot {
     // El portapapeles tiene que registrar desde el principio, no al abrirlo.
     Component.onCompleted: {
         Apps.list;
+        RecentApps.list;
         ClipboardHistory.model;
         SystemColors.follow();
         SystemLook.follow();

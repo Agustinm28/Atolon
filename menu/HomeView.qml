@@ -3,7 +3,7 @@ import qs.components
 import qs.config
 import qs.services
 
-// Fijados y, debajo, todas las apps agrupadas por letra. Es una única lista
+// Fijados, últimas instaladas y, debajo, todas las apps agrupadas por letra. Es una única lista
 // para que solo se creen las filas visibles.
 ListView {
     id: root
@@ -48,6 +48,35 @@ ListView {
             onOpenFolder: (index, item) => root.openFolder(index, item)
             onLaunch: entry => root.launch(entry)
             onMenuRequested: (entry, item, x, y) => root.menuRequested(entry, item, x, y)
+        }
+        Label {
+            visible: recent.count > 0
+            text: I18n.tr("Agregadas recientemente")
+            font.weight: Font.DemiBold
+            font.pixelSize: Theme.fontSize + 1
+            leftPadding: 10
+            topPadding: Pins.shown.length > 0 ? 12 : 0
+            bottomPadding: 6
+        }
+        Grid {
+            columns: root.columns
+            Repeater {
+                id: recent
+                model: RecentApps.list.slice(0, root.columns * Math.max(0, Math.min(3, Config.menu.recentRows)))
+                AppTile {
+                    id: recentTile
+                    required property var modelData
+                    width: root.cellWidth
+                    height: 92
+                    entry: modelData
+                    onClicked: event => {
+                        if (event.button === Qt.RightButton)
+                            root.menuRequested(entry, recentTile, event.x, event.y);
+                        else
+                            root.launch(entry);
+                    }
+                }
+            }
         }
         Item {
             width: parent.width
