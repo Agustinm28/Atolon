@@ -17,21 +17,8 @@ Item {
         page = index;
         scroll.contentY = 0;
     }
-    readonly property var pages: [
-        { title: I18n.tr("Apariencia"), icon: "palette", view: appearance },
-        { id: "bar", title: I18n.tr("Barra"), icon: "dock_to_bottom", view: bar },
-        { title: I18n.tr("Módulos"), icon: "widgets", view: modules },
-        { id: "menu", title: I18n.tr("Menú y paneles"), icon: "apps", view: menu },
-        { title: I18n.tr("Controles rápidos"), icon: "tune", view: quick },
-        { title: I18n.tr("Notificaciones"), icon: "notifications", view: notifications },
-        { title: I18n.tr("Inicio y Plasma"), icon: "rocket_launch", view: session },
-        { id: "look", title: I18n.tr("Aspecto del sistema"), icon: "format_paint", view: look, group: I18n.tr("Sistema") },
-        { id: "sound", title: I18n.tr("Sonido"), icon: "volume_up", view: sound },
-        { id: "displays", title: I18n.tr("Pantallas"), icon: "monitor", view: displays, footer: displaysFooter },
-        { id: "network", title: I18n.tr("Red"), icon: "lan", view: network },
-        { id: "bluetooth", title: "Bluetooth", icon: "bluetooth", view: bluetooth },
-        { id: "power", title: I18n.tr("Energía"), icon: "bolt", view: power }
-    ]
+    readonly property var views: ({ appearance, bar, modules, menu, quick, notifications, session, look, sound, displays, network, bluetooth, power })
+    readonly property var pages: SettingsPages.list.map(p => Object.assign({ view: views[p.id], footer: p.id === "displays" ? displaysFooter : null }, p))
 
     Component { id: appearance; AppearancePage {} }
     Component { id: bar; BarPage {} }

@@ -114,7 +114,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     x: input.x
                     visible: input.text === ""
-                    text: I18n.tr("Buscar aplicaciones")
+                    text: I18n.tr("Buscar apps, ajustes y archivos")
                     color: Theme.textMuted
                     font.pixelSize: input.font.pixelSize
                 }
@@ -184,6 +184,7 @@ Scope {
                     sourceComponent: ResultsView {
                         query: panel.query
                         onLaunch: entry => root.launch(entry)
+                        onClose: root.close()
                         onSearchEverywhere: {
                             Desktop.searchEverywhere(panel.query);
                             root.close();

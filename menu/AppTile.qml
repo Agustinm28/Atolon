@@ -11,6 +11,8 @@ Pressable {
     property var folderApps: []
     property string title: entry ? entry.name : ""
     property bool row: false
+    // Espacio reservado a la derecha de una fila.
+    property real trailing: 0
     property bool selected: false
     // Contenido que se mueve al arrastrar.
     readonly property alias body: body
@@ -65,7 +67,7 @@ Pressable {
         Label {
             x: root.row ? 50 : 4
             y: root.row ? (parent.height - height) / 2 : 56
-            width: parent.width - x - 4
+            width: parent.width - x - 4 - root.trailing
             text: root.title
             horizontalAlignment: root.row ? Text.AlignLeft : Text.AlignHCenter
             wrapMode: root.row ? Text.NoWrap : Text.Wrap

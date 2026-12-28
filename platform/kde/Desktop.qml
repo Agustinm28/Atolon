@@ -35,6 +35,7 @@ Singleton {
     function toggleDesktop(): void {
         call("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component.invokeShortcut", ["Show Desktop"]);
     }
+    function openFile(path: string): void { run(["xdg-open", path]); }
     function searchEverywhere(text: string): void { call("org.kde.krunner", "/App", "query", [text]); }
 
     // Al reiniciarse, Plasma cede las notificaciones si Atolon ya las espera, y
