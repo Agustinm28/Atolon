@@ -34,7 +34,7 @@ ShellRoot {
     }
 
     PopupStack {}
-    VolumeOsd {}
+    Osd {}
 
     LazyLoader {
         active: ShellState.clipboardScreen !== ""

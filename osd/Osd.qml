@@ -6,12 +6,15 @@ import qs.config
 import qs.platform.kde
 import qs.services
 
-// Indicador de volumen que aparece al usar las teclas o la rueda sobre la barra.
+// Indicador de volumen y de brillo. Aparece al usar sus teclas y, el de volumen,
+// también con la rueda sobre la barra.
 // La ventana solo existe mientras se muestra y no recibe el puntero.
 Scope {
     id: root
 
-    property bool microphone: false
+    // "volume", "microphone" o "brightness"
+    property string kind: "volume"
+    readonly property bool microphone: kind === "microphone"
     property bool shown: false
     // Mantiene la ventana hasta que termina la animación de salida.
     property bool lingering: false
@@ -21,11 +24,40 @@ Scope {
     readonly property bool muted: node?.audio?.muted ?? false
     readonly property real volume: node?.audio?.volume ?? 0
 
-    function show(input: bool): void {
-        if (!Config.osd.enabled)
+    // Monitores con brillo ajustable, cada uno con la pantalla que le corresponde.
+    Instantiator {
+        id: lights
+        model: Config.osd.brightness ? System.displays : null
+        delegate: QtObject {
+            required property string label
+            required property int brightness
+            required property int maxBrightness
+            readonly property real level: maxBrightness > 0 ? brightness / maxBrightness : 0
+        }
+        onObjectAdded: root.collect()
+        onObjectRemoved: Qt.callLater(root.collect)
+    }
+    property var displays: []
+    function collect(): void {
+        displays = Array.from({ length: lights.count }, (_, i) => lights.objectAt(i)).filter(d => d);
+    }
+    // El nombre de Plasma incluye el modelo; el de una pantalla integrada, no.
+    function lightOf(screen: var): var {
+        const named = (s, d) => Boolean(s.model) && d.label.includes(s.model);
+        return displays.find(d => named(screen, d))
+            ?? (/^(eDP|LVDS|DSI)/.test(screen.name) ? displays.find(d => !Quickshell.screens.some(s => named(s, d))) : null) ?? null;
+    }
+    // En todos los monitores, salvo en los que no tienen brillo ajustable.
+    readonly property var everywhere: {
+        const own = kind === "brightness" ? Quickshell.screens.filter(s => lightOf(s)) : [];
+        return own.length > 0 ? own : Quickshell.screens;
+    }
+
+    function show(what: string): void {
+        if (what === "brightness" ? !Config.osd.brightness || displays.length === 0 : !Config.osd.enabled)
             return;
-        microphone = input;
-        if (!node?.audio)
+        kind = what;
+        if (what !== "brightness" && !node?.audio)
             return;
         hideTimer.restart();
         if (Config.osd.allScreens || Quickshell.screens.length < 2) {
@@ -43,10 +75,11 @@ Scope {
         shown = true;
     }
 
-    VolumeKeys { onPressed: microphone => root.show(microphone) }
+    VolumeKeys { onPressed: microphone => root.show(microphone ? "microphone" : "volume") }
+    BrightnessKeys { onPressed: root.show("brightness") }
     Connections {
         target: Audio
-        function onAdjusted() { root.show(false); }
+        function onAdjusted() { root.show("volume"); }
     }
     Timer {
         id: hideTimer
@@ -63,7 +96,7 @@ Scope {
     }
 
     Variants {
-        model: !root.lingering ? [] : Config.osd.allScreens ? Quickshell.screens
+        model: !root.lingering ? [] : Config.osd.allScreens ? root.everywhere
             : [Quickshell.screens.find(s => s.name === root.activeScreen) ?? Quickshell.screens[0]]
 
         PanelWindow {
@@ -74,6 +107,9 @@ Scope {
             readonly property int barSpace: Config.bar.position !== "bottom" ? 36
                 : BarMetrics.thickness + (Config.bar.mode === "full" ? 0 : Config.bar.margin)
             property bool entered: false
+            readonly property var light: root.kind === "brightness" ? root.lightOf(modelData) ?? root.displays[0] ?? null : null
+            readonly property real level: light ? light.level : root.volume
+            readonly property bool muted: !light && root.muted
             readonly property bool visibleNow: entered && root.shown
             Component.onCompleted: entered = true
 
@@ -108,8 +144,9 @@ Scope {
                     id: icon
                     x: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.microphone ? (root.muted ? "mic_off" : "mic") : Audio.icon(root.volume, root.muted)
-                    color: root.muted ? Theme.textMuted : Theme.text
+                    text: window.light ? (window.level < 0.34 ? "brightness_5" : window.level < 0.67 ? "brightness_6" : "brightness_7")
+                        : root.microphone ? (root.muted ? "mic_off" : "mic") : Audio.icon(root.volume, root.muted)
+                    color: window.muted ? Theme.textMuted : Theme.text
                 }
                 Rectangle {
                     x: 48
@@ -120,10 +157,10 @@ Scope {
                     color: Theme.surfaceHover
 
                     Rectangle {
-                        width: parent.width * Math.max(0, Math.min(1, root.volume))
+                        width: parent.width * Math.max(0, Math.min(1, window.level))
                         height: parent.height
                         radius: 3
-                        color: root.muted ? Theme.textMuted : Theme.accent
+                        color: window.muted ? Theme.textMuted : Theme.accent
                         Behavior on width { NumberAnimation { duration: Theme.animation / 2; easing.type: Easing.OutCubic } }
                     }
                 }
@@ -133,8 +170,8 @@ Scope {
                     width: 40
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
-                    text: Math.round(root.volume * 100) + I18n.tr(" %")
-                    color: root.muted ? Theme.textMuted : Theme.text
+                    text: Math.round(window.level * 100) + I18n.tr(" %")
+                    color: window.muted ? Theme.textMuted : Theme.text
                     font.pixelSize: Theme.fontSize + 1
                     font.weight: Font.DemiBold
                 }

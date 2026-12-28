@@ -103,5 +103,15 @@ Column {
 
     VrrExclusions { visible: Displays.saved.some(o => o.enabled && o.vrr !== undefined) }
 
+    Group {
+        title: I18n.tr("Teclas de brillo")
+        SwitchOption {
+            title: I18n.tr("Indicador en pantalla")
+            note: I18n.tr("Muestra el brillo al usar las teclas")
+            checked: Config.osd.brightness
+            onToggled: v => Config.osd.brightness = v
+        }
+    }
+
     ActionButton { text: I18n.tr("Más opciones de pantalla"); onClicked: Desktop.openSettings("kcm_kscreen") }
 }

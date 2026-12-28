@@ -174,6 +174,8 @@ Singleton {
             property JsonObject osd: JsonObject {
                 // Indicador al usar las teclas de volumen.
                 property bool enabled: true
+                // Lo mismo con las de brillo.
+                property bool brightness: true
                 // En todos los monitores o solo en el activo.
                 property bool allScreens: true
             }

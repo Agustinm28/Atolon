@@ -115,9 +115,9 @@ Los íconos de red y volumen abren el panel: Wi-Fi, Bluetooth, modo avión, luz 
 
 La luz nocturna queda encendida de forma permanente al activarla desde el panel. Si ya hay un horario configurado en Plasma, el botón solo lo suspende y lo reanuda.
 
-### Indicador de volumen
+### Indicador de volumen y brillo
 
-Aparece sobre la barra al usar las teclas de volumen o del micrófono, y con la rueda sobre los íconos de red y volumen. Es independiente del de Plasma: si ves los dos, apagá el suyo con `kwriteconfig6 --file plasmarc --group OSD --key Enabled false` y reiniciá Plasma.
+Aparece sobre la barra al usar las teclas de volumen o del micrófono, y con la rueda sobre los íconos de red y volumen. Con las teclas de brillo aparece en los monitores que permiten ajustarlo, cada uno con su valor. Es independiente del de Plasma: si ves los dos, apagá el suyo con `kwriteconfig6 --file plasmarc --group OSD --key Enabled false` y reiniciá Plasma.
 
 ### Calendario y notificaciones
 
@@ -167,7 +167,8 @@ atolon clipboard
 | `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
 | `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
-| `osd.enabled`, `osd.allScreens` | Indicador de volumen al usar las teclas, en todos los monitores o solo en el activo |
+| `osd.enabled`, `osd.allScreens` | Indicador al usar las teclas de volumen, y si aparece en todos los monitores o solo en el activo |
+| `osd.brightness` | Indicador al usar las teclas de brillo |
 | `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
 | `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema |
 | `accent` | Reemplaza el color de acento del tema |
@@ -229,7 +230,7 @@ La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto
 - `calendar/`: el panel del reloj
 - `notifications/`: avisos en pantalla y tarjetas
 - `settings.qml`, `settings/`: la ventana de configuración
-- `osd/`: el indicador de volumen en pantalla
+- `osd/`: el indicador de volumen y brillo en pantalla
 - `clipboard/`: el historial del portapapeles
 - `tiles/`: el selector de diseños de ventanas
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
