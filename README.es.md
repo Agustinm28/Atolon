@@ -89,7 +89,7 @@ Las versiones se numeran `año.día.mes.N`, y N vuelve a 1 cada día: `2026.28.1
 
 «Actualizar» instala la versión nueva y reinicia la barra. Guarda la anterior en `~/.local/share/atolon.previous`: si la nueva no arranca, vuelve sola. Un paquete o una copia que corre desde el repositorio solo reciben el aviso.
 
-Para publicar una versión, `packaging/release.py` calcula el número, anota las novedades en `releases.json` y muestra los comandos que faltan.
+Para publicar una versión, `packaging/release.py` calcula el número y anota las novedades en `releases.json`. Al subir ese cambio a `main`, GitHub Actions lo comprueba, crea la etiqueta y publica el Release, que es donde busca Atolon.
 
 ### Reemplazar el panel de Plasma
 

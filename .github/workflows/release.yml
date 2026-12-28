@@ -1,0 +1,47 @@
+# Publica una versión cuando llega a main una nueva en releases.json.
+# La prepara packaging/release.py; acá se comprueba, se etiqueta y se crea el Release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [releases.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the project
+        run: |
+          version=$(python3 packaging/release.py --check)
+          echo "version=$version" >> "$GITHUB_ENV"
+          python3 -m json.tool i18n/en.json > /dev/null
+          python3 -m compileall -q platform services packaging
+          sh -n install.sh
+          sh -n bin/atolon
+          ./install.sh --stage "$RUNNER_TEMP/atolon"
+          test -f "$RUNNER_TEMP/atolon/shell.qml"
+
+      # Corregir las novedades de una versión ya publicada no la vuelve a publicar.
+      - name: Publish the release
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$version" > /dev/null; then
+            echo "$version is already published"
+            exit 0
+          fi
+          python3 packaging/release.py --notes > "$RUNNER_TEMP/notes.md"
+          # Atolon lee releases.json del último Release: solo ve lo que terminó de publicarse.
+          gh release create "$version" releases.json --target "$GITHUB_SHA" --title "Atolon $version" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest

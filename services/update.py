@@ -31,7 +31,7 @@ PREVIOUS = TARGET.with_name("atolon.previous")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "atolon/update.json"
 UNIT = "atolon.service"
 # Las variables son para las pruebas.
-LIST = os.environ.get("ATOLON_RELEASES") or "https://raw.githubusercontent.com/Agustinm28/Atolon/main/releases.json"
+LIST = os.environ.get("ATOLON_RELEASES") or "https://github.com/Agustinm28/Atolon/releases/latest/download/releases.json"
 ARCHIVE = os.environ.get("ATOLON_ARCHIVE") or "https://codeload.github.com/Agustinm28/Atolon/tar.gz/refs/tags/{}"
 DAY = 24 * 3600
 

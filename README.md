@@ -102,6 +102,8 @@ The [Spanish README](README.es.md) goes into more detail: every configuration ke
 
 The code is written in Spanish: comments, and also the interface texts, which are the keys of `i18n/en.json`. To run the repository without installing it, use `bin/atolon`; it reloads when a file changes.
 
+To publish a version, `packaging/release.py` works out the number and adds the notes to `releases.json`. When that change reaches `main`, GitHub Actions checks it, creates the tag and publishes the release.
+
 ## License
 
 [GPL-3.0](LICENSE). The symbols come from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
