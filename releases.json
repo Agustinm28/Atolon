@@ -1,5 +1,20 @@
 [
     {
+        "version": "2026.12.28.4",
+        "es": [
+            "Una bienvenida para elegir tema, idioma y barra la primera vez",
+            "Tu diseño se puede guardar en un archivo para compartirlo, y podés usar el de otra persona",
+            "Un botón en Actualizaciones para informar problemas, con las versiones ya escritas",
+            "Las versiones ahora se numeran año.mes.día.N"
+        ],
+        "en": [
+            "A welcome window to choose the theme, language and taskbar the first time",
+            "Your design can be saved to a file to share it, and you can use someone else's",
+            "A button in Updates to report problems, with the versions already filled in",
+            "Versions are now numbered year.month.day.N"
+        ]
+    },
+    {
         "version": "2026.28.12.3",
         "es": [
             "Atolon también en alemán, francés, italiano, portugués de Brasil y ruso",
