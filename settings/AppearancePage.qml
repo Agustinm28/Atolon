@@ -175,6 +175,8 @@ Column {
         }
     }
 
+    DesignGroup {}
+
     Group {
         Option {
             title: I18n.tr("Restablecer la apariencia")

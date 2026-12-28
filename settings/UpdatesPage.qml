@@ -90,4 +90,6 @@ Column {
             ConfirmButton { label: I18n.tr("Volver a esta"); enabled: !Updates.busy; onConfirmed: Updates.run("rollback") }
         }
     }
+
+    ReportGroup {}
 }

@@ -73,8 +73,23 @@ ShellRoot {
             Qt.quit();
         }
 
+        // La bienvenida reemplaza a las páginas hasta que se cierra.
+        property bool welcome: Quickshell.env("ATOLON_PAGE") === "welcome"
+        Loader {
+            anchors.fill: parent
+            active: window.welcome
+            sourceComponent: WelcomeView {
+                onMore: window.welcome = false
+                onFinished: {
+                    window.remember();
+                    Qt.quit();
+                }
+            }
+        }
+
         SettingsView {
             id: view
+            visible: !window.welcome
             anchors.fill: parent
             Component.onCompleted: show(Quickshell.env("ATOLON_PAGE") ?? "")
         }
@@ -85,6 +100,7 @@ ShellRoot {
 
         // Volver a mostrarla es la forma de traerla al frente.
         function open(page: string): void {
+            window.welcome = page === "welcome";
             view.show(page);
             window.remember();
             window.visible = false;

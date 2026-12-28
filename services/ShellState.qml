@@ -7,6 +7,10 @@ import Quickshell
 Singleton {
     id: root
 
+    // La bienvenida está abierta: la barra queda a la vista para ver los cambios.
+    property bool welcoming: false
+    readonly property string welcomeSocket: Quickshell.env("XDG_RUNTIME_DIR") + "/atolon-welcome.sock"
+
     // Monitor que muestra el menú, el portapapeles o los diseños; vacío: cerrado.
     property string menuScreen: ""
     property string clipboardScreen: ""

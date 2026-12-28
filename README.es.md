@@ -78,6 +78,7 @@ Claro, en tonos arena y terracota.
 **Apariencia**
 
 - **Temas propios:** un tema es un archivo JSON chico.
+- **Compartí tu diseño:** guardá tu aspecto en un archivo o usá el de otra persona.
 - **Apps y ventanas:** pueden seguir los colores, la fuente y los íconos de Atolon.
 - **Idiomas:** español, inglés, alemán, francés, italiano, portugués de Brasil y ruso. [Agregá o mejorá uno](CONTRIBUTING.md#translating).
 
@@ -161,7 +162,7 @@ Usan los mismos servicios que Plasma, así que los cambios valen para todo el si
 
 ### Actualizaciones
 
-Las versiones se numeran `año.día.mes.N`, y N vuelve a 1 cada día: `2026.28.12.2` es la segunda del 28 de diciembre de 2026. Configuración → Actualizaciones muestra la instalada y las novedades, y busca una vez por día en GitHub; se puede apagar.
+Las versiones se numeran `año.mes.día.N`, y N vuelve a 1 cada día: `2027.01.15.2` es la segunda del 15 de enero de 2027. Las tres primeras tenían el día antes que el mes. Configuración → Actualizaciones muestra la instalada y las novedades, y busca una vez por día en GitHub; se puede apagar.
 
 «Actualizar» instala la versión nueva y reinicia la barra. Guarda la anterior en `~/.local/share/atolon.previous`: si la nueva no arranca, vuelve sola. Un paquete o una copia que corre desde el repositorio solo reciben el aviso.
 

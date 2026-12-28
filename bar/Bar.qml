@@ -43,7 +43,7 @@ PanelWindow {
     // Los módulos lo incrementan mientras necesitan la barra a la vista.
     property int holds: 0
     property bool attention: false
-    readonly property bool wanted: !autohide || hover.hovered || holds > 0 || menuOpen || clipboardOpen || attention
+    readonly property bool wanted: !autohide || ShellState.welcoming || hover.hovered || holds > 0 || menuOpen || clipboardOpen || attention
     property bool revealed: true
     readonly property bool menuOpen: ShellState.menuScreen === screen.name
     // Botón del portapapeles, si está en la barra: el panel se abre sobre él.

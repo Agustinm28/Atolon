@@ -78,6 +78,7 @@ Light, in sand and terracotta tones.
 **Appearance**
 
 - **Your own themes:** a theme is a small JSON file.
+- **Share your design:** save your look to a file, or use the one from someone else.
 - **Apps and windows:** they can follow the colors, font and icons of Atolon.
 - **Languages:** English, Spanish, German, French, Italian, Brazilian Portuguese and Russian. [Add or improve one](CONTRIBUTING.md#translating).
 
@@ -115,7 +116,7 @@ On Arch you can also build a package with `makepkg -si` inside `packaging/arch`.
 
 Settings → Updates shows the installed version and what is new, and looks for new versions on GitHub once a day; you can turn that off. Nothing is installed until you press **Update**. The previous version is kept, and comes back on its own if the new one does not start.
 
-Versions are numbered `year.day.month.N`, and N starts over every day: `2026.28.12.2` is the second one of December 28, 2026.
+Versions are numbered `year.month.day.N`, and N starts over every day: `2027.01.15.2` is the second one of January 15, 2027. The first three had the day before the month.
 
 ### Removing
 

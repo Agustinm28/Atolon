@@ -49,6 +49,36 @@ ShellRoot {
         TilePicker { screen: Quickshell.screens.find(s => s.name === ShellState.tilesScreen) ?? Quickshell.screens[0] }
     }
 
+    // La bienvenida corre en otro proceso y se conecta mientras está abierta: si se
+    // cierra, como sea que termine, la conexión se corta.
+    SocketServer {
+        id: welcome
+        property int guests: 0
+        active: true
+        path: ShellState.welcomeSocket
+        onGuestsChanged: ShellState.welcoming = guests > 0
+        handler: Socket {
+            // Al cortarse sigue existiendo: cuenta mientras está conectada.
+            property bool counted: false
+            function count(here: bool): void {
+                if (here === counted)
+                    return;
+                counted = here;
+                welcome.guests += here ? 1 : -1;
+            }
+            onConnectedChanged: count(connected)
+            Component.onCompleted: count(connected)
+            Component.onDestruction: count(false)
+        }
+    }
+
+    // La bienvenida, una sola vez y con la barra ya a la vista.
+    Timer {
+        running: Config.fresh
+        interval: 1200
+        onTriggered: Desktop.openAtolonSettings("welcome")
+    }
+
     // Da tiempo a guardar la configuración y a responder el comando.
     Timer {
         id: quitTimer

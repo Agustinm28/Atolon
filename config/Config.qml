@@ -31,11 +31,20 @@ Singleton {
     property alias lock: adapter.lock
     property alias updates: adapter.updates
 
+    // No había configuración: es la primera vez que se abre.
+    property bool fresh: false
+
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
             return I18n.tr("Valores posibles: ") + allowed.join(", ");
         adapter.bar[key] = value;
         return "ok";
+    }
+
+    // Deja en el archivo todas las opciones, también las que nunca se cambiaron.
+    function save(): void {
+        file.writeAdapter();
+        file.waitForJob();
     }
 
     // Lo que se elige en Apariencia, salvo el idioma, como en una instalación nueva.
@@ -70,9 +79,10 @@ Singleton {
         onAdapterUpdated: if (!root.resetting) writeAdapter()
         onLoaded: Qt.callLater(() => { if (retired.includes(adapter.theme)) adapter.theme = adapter.theme === "reef" ? "glass" : "atolon"; })
         onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound)
+            if (error === FileViewError.FileNotFound) {
+                root.fresh = true;
                 writeAdapter();
-            else
+            } else
                 console.warn("No se pudo leer la configuración:", FileViewError.toString(error));
         }
 
