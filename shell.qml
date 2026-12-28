@@ -24,6 +24,7 @@ ShellRoot {
         SystemColors.follow();
         SystemLook.follow();
         Session.updateKeys();
+        Lock.follow();
     }
 
     Variants {

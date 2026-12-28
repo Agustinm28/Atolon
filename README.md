@@ -105,6 +105,10 @@ Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las a
 
 Meta+Z muestra los diseños (mitades, tercios, cuartos…) para la ventana activa. Se elige una zona con un clic o con las flechas y Enter; Esc cancela. En un monitor vertical, las zonas van una sobre otra. También se abre con `atolon tiles`. En Configuración → Ventanas se cambia o se quita el atajo, se eligen los diseños y se agrega una separación entre las ventanas.
 
+### Pantalla de bloqueo
+
+En Configuración → Bloqueo, «Usar la de Atolon» cambia el aspecto de la pantalla de bloqueo: fondo, reloj, usuario, música y colores del tema. Plasma sigue bloqueando la sesión y comprobando la contraseña, y si la de Atolon no carga, usa la suya. La primera vez hay que cerrar la sesión y volver a entrar; después se prende y se apaga al instante. «Vista previa» la muestra sin bloquear.
+
 ### Bandeja
 
 La flecha abre el drawer. El clic derecho sobre un ícono muestra su menú; el alfiler de arriba lo deja siempre visible en la barra. También se puede arrastrar el ícono del drawer a la barra para fijarlo, o de la barra al drawer (o a la flecha) para devolverlo; soltarlo en otro lugar no cambia nada.
@@ -169,6 +173,8 @@ atolon clipboard
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
 | `osd.enabled`, `osd.allScreens` | Indicador al usar las teclas de volumen, y si aparece en todos los monitores o solo en el activo |
 | `osd.brightness` | Indicador al usar las teclas de brillo |
+| `lock.wallpaper`, `lock.blur`, `lock.time` | Fondo (vacío, el del escritorio), desenfoque y formato de la hora (vacío, el de la barra) de la pantalla de bloqueo |
+| `lock.date`, `lock.avatar`, `lock.media`, `lock.actions` | Qué muestra la pantalla de bloqueo: fecha, foto, música, y suspender o cambiar de usuario |
 | `language` | `es`, `en` o vacío: el idioma del sistema (inglés si no hay traducción) |
 | `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema |
 | `accent` | Reemplaza el color de acento del tema |
@@ -233,6 +239,7 @@ La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto
 - `osd/`: el indicador de volumen y brillo en pantalla
 - `clipboard/`: el historial del portapapeles
 - `tiles/`: el selector de diseños de ventanas
+- `lock/`: la pantalla de bloqueo, que carga Plasma en su propio proceso
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)
 

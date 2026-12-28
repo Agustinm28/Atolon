@@ -28,6 +28,7 @@ Singleton {
     property alias osd: adapter.osd
     property alias scroll: adapter.scroll
     property alias tiles: adapter.tiles
+    property alias lock: adapter.lock
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -144,6 +145,19 @@ Singleton {
                 property list<string> hidden: []
                 // Píxeles entre las ventanas acomodadas y con los bordes.
                 property int gap: 0
+            }
+
+            property JsonObject lock: JsonObject {
+                // Imagen de fondo; vacío: la del escritorio.
+                property string wallpaper: ""
+                property bool blur: true
+                // Formato de la hora; vacío: el de la barra.
+                property string time: ""
+                property bool date: true
+                property bool avatar: true
+                property bool media: true
+                // Suspender y cambiar de usuario.
+                property bool actions: true
             }
 
             property JsonObject tray: JsonObject {
