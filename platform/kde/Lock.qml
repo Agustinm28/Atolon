@@ -28,7 +28,9 @@ Singleton {
         texts: {
             password: I18n.tr("Contraseña"), unlock: I18n.tr("Desbloquear"), failed: I18n.tr("Contraseña incorrecta"), caps: I18n.tr("Bloq Mayús activado"),
             fingerprint: I18n.tr("También podés usar tu huella"), smartcard: I18n.tr("También podés usar tu tarjeta"),
-            user: I18n.tr("Usuario"), other: I18n.tr("Otro usuario"), suspend: I18n.tr("Suspender"), switchUser: I18n.tr("Cambiar de usuario")
+            user: I18n.tr("Usuario"), other: I18n.tr("Otro usuario"), suspend: I18n.tr("Suspender"), switchUser: I18n.tr("Cambiar de usuario"),
+            cancel: I18n.tr("Cancelar"), reboot: I18n.tr("Reiniciar"), powerOff: I18n.tr("Apagar"),
+            askSuspend: I18n.tr("¿Suspender el equipo?"), askReboot: I18n.tr("¿Reiniciar el equipo?"), askPowerOff: I18n.tr("¿Apagar el equipo?")
         }
     })
 
@@ -44,6 +46,8 @@ Singleton {
 
     // Solo la barra lo mantiene al día; la configuración es otro proceso.
     property bool following: false
+    // Pasó un cambio de aspecto o de fondo.
+    signal settled
     function follow(): void {
         following = true;
         settle.restart();
@@ -52,7 +56,11 @@ Singleton {
     Timer {
         id: settle
         interval: 1500
-        onTriggered: if (root.enabled) Quickshell.execDetached(root.command(["update", root.data]))
+        onTriggered: {
+            if (root.enabled)
+                Quickshell.execDetached(root.command(["update", root.data]));
+            root.settled();
+        }
     }
     DBus.SignalWatcher {
         busType: DBus.BusType.Session

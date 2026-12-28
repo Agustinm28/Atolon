@@ -25,6 +25,7 @@ ShellRoot {
         SystemLook.follow();
         Session.updateKeys();
         Lock.follow();
+        Login.follow();
         Updates.follow();
     }
 

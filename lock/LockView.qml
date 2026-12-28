@@ -13,8 +13,10 @@ FocusScope {
     property string userImage: ""
     property bool capsLock: false
     // Botones del pie: { icon, text, run } o, si abren una lista, { icon, text, items }.
+    // Con `ask`, { title, yes }, piden confirmación antes de `run`.
     property var actions: []
     property var menu: null
+    property var asking: null
     property bool fingerprint: false
     property bool smartcard: false
     property var methods: []
@@ -48,7 +50,7 @@ FocusScope {
     focus: true
 
     function focusField(): void {
-        (askName && !nameInput.text ? nameInput : input).forceActiveFocus();
+        (asking ? question : askName && !nameInput.text ? nameInput : input).forceActiveFocus();
     }
     function clear(): void {
         pending = "";
@@ -101,6 +103,7 @@ FocusScope {
         } else {
             input.reveal = false;
             menu = null;
+            asking = null;
             auth.stopAuthenticating();
         }
     }
@@ -129,7 +132,7 @@ FocusScope {
         function onPromptChanged() { root.say(root.auth.prompt); }
         function onPromptForSecretChanged() {
             input.reveal = false;
-            input.forceActiveFocus();
+            root.focusField();
             if (root.showPrompt)
                 root.say(root.auth.promptForSecret);
         }
@@ -141,7 +144,7 @@ FocusScope {
     Timer {
         id: idle
         interval: 10000
-        onTriggered: if (root.idles) root.busy || root.menu ? restart() : root.awake = false
+        onTriggered: if (root.idles) root.busy || root.menu || root.asking ? restart() : root.awake = false
     }
     // La lista de lectores tarda en saber si hay alguno conectado.
     Timer { id: readers; interval: 2000; running: root.awake }
@@ -509,10 +512,15 @@ FocusScope {
                 icon: modelData.icon
                 text: modelData.text ?? ""
                 onClicked: {
-                    if (modelData.items)
+                    if (modelData.items) {
                         root.menu = root.menu ? null : modelData.items;
-                    else
+                    } else if (modelData.ask) {
+                        root.menu = null;
+                        question.yes = false;
+                        root.asking = modelData;
+                    } else {
                         modelData.run();
+                    }
                 }
             }
         }
@@ -555,6 +563,88 @@ FocusScope {
                             root.focusField();
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // --- Confirmación ---
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.asking !== null
+        color: "#80000000"
+        MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: question.answer(false) }
+
+        Rectangle {
+            id: question
+            // El botón elegido con el teclado. Empieza en Cancelar.
+            property bool yes: false
+            readonly property var action: root.asking
+
+            function answer(ok: bool): void {
+                const chosen = root.asking;
+                if (!chosen)
+                    return;
+                root.asking = null;
+                root.wake();
+                root.focusField();
+                if (ok)
+                    chosen.run();
+            }
+
+            anchors.centerIn: parent
+            width: 360
+            height: content.height + 48
+            radius: root.look.radius
+            color: root.look.popup
+            border.width: 1
+            border.color: root.look.border
+            Keys.onPressed: event => {
+                event.accepted = true;
+                if (event.key === Qt.Key_Escape)
+                    answer(false);
+                else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat)
+                    answer(yes);
+                else if ([Qt.Key_Left, Qt.Key_Right, Qt.Key_Tab, Qt.Key_Backtab].includes(event.key))
+                    yes = !yes;
+            }
+            MouseArea { anchors.fill: parent }
+
+            component Choice: Rectangle {
+                id: choice
+                property string text: ""
+                property bool current: false
+                signal clicked
+                width: (content.width - 10) / 2
+                height: 42
+                radius: height / 2
+                color: current ? root.look.accent : point.containsMouse ? root.look.surfaceHover : "transparent"
+                border.width: current ? 0 : 1
+                border.color: root.look.border
+                Words { anchors.centerIn: parent; text: choice.text; color: choice.current ? root.look.accentText : root.look.text; font.weight: Font.DemiBold }
+                MouseArea { id: point; anchors.fill: parent; hoverEnabled: true; onClicked: choice.clicked() }
+            }
+            Column {
+                id: content
+                x: 24
+                y: 24
+                width: parent.width - 48
+                spacing: 16
+                Glyph { width: parent.width; text: question.action?.icon ?? ""; color: root.look.accent; font.pixelSize: 34 }
+                Words {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: question.action?.ask.title ?? ""
+                    color: root.look.text
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                }
+                Row {
+                    spacing: 10
+                    Choice { text: root.texts.cancel ?? ""; current: !question.yes; onClicked: question.answer(false) }
+                    Choice { text: question.action?.ask.yes ?? ""; current: question.yes; onClicked: question.answer(true) }
                 }
             }
         }

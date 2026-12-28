@@ -14,6 +14,8 @@ Singleton {
     readonly property alias enabled: adapter.enabled
     // Lo instalado no tiene los últimos cambios de aspecto.
     readonly property alias stale: adapter.stale
+    // La pantalla de carga de Plasma muestra el fondo de Atolon.
+    readonly property alias splash: adapter.splash
     readonly property alias busy: adapter.busy
     readonly property alias error: adapter.error
     readonly property bool previewing: viewer.running
@@ -23,6 +25,14 @@ Singleton {
     }
     function set(on: bool): void {
         Quickshell.execDetached(command(on ? ["on", Lock.data] : ["off"]));
+    }
+    function setSplash(on: bool): void {
+        Quickshell.execDetached(command(on ? ["splash", Lock.data] : ["splash-off"]));
+    }
+    // La barra mantiene al día el fondo; la configuración es otro proceso.
+    property bool following: false
+    function follow(): void {
+        following = true;
     }
     function check(): void {
         settle.restart();
@@ -34,7 +44,8 @@ Singleton {
 
     Connections {
         target: Lock
-        function onDataChanged() { settle.restart(); }
+        function onDataChanged() { if (!root.following) settle.restart(); }
+        function onSettled() { if (root.enabled || root.splash) settle.restart(); }
     }
     Timer {
         id: settle
@@ -54,6 +65,7 @@ Singleton {
             property bool available: false
             property bool enabled: false
             property bool stale: false
+            property bool splash: false
             property bool busy: false
             property string error: ""
         }

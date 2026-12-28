@@ -66,6 +66,12 @@ Column {
             note: I18n.tr("Ocupa la pantalla 15 segundos y se cierra sola. No comprueba la contraseña")
             ActionButton { text: I18n.tr("Ver"); enabled: !Login.previewing; onClicked: Login.preview() }
         }
+        SwitchOption {
+            title: I18n.tr("Mostrar el fondo mientras carga el escritorio")
+            note: I18n.tr("Reemplaza la pantalla de carga de Plasma, para no esperar en negro. No pide contraseña")
+            checked: Login.splash
+            onToggled: v => Login.setSplash(v)
+        }
         Label {
             visible: Login.error !== "" && !Login.busy
             x: 16

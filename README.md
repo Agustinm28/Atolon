@@ -119,7 +119,9 @@ En Configuración → Bloqueo e inicio, «Usar la de Atolon» cambia el aspecto 
 
 ### Inicio de sesión
 
-En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo aspecto y elección de usuario y de sesión. SDDM corre fuera de tu cuenta, así que se copian ahí el fondo, la fuente y los colores: instalarlo, actualizarlo y quitarlo pide la contraseña de administrador. El tema anterior no se toca y vuelve al apagarlo. Si el de Atolon no carga, SDDM muestra su pantalla integrada.
+En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo aspecto y elección de usuario y de sesión. SDDM corre fuera de tu cuenta, así que se copian ahí el fondo, la fuente y los colores: instalarlo, actualizarlo y quitarlo pide la contraseña de administrador. El tema anterior no se toca y vuelve al apagarlo. Si el de Atolon no carga, SDDM muestra su pantalla integrada. También copia a SDDM la configuración de monitores, para que no cambien de modo al entrar; al apagarlo vuelve la que tenía.
+
+«Mostrar el fondo mientras carga el escritorio» reemplaza la pantalla de carga de Plasma por el mismo fondo.
 
 ### Bandeja
 

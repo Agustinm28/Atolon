@@ -345,6 +345,8 @@ def unregister():
         run(sys.executable, str(ROOT / "platform/kde/lock.py"), "off")
     if read_json(STORE / "login.json", {}).get("enabled"):
         run(sys.executable, str(ROOT / "platform/kde/login.py"), "off")
+    if read_json(STORE / "login.json", {}).get("splash"):
+        run(sys.executable, str(ROOT / "platform/kde/login.py"), "splash-off")
     if read_json(STORE / "colors.json", {}).get("active"):
         run(sys.executable, str(ROOT / "platform/kde/colors.py"), "off")
     if any(read_json(STORE / "look.json", {}).get(part) for part in ("fonts", "icons", "shape", "header", "opacity")):
