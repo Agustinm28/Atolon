@@ -153,6 +153,17 @@ Column {
             onToggled: v => Config.tasks.previews = v
         }
         SwitchOption {
+            title: I18n.tr("Mensajes sin leer")
+            note: I18n.tr("Un número sobre el ícono de las apps de mensajes y correo")
+            checked: Config.tasks.badges
+            onToggled: v => Config.tasks.badges = v
+        }
+        SwitchOption {
+            title: I18n.tr("Progreso de copias y descargas")
+            checked: Config.tasks.progress
+            onToggled: v => Config.tasks.progress = v
+        }
+        SwitchOption {
             title: I18n.tr("Solo las del escritorio actual")
             checked: Config.tasks.onlyCurrentDesktop
             onToggled: v => Config.tasks.onlyCurrentDesktop = v

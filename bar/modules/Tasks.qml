@@ -185,6 +185,51 @@ ListView {
             transform: Translate { x: root.bar.vertical ? 0 : task.shift; y: root.bar.vertical ? task.shift : 0 }
         }
 
+        // Sobre el ícono, y se mueve con él al arrastrarlo.
+        Item {
+            id: over
+            readonly property int count: Badges.count(task.model.AppId ?? "")
+            readonly property real progress: Badges.progress(task.model.AppId ?? "")
+            anchors.centerIn: parent
+            width: BarMetrics.icon
+            height: width
+            transform: Translate { x: root.bar.vertical ? 0 : task.shift; y: root.bar.vertical ? task.shift : 0 }
+
+            Rectangle {
+                visible: over.progress >= 0
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: -1 }
+                height: 6
+                radius: 3
+                color: Qt.rgba(Theme.popup.r, Theme.popup.g, Theme.popup.b, 1)
+                Rectangle {
+                    x: 1
+                    y: 1
+                    height: 4
+                    radius: 2
+                    width: Math.max(4, (parent.width - 2) * over.progress)
+                    color: Theme.accent
+                    Behavior on width { NumberAnimation { duration: Theme.animation } }
+                }
+            }
+            Rectangle {
+                visible: over.count > 0
+                x: parent.width - width / 2 - 3
+                y: -5
+                width: Math.max(height, number.implicitWidth + 8)
+                height: 15
+                radius: height / 2
+                color: Theme.accent
+                Label {
+                    id: number
+                    anchors.centerIn: parent
+                    text: over.count > 99 ? "99+" : over.count
+                    color: Theme.accentText
+                    font.pixelSize: 10
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+
         // Ventanas abiertas: un punto por cada una, o una línea que se alarga en la activa.
         Grid {
             id: marks

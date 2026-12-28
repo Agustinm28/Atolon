@@ -119,6 +119,9 @@ Singleton {
                 property bool onlyCurrentScreen: false
                 // Miniaturas de las ventanas al pasar el puntero.
                 property bool previews: true
+                // Mensajes sin leer y progreso de copias y descargas sobre los íconos.
+                property bool badges: true
+                property bool progress: true
             }
 
             property JsonObject menu: JsonObject {

@@ -39,6 +39,7 @@ Singleton {
                     required property int index
 
                     readonly property string app: model.applicationName ?? ""
+                    readonly property string entry: model.desktopEntry ?? ""
                     readonly property string icon: model.applicationIconName || "folder-download"
                     readonly property string title: model.summary ?? ""
                     readonly property var details: model.jobDetails ?? null

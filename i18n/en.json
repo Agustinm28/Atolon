@@ -209,6 +209,8 @@
   "Ventanas": "Windows",
   "Miniaturas al pasar el puntero": "Previews on hover",
   "Con varias ventanas de una app, permiten elegir cuál ver. Sin ellas, el clic muestra una lista": "When an app has several windows, they let you choose one. Without them, clicking shows a list",
+  "Mensajes sin leer": "Unread messages",
+  "Un número sobre el ícono de las apps de mensajes y correo": "A number on the icons of messaging and mail apps",
   "Solo las del escritorio actual": "Only from the current desktop",
   "Solo las de cada monitor": "Only from each monitor",
   "Este equipo no tiene Bluetooth": "This computer has no Bluetooth",
