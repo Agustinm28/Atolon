@@ -10,7 +10,7 @@ root=$(dirname "$(readlink -f "$0")")
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 target=$data/atolon
 link=$HOME/.local/bin/atolon
-files="assets bar bin calendar clipboard components config i18n menu notifications osd platform quick services settings themes tray LICENSE settings.qml shell.qml"
+files="assets bar bin calendar clipboard components config i18n menu notifications osd platform quick services settings themes tiles tray LICENSE settings.qml shell.qml"
 
 say() { printf "%s\n" "$@"; }
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
