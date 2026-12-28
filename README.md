@@ -68,7 +68,7 @@ El clic derecho en una parte vacía de la barra también abre el monitor del sis
 - **Red:** estado y datos de la conexión, Wi-Fi, modo avión y conexiones guardadas (VPN incluidas) con dirección IP y DNS.
 - **Bluetooth:** vincular, conectar y olvidar dispositivos, batería, visibilidad y códec de los de audio.
 - **Energía:** modo de energía, tiempos para atenuar, apagar la pantalla, suspender y bloquear, y botón de encendido.
-- **Pantallas:** posición (arrastrando los monitores), pantalla principal, resolución, frecuencia, escala, orientación, frecuencia variable y HDR. Los cambios se deshacen solos si no se confirman en 15 segundos o si se cierra la ventana.
+- **Pantallas:** posición (arrastrando los monitores), pantalla principal, resolución, frecuencia, escala, orientación, frecuencia variable, con exclusiones por app, y HDR. Los cambios se deshacen solos si no se confirman en 15 segundos o si se cierra la ventana.
 
 Usan los mismos servicios que Plasma, así que los cambios valen para todo el sistema. Para lo menos frecuente, cada página abre la Configuración de Plasma.
 

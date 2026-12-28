@@ -101,5 +101,7 @@ Column {
         }
     }
 
+    VrrExclusions { visible: Displays.saved.some(o => o.enabled && o.vrr !== undefined) }
+
     ActionButton { text: I18n.tr("Más opciones de pantalla"); onClicked: Desktop.openSettings("kcm_kscreen") }
 }
