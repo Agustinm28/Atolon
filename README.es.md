@@ -1,17 +1,85 @@
+<div align="center">
+
+<img src="assets/atolon.svg" width="96" alt="">
+
 # Atolon
+
+**Shell de escritorio modular y personalizable para KDE Plasma 6, hecho con <a href="https://quickshell.org">Quickshell</a>.**
+
+[![Última versión](https://img.shields.io/github/v/release/Agustinm28/Atolon?style=flat-square&label=versi%C3%B3n&color=2c9c97)](https://github.com/Agustinm28/Atolon/releases/latest)
+[![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6-1d99f3?style=flat-square&logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
+[![Wayland](https://img.shields.io/badge/Wayland-only-8a4fd6?style=flat-square&logo=wayland&logoColor=white)](https://wayland.freedesktop.org)
+[![GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-c67d5a?style=flat-square)](LICENSE)
 
 [English](README.md) · **Español**
 
-Shell de escritorio modular y personalizable para Linux, hecho con [Quickshell](https://quickshell.org). Funciona sobre KDE Plasma 6 en Wayland: reemplaza el panel, el menú y las notificaciones, y deja a Plasma las ventanas, el fondo y los widgets del escritorio.
+<img src="docs/images/atolon.webp" width="100%" alt="Tema Atolon con el menú de aplicaciones abierto">
 
-![Atolon con el menú abierto](docs/images/menu.webp)
+</div>
 
-| | | |
-|---|---|---|
-| ![Configuración](docs/images/conf.webp) | ![Acomodar ventanas](docs/images/tiles.webp) | ![Pantalla de bloqueo](docs/images/lock.webp) |
-| Configuración | Acomodar ventanas | Pantalla de bloqueo |
+Atolon reemplaza el panel de Plasma, el menú de aplicaciones y las notificaciones, y deja a Plasma las ventanas, el fondo y los widgets del escritorio. Se puede probar junto al panel que ya tenés, y se vuelve atrás con un comando.
 
 **Estado:** en desarrollo, en uso diario por su autor en CachyOS, basada en Arch. En otras distribuciones no está probado.
+
+## Los temas
+
+Tres para empezar, cada uno con el color de la interfaz y el de acento a elección. **Atolon**, el de arriba, es azul profundo y agua.
+
+<div align="center">
+
+### Vidrio
+
+Translúcido, con el fondo desenfocado detrás.
+
+<img src="docs/images/glass.webp" width="100%" alt="Tema Vidrio con los controles rápidos abiertos">
+
+### Arena
+
+Claro, en tonos arena y terracota.
+
+<img src="docs/images/sand.webp" width="100%" alt="Tema Arena con la ventana de configuración">
+
+</div>
+
+## Más de cerca
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/layouts.webp" alt="Acomodar ventanas"><br><b>Acomodar ventanas</b><br>Meta+Z y se elige una zona</td>
+<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notificaciones y calendario"><br><b>Notificaciones y calendario</b><br>Un solo panel, detrás del reloj</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/images/islands.webp" alt="La barra, a tu manera"><br><b>La barra, a tu manera</b><br>Píldora, islas o ancho completo, en cualquier borde</td>
+<td width="50%" align="center"><img src="docs/images/lock.webp" alt="Pantalla de bloqueo"><br><b>Pantalla de bloqueo</b><br>Y un inicio de sesión a juego, los dos opcionales</td>
+</tr>
+</table>
+
+<sub>El estilo de las apps y las ventanas de las capturas usa <a href="https://github.com/paulmcauley/klassy">Klassy</a> y <a href="https://github.com/Bali10050/Darkly">Darkly</a>, que son opcionales.</sub>
+
+## Funciones
+
+**Barra**
+
+- **Ventanas y apps:** apps fijadas, miniaturas en vivo, mensajes sin leer y progreso.
+- **Bandeja y reloj:** los íconos de la bandeja en un cajón, o siempre a la vista.
+- **Portapapeles:** historial con búsqueda y elementos fijados, con Meta+V.
+
+**Menú de aplicaciones**
+
+- **Carpetas:** se crean arrastrando una app sobre otra.
+- **Búsqueda:** apps, ajustes y archivos, además de cuentas y conversiones.
+
+**Sistema**
+
+- **Controles rápidos:** Wi-Fi, Bluetooth, modo avión, luz nocturna, no molestar, modo de energía, brillo, volumen y multimedia.
+- **Ventana de configuración:** también maneja el sonido, las pantallas, la red, el Bluetooth y la energía.
+- **Bloqueo e inicio de sesión:** opcionales. Plasma y SDDM siguen comprobando la contraseña.
+
+**Apariencia**
+
+- **Temas propios:** un tema es un archivo JSON chico.
+- **Apps y ventanas:** pueden seguir los colores, la fuente y los íconos de Atolon.
+- **Idiomas:** español e inglés. [Agregá el tuyo](CONTRIBUTING.md#translating).
 
 ## Requisitos
 
@@ -42,6 +110,14 @@ atolon restore    # vuelve a Plasma
 Para actualizar, usá Configuración → Actualizaciones, o `git pull` y otra vez `./install.sh`. Para quitarlo, `./install.sh --uninstall`: devuelve los paneles de Plasma y conserva los ajustes en `~/.config/atolon`.
 
 En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packaging/arch`. Antes de quitarlo con pacman hay que ejecutar `atolon restore`.
+
+## ¿Es seguro probarlo?
+
+- **Qué cambia al abrirse:** el estilo de las apps y las ventanas. Guarda lo que tenías, y cada parte tiene su interruptor en Configuración → Aspecto del sistema.
+- **Qué no cambia hasta que se lo pidas:** el panel de Plasma, la pantalla de bloqueo y el inicio de sesión.
+- **Cómo volver atrás:** `atolon restore` devuelve tus paneles, incluso si la barra no abre. Antes de reemplazarlos, copia la configuración de Plasma a `~/.config/atolon/backup/`.
+- **Permisos:** solo el inicio de sesión pide la contraseña de administrador, porque SDDM corre fuera de tu cuenta.
+- **A qué se conecta:** a GitHub, una vez por día, para buscar versiones nuevas; se puede apagar. Plasma descarga las cotizaciones al convertir monedas, y la tapa de la música viene de donde indique el reproductor. No junta datos.
 
 ## Uso
 
@@ -269,6 +345,16 @@ La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)
 
+## Colaborar
+
+Se agradecen los avisos de errores, las ideas, las traducciones y el código, en español o en inglés: [CONTRIBUTING.md](CONTRIBUTING.md) explica cómo.
+
+## Agradecimientos
+
+- [Quickshell](https://quickshell.org), con el que está hecho Atolon.
+- [KDE](https://kde.org), por Plasma y los servicios que usa Atolon.
+- [Inter](https://rsms.me/inter/) y [Material Symbols](https://github.com/google/material-design-icons), la fuente y los símbolos.
+
 ## Licencia
 
-GPL-3.0
+[GPL-3.0](LICENSE). Material Symbols tiene licencia Apache 2.0.

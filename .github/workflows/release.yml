@@ -25,14 +25,9 @@ jobs:
 
       - name: Check the project
         run: |
+          python3 packaging/check.py
           version=$(python3 packaging/release.py --check)
           echo "version=$version" >> "$GITHUB_ENV"
-          python3 -m json.tool i18n/en.json > /dev/null
-          python3 -m compileall -q platform services packaging
-          sh -n install.sh
-          sh -n bin/atolon
-          ./install.sh --stage "$RUNNER_TEMP/atolon"
-          test -f "$RUNNER_TEMP/atolon/shell.qml"
 
       # Si la versión ya está publicada, solo se actualizan sus novedades: la etiqueta no se mueve.
       - name: Publish the release

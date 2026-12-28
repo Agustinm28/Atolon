@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Spanish. / Podés escribir en inglés o en español.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: Include what you expected to happen instead. Screenshots or a short video help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the menu
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Atolon version
+      description: Settings → Updates
+      placeholder: 2026.28.12.2
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: System
+      description: The first two come from `qs --version` and `plasmashell --version`. Qt, distribution and graphics card are in Plasma's Settings → About this System.
+      value: |
+        - Quickshell:
+        - Plasma:
+        - Qt:
+        - Distribution:
+        - Graphics card:
+        - Monitors (resolution, scale):
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "Output of `journalctl --user -u atolon.service -b -n 100`, or of the terminal where you ran `atolon`. Check it for personal information before pasting it."
+      render: text

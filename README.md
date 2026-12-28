@@ -1,29 +1,85 @@
+<div align="center">
+
+<img src="assets/atolon.svg" width="96" alt="">
+
 # Atolon
+
+**A modular, customizable desktop shell for KDE Plasma 6, built with <a href="https://quickshell.org">Quickshell</a>.**
+
+[![Latest version](https://img.shields.io/github/v/release/Agustinm28/Atolon?style=flat-square&label=version&color=2c9c97)](https://github.com/Agustinm28/Atolon/releases/latest)
+[![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6-1d99f3?style=flat-square&logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
+[![Wayland](https://img.shields.io/badge/Wayland-only-8a4fd6?style=flat-square&logo=wayland&logoColor=white)](https://wayland.freedesktop.org)
+[![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-c67d5a?style=flat-square)](LICENSE)
 
 **English** · [Español](README.es.md)
 
-A modular, customizable desktop shell for Linux, built with [Quickshell](https://quickshell.org). It runs on KDE Plasma 6 on Wayland: it replaces the panel, the app menu and the notifications, and leaves windows, wallpaper and desktop widgets to Plasma.
+<img src="docs/images/atolon.webp" width="100%" alt="Atolon theme with the app menu open">
 
-![Atolon with the menu open](docs/images/menu.webp)
+</div>
 
-| | | |
-|---|---|---|
-| ![Settings](docs/images/conf.webp) | ![Window layouts](docs/images/tiles.webp) | ![Lock screen](docs/images/lock.webp) |
-| Settings | Window layouts | Lock screen |
+Atolon replaces the Plasma panel, the app menu and the notifications, and leaves windows, wallpaper and desktop widgets to Plasma. You can try it next to your current panel, and go back with one command.
 
 **Status:** in development, used daily by its author on CachyOS, which is based on Arch. It has not been tested on other distributions.
 
-## What it includes
+## Themes
 
-- **Taskbar** as a pill, islands or full width, on any edge: open windows with live previews, pinned apps, unread counters and progress, tray and clock.
-- **App menu** with folders and search for apps, settings and files, plus calculations and unit conversions.
+Three to start from, each with its own interface and accent colors to choose. **Atolon**, the one above, is deep blue and water.
+
+<div align="center">
+
+### Glass
+
+Translucent, with the background blurred behind it.
+
+<img src="docs/images/glass.webp" width="100%" alt="Glass theme with the quick settings open">
+
+### Sand
+
+Light, in sand and terracotta tones.
+
+<img src="docs/images/sand.webp" width="100%" alt="Sand theme with the settings window">
+
+</div>
+
+## A closer look
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/layouts.webp" alt="Window layouts"><br><b>Window layouts</b><br>Meta+Z and pick a zone</td>
+<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notifications and calendar"><br><b>Notifications and calendar</b><br>One panel, behind the clock</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/images/islands.webp" alt="Your taskbar"><br><b>Your taskbar</b><br>Pill, islands or full width, on any edge</td>
+<td width="50%" align="center"><img src="docs/images/lock.webp" alt="Lock screen"><br><b>Lock screen</b><br>And a login screen to match, both optional</td>
+</tr>
+</table>
+
+<sub>The style of apps and windows in the screenshots uses <a href="https://github.com/paulmcauley/klassy">Klassy</a> and <a href="https://github.com/Bali10050/Darkly">Darkly</a>, which are optional.</sub>
+
+## Features
+
+**Taskbar**
+
+- **Windows and apps:** pinned apps, live previews, unread counters and progress.
+- **Tray and clock:** tray icons in a drawer, or always visible.
+- **Clipboard:** history with search and pinned items, with Meta+V.
+
+**App menu**
+
+- **Folders:** drag one app onto another to create one.
+- **Search:** apps, settings and files, plus calculations and unit conversions.
+
+**System**
+
 - **Quick settings:** Wi-Fi, Bluetooth, airplane mode, night light, do not disturb, power mode, brightness, volume and media.
-- **Notifications, calendar and clipboard history.**
-- **Window layouts** with Meta+Z.
-- **Lock and login screens** in the same style, both optional. Plasma and SDDM still check the password.
-- **Settings window** that also handles sound, displays, network, Bluetooth and power.
-- **Three themes** (Atolon, Glass and Sand) with their own interface and accent colors, which can be carried over to apps and windows.
-- **In English and Spanish.**
+- **Settings window:** also handles sound, displays, network, Bluetooth and power.
+- **Lock and login screens:** optional. Plasma and SDDM still check the password.
+
+**Appearance**
+
+- **Your own themes:** a theme is a small JSON file.
+- **Apps and windows:** they can follow the colors, font and icons of Atolon.
+- **Languages:** English and Spanish. [Add yours](CONTRIBUTING.md#translating).
 
 ## Requirements
 
@@ -69,6 +125,14 @@ Versions are numbered `year.day.month.N`, and N starts over every day: `2026.28.
 
 It brings the Plasma panels back and keeps your settings in `~/.config/atolon`.
 
+## Is it safe to try?
+
+- **What it changes when it opens:** the style of apps and windows. It saves what you had, and each part has its own switch in Settings → System look.
+- **What it does not change until you ask:** the Plasma panel, the lock screen and the login screen.
+- **How to go back:** `atolon restore` brings your panels back, even if the taskbar does not open. Before replacing them, it copies the Plasma configuration to `~/.config/atolon/backup/`.
+- **Permissions:** only the login screen asks for the administrator password, because SDDM runs outside your account.
+- **What it connects to:** GitHub, once a day, to look for new versions; you can turn that off. Plasma downloads exchange rates when you convert currencies, and the cover art of the music comes from wherever the player says. It collects no data.
+
 ## Replacing the Plasma panel
 
 `atolon replace`, or Settings → Startup and Plasma, saves and removes the Plasma panels, starts Atolon with the session and gives it the Meta, Meta+V and Meta+Z keys, notifications and clipboard history.
@@ -100,10 +164,16 @@ The [Spanish README](README.es.md) goes into more detail: every configuration ke
 
 ## Contributing
 
-The code is written in Spanish: comments, and also the interface texts, which are the keys of `i18n/en.json`. To run the repository without installing it, use `bin/atolon`; it reloads when a file changes.
+Problems, ideas, translations and code are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
 
 To publish a version, `packaging/release.py` works out the number and adds the notes to `releases.json`. When that change reaches `main`, GitHub Actions checks it, creates the tag and publishes the release.
 
+## Thanks
+
+- [Quickshell](https://quickshell.org), which Atolon is built with.
+- [KDE](https://kde.org), for Plasma and the services Atolon relies on.
+- [Inter](https://rsms.me/inter/) and [Material Symbols](https://github.com/google/material-design-icons), the font and the symbols.
+
 ## License
 
-[GPL-3.0](LICENSE). The symbols come from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
+[GPL-3.0](LICENSE). Material Symbols is under Apache 2.0.
