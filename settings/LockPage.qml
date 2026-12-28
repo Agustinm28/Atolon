@@ -9,6 +9,7 @@ Column {
 
     width: parent ? parent.width : 0
     spacing: 20
+    Component.onCompleted: Login.check()
 
     Group {
         title: I18n.tr("Pantalla de bloqueo")
@@ -40,12 +41,49 @@ Column {
         }
     }
 
+    Group {
+        title: I18n.tr("Inicio de sesión")
+        enabled: !Login.busy
+        SwitchOption {
+            enabled: Login.available || Login.enabled
+            opacity: enabled ? 1 : 0.5
+            title: I18n.tr("Usar el de Atolon")
+            note: Login.busy ? I18n.tr("Aplicando los cambios…")
+                : !Login.available && !Login.enabled ? I18n.tr("Necesita SDDM, y este sistema usa otro inicio de sesión")
+                : I18n.tr("Pide la contraseña de administrador. SDDM sigue comprobando la tuya, y al apagarlo vuelve el tema anterior")
+            checked: Login.enabled
+            onToggled: v => Login.set(v)
+        }
+        Option {
+            visible: Login.enabled && Login.stale
+            title: I18n.tr("Hay cambios sin aplicar")
+            note: I18n.tr("El inicio de sesión guarda una copia del aspecto. Actualizarla pide la contraseña de administrador")
+            ActionButton { text: I18n.tr("Actualizar"); enabled: !Login.busy; onClicked: Login.set(true) }
+        }
+        Option {
+            visible: Login.available
+            title: I18n.tr("Vista previa")
+            note: I18n.tr("Ocupa la pantalla 15 segundos y se cierra sola. No comprueba la contraseña")
+            ActionButton { text: I18n.tr("Ver"); enabled: !Login.previewing; onClicked: Login.preview() }
+        }
+        Label {
+            visible: Login.error !== "" && !Login.busy
+            x: 16
+            width: parent.width - 32
+            bottomPadding: 12
+            text: I18n.tr("No se pudo completar: ") + I18n.error(Login.error)
+            color: Theme.attention
+            wrapMode: Text.Wrap
+            maximumLineCount: 4
+        }
+    }
+
     // El selector se crea al usarlo: carga el diálogo de archivos del sistema.
     Loader {
         id: picker
         active: false
         sourceComponent: FileDialog {
-            title: I18n.tr("Elegir el fondo del bloqueo")
+            title: I18n.tr("Elegir el fondo del bloqueo y el inicio")
             nameFilters: [I18n.tr("Imágenes (*.png *.jpg *.jpeg *.webp *.avif *.jxl)")]
             onAccepted: Config.lock.wallpaper = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""))
         }
@@ -80,7 +118,7 @@ Column {
         }
         SwitchOption { title: I18n.tr("Fecha"); checked: Config.lock.date; onToggled: v => Config.lock.date = v }
         SwitchOption { title: I18n.tr("Foto de usuario"); note: I18n.tr("Sin foto, muestra la inicial"); checked: Config.lock.avatar; onToggled: v => Config.lock.avatar = v }
-        SwitchOption { title: I18n.tr("Música en reproducción"); note: I18n.tr("Con sus controles, sin desbloquear"); checked: Config.lock.media; onToggled: v => Config.lock.media = v }
-        SwitchOption { title: I18n.tr("Suspender y cambiar de usuario"); checked: Config.lock.actions; onToggled: v => Config.lock.actions = v }
+        SwitchOption { title: I18n.tr("Música en reproducción"); note: I18n.tr("Solo en el bloqueo, con sus controles"); checked: Config.lock.media; onToggled: v => Config.lock.media = v }
+        SwitchOption { title: I18n.tr("Suspender y cambiar de usuario"); note: I18n.tr("Solo en el bloqueo"); checked: Config.lock.actions; onToggled: v => Config.lock.actions = v }
     }
 }

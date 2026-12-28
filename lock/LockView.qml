@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// Lo que se ve en el bloqueo: fondo, reloj y, al tocar algo, la contraseña.
+// Lo que se ve en el bloqueo y en el inicio de sesión: fondo, reloj y la contraseña.
 // Sigue el mismo orden que Plasma con `auth`: empezar, responder y salir solo
 // cuando avisa que está bien.
 FocusScope {
@@ -12,15 +12,19 @@ FocusScope {
     property string userName: ""
     property string userImage: ""
     property bool capsLock: false
-    property string layout: ""
-    property bool canSuspend: false
-    property bool canSwitchUser: false
+    // Botones del pie: { icon, text, run } o, si abren una lista, { icon, text, items }.
+    property var actions: []
+    property var menu: null
     property bool fingerprint: false
     property bool smartcard: false
     property var methods: []
-    signal nextLayout
-    signal suspend
-    signal switchUser
+    // Si se esconde la contraseña al rato de no usarla.
+    property bool idles: true
+    // Hay que escribir también el usuario.
+    property bool askName: false
+    readonly property alias typedName: nameInput.text
+    // Se puede entrar sin escribir nada.
+    property bool allowEmpty: false
 
     // Según la forma de desbloquear elegida.
     property bool passwordField: true
@@ -43,6 +47,9 @@ FocusScope {
 
     focus: true
 
+    function focusField(): void {
+        (askName && !nameInput.text ? nameInput : input).forceActiveFocus();
+    }
     function clear(): void {
         pending = "";
         PasswordSync.password = "";
@@ -63,8 +70,12 @@ FocusScope {
             Qt.quit();
             return;
         }
+        if (askName && !nameInput.text) {
+            focusField();
+            return;
+        }
         // Un Enter de más no cuenta como intento fallido.
-        if (!input.text && !auth.prompt)
+        if (!input.text && !auth.prompt && !allowEmpty)
             return;
         if (delayed)
             pending = input.text;
@@ -72,6 +83,8 @@ FocusScope {
             auth.respond(input.text);
     }
 
+    // El campo enfocado puede haber dejado de verse.
+    onAskNameChanged: if (awake) focusField()
     onDelayedChanged: {
         if (!delayed && pending) {
             const password = pending;
@@ -83,10 +96,11 @@ FocusScope {
         if (awake) {
             Window.window?.requestActivate();
             idle.restart();
-            input.forceActiveFocus();
+            focusField();
             auth.startAuthenticating();
         } else {
             input.reveal = false;
+            menu = null;
             auth.stopAuthenticating();
         }
     }
@@ -127,7 +141,7 @@ FocusScope {
     Timer {
         id: idle
         interval: 10000
-        onTriggered: root.busy ? restart() : root.awake = false
+        onTriggered: if (root.idles) root.busy || root.menu ? restart() : root.awake = false
     }
     // La lista de lectores tarda en saber si hay alguno conectado.
     Timer { id: readers; interval: 2000; running: root.awake }
@@ -139,7 +153,11 @@ FocusScope {
     Image {
         id: photo
         anchors.fill: parent
-        source: root.settings.wallpaper ? "file://" + root.settings.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
+        source: {
+            const path = root.settings.wallpaper;
+            const safe = path.split("/").map(encodeURIComponent).join("/");
+            return !path ? "" : path.startsWith("/") ? "file://" + safe : Qt.resolvedUrl(safe);
+        }
         sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -167,7 +185,7 @@ FocusScope {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: root.awake ? Qt.ArrowCursor : Qt.BlankCursor
-        onPressed: root.wake()
+        onPressed: { root.menu = null; root.wake(); }
         // El primer aviso llega al aparecer la pantalla, sin que nadie mueva nada.
         onPositionChanged: mouse => {
             if (last.x >= 0 && Math.abs(mouse.x - last.x) + Math.abs(mouse.y - last.y) > 2)
@@ -275,6 +293,7 @@ FocusScope {
                 radius: width / 2
                 color: root.look.accent
                 layer.enabled: true
+                Glyph { anchors.fill: parent; visible: !root.userName; text: "person"; color: root.look.accentText; font.pixelSize: 56 }
                 Words {
                     anchors.centerIn: parent
                     text: root.userName.charAt(0).toUpperCase()
@@ -302,12 +321,40 @@ FocusScope {
             }
         }
         Words {
+            visible: !root.askName
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.userName
             font.pixelSize: 20
             font.weight: Font.DemiBold
         }
 
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.askName
+            width: 300
+            height: 46
+            radius: height / 2
+            color: "#40000000"
+            border.width: nameInput.activeFocus ? 2 : 1
+            border.color: nameInput.activeFocus ? root.look.accent : "#50ffffff"
+            Words { x: 20; anchors.verticalCenter: parent.verticalCenter; visible: nameInput.text === ""; text: root.texts.user ?? ""; opacity: 0.7 }
+            TextInput {
+                id: nameInput
+                x: 20
+                width: parent.width - 40
+                height: parent.height
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                color: "white"
+                selectionColor: root.look.accent
+                font.family: root.look.fontFamily
+                font.pixelSize: 15
+                KeyNavigation.tab: input
+                onAccepted: if (text) input.forceActiveFocus()
+                Keys.onPressed: event => { root.wake(); event.accepted = false; }
+            }
+        }
         Rectangle {
             id: field
             anchors.horizontalCenter: parent.horizontalCenter
@@ -343,12 +390,15 @@ FocusScope {
                 cursorVisible: activeFocus && root.awake
                 font.family: root.look.fontFamily
                 font.pixelSize: 15
+                KeyNavigation.backtab: root.askName ? nameInput : null
                 Keys.onPressed: event => {
                     const seen = root.awake;
                     if (event.key === Qt.Key_Escape) {
                         // Plasma también apaga la pantalla.
                         root.clear();
-                        root.awake = false;
+                        root.menu = null;
+                        if (root.idles)
+                            root.awake = false;
                         event.accepted = true;
                         return;
                     }
@@ -449,11 +499,64 @@ FocusScope {
             color: hover.containsMouse ? "#48ffffff" : "#28ffffff"
             Glyph { x: 10; width: 20; height: parent.height; text: pill.icon }
             Words { id: caption; x: 36; visible: text !== ""; anchors.verticalCenter: parent.verticalCenter; text: pill.text }
-            MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.wake(); pill.clicked(); input.forceActiveFocus(); } }
+            MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.wake(); pill.clicked(); root.focusField(); } }
         }
 
-        Pill { visible: root.layout !== ""; icon: "keyboard"; text: root.layout; onClicked: root.nextLayout() }
-        Pill { visible: root.canSwitchUser && root.options.actions; icon: "group"; text: root.texts.switchUser; onClicked: root.switchUser() }
-        Pill { visible: root.canSuspend && root.options.actions; icon: "bedtime"; text: root.texts.suspend; onClicked: root.suspend() }
+        Repeater {
+            model: root.actions
+            Pill {
+                required property var modelData
+                icon: modelData.icon
+                text: modelData.text ?? ""
+                onClicked: {
+                    if (modelData.items)
+                        root.menu = root.menu ? null : modelData.items;
+                    else
+                        modelData.run();
+                }
+            }
+        }
+    }
+    // Lista de un botón del pie: usuarios o sesiones.
+    Rectangle {
+        visible: root.menu !== null && root.awake
+        x: parent.width - width - 32
+        y: parent.height - height - 84
+        width: 260
+        height: rows.height + 12
+        radius: root.look.radius
+        color: root.look.popup
+        border.width: 1
+        border.color: root.look.border
+        Column {
+            id: rows
+            x: 6
+            y: 6
+            width: parent.width - 12
+            Repeater {
+                model: root.menu ?? []
+                Rectangle {
+                    required property var modelData
+                    width: rows.width
+                    height: 36
+                    radius: Math.max(0, root.look.radius - 6)
+                    color: over.containsMouse ? root.look.surfaceHover : "transparent"
+                    Words { x: 14; width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.text; color: root.look.text }
+                    Glyph { x: parent.width - 32; width: 20; height: parent.height; visible: parent.modelData.current; text: "check"; color: root.look.accent }
+                    MouseArea {
+                        id: over
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            const run = parent.modelData.run;
+                            root.menu = null;
+                            root.wake();
+                            run();
+                            root.focusField();
+                        }
+                    }
+                }
+            }
+        }
     }
 }

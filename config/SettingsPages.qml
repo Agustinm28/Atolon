@@ -12,7 +12,7 @@ Singleton {
         { id: "quick", title: I18n.tr("Controles rápidos"), icon: "tune", words: I18n.tr("botones brillo multimedia") },
         { id: "notifications", title: I18n.tr("Notificaciones"), icon: "notifications", words: I18n.tr("avisos no molestar volumen") },
         { id: "windows", title: I18n.tr("Ventanas"), icon: "splitscreen_left", words: I18n.tr("acomodar diseños mitades tercios mosaico atajo separación") },
-        { id: "lock", title: I18n.tr("Bloqueo"), icon: "lock", words: I18n.tr("bloquear pantalla contraseña fondo reloj") },
+        { id: "lock", title: I18n.tr("Bloqueo e inicio"), icon: "lock", words: I18n.tr("bloquear pantalla contraseña fondo reloj inicio de sesión login sddm") },
         { id: "session", title: I18n.tr("Inicio y Plasma"), icon: "rocket_launch", words: I18n.tr("arranque panel teclas atajos") },
         { id: "look", title: I18n.tr("Aspecto del sistema"), icon: "format_paint", words: I18n.tr("ventanas iconos colores apps"), group: I18n.tr("Sistema") },
         { id: "sound", title: I18n.tr("Sonido"), icon: "volume_up", words: I18n.tr("audio volumen micrófono parlantes auriculares") },

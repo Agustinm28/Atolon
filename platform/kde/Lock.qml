@@ -28,7 +28,7 @@ Singleton {
         texts: {
             password: I18n.tr("Contraseña"), unlock: I18n.tr("Desbloquear"), failed: I18n.tr("Contraseña incorrecta"), caps: I18n.tr("Bloq Mayús activado"),
             fingerprint: I18n.tr("También podés usar tu huella"), smartcard: I18n.tr("También podés usar tu tarjeta"),
-            suspend: I18n.tr("Suspender"), switchUser: I18n.tr("Cambiar de usuario")
+            user: I18n.tr("Usuario"), other: I18n.tr("Otro usuario"), suspend: I18n.tr("Suspender"), switchUser: I18n.tr("Cambiar de usuario")
         }
     })
 

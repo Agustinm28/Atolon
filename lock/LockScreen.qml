@@ -62,12 +62,11 @@ Item {
         userName: kscreenlocker_userName
         userImage: kscreenlocker_userImage
         capsLock: caps.locked
-        layout: layouts.hasMultipleKeyboardLayouts ? layouts.layoutNames.shortName || layouts.layoutNames.longName : ""
-        onNextLayout: layouts.keyboardLayout.switchToNextLayout()
-        canSuspend: session.canSuspend
-        onSuspend: session.suspend()
-        canSwitchUser: session.canSwitchUser
-        onSwitchUser: session.switchUser()
+        actions: [
+            layouts.hasMultipleKeyboardLayouts ? { icon: "keyboard", text: layouts.layoutNames.shortName || layouts.layoutNames.longName, run: () => layouts.keyboardLayout.switchToNextLayout() } : null,
+            session.canSwitchUser && settings.options.actions ? { icon: "group", text: settings.texts.switchUser, run: () => session.switchUser() } : null,
+            session.canSuspend && settings.options.actions ? { icon: "bedtime", text: settings.texts.suspend, run: () => session.suspend() } : null
+        ].filter(a => a)
         fingerprint: (authenticator.authenticatorTypes & ScreenLocker.Authenticator.Fingerprint) !== 0
         smartcard: (authenticator.authenticatorTypes & ScreenLocker.Authenticator.Smartcard) !== 0
         methods: methods.count > 1 ? Array.from({ length: methods.count }, (_, i) => methods.itemAt(i)).filter(m => m) : []

@@ -343,12 +343,14 @@ def unregister():
             tiles(False)
     if read_json(STORE / "lock.json", {}).get("enabled"):
         run(sys.executable, str(ROOT / "platform/kde/lock.py"), "off")
+    if read_json(STORE / "login.json", {}).get("enabled"):
+        run(sys.executable, str(ROOT / "platform/kde/login.py"), "off")
     if read_json(STORE / "colors.json", {}).get("active"):
         run(sys.executable, str(ROOT / "platform/kde/colors.py"), "off")
     if any(read_json(STORE / "look.json", {}).get(part) for part in ("fonts", "icons", "shape", "header", "opacity")):
         run(sys.executable, str(ROOT / "platform/kde/look.py"), "off")
     # Si se vuelve a instalar, empieza de nuevo con el estilo encendido.
-    for name in ("colors.json", "look.json", "lock.json"):
+    for name in ("colors.json", "look.json", "lock.json", "login.json", ".login.lock"):
         (STORE / name).unlink(missing_ok=True)
     # autostart(False) deja la unidad para poder volver a activarla.
     UNIT.unlink(missing_ok=True)

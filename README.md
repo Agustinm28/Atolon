@@ -107,7 +107,11 @@ Meta+Z muestra los diseños (mitades, tercios, cuartos…) para la ventana activ
 
 ### Pantalla de bloqueo
 
-En Configuración → Bloqueo, «Usar la de Atolon» cambia el aspecto de la pantalla de bloqueo: fondo, reloj, usuario, música y colores del tema. Plasma sigue bloqueando la sesión y comprobando la contraseña, y si la de Atolon no carga, usa la suya. La primera vez hay que cerrar la sesión y volver a entrar; después se prende y se apaga al instante. «Vista previa» la muestra sin bloquear.
+En Configuración → Bloqueo e inicio, «Usar la de Atolon» cambia el aspecto de la pantalla de bloqueo: fondo, reloj, usuario, música y colores del tema. Plasma sigue bloqueando la sesión y comprobando la contraseña, y si la de Atolon no carga, usa la suya. La primera vez hay que cerrar la sesión y volver a entrar; después se prende y se apaga al instante. «Vista previa» la muestra sin bloquear.
+
+### Inicio de sesión
+
+En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo aspecto y elección de usuario y de sesión. SDDM corre fuera de tu cuenta, así que se copian ahí el fondo, la fuente y los colores: instalarlo, actualizarlo y quitarlo pide la contraseña de administrador. El tema anterior no se toca y vuelve al apagarlo. Si el de Atolon no carga, SDDM muestra su pantalla integrada.
 
 ### Bandeja
 
@@ -240,6 +244,7 @@ La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto
 - `clipboard/`: el historial del portapapeles
 - `tiles/`: el selector de diseños de ventanas
 - `lock/`: la pantalla de bloqueo, que carga Plasma en su propio proceso
+- `login/`: el inicio de sesión, un tema de SDDM que comparte el aspecto del bloqueo
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)
 
