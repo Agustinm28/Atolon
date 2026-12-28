@@ -23,6 +23,7 @@ ListView {
 
     model: TaskSource {
         id: source
+        screenName: root.bar.screenName
         screenRect: Qt.rect(root.bar.screen.x, root.bar.screen.y, root.bar.screen.width, root.bar.screen.height)
     }
 
@@ -79,7 +80,9 @@ ListView {
             const p = mapToItem(root.contentItem, pointer.x, pointer.y);
             const step = root.bar.cell + root.spacing;
             at = root.bar.vertical ? p.y : p.x;
-            const to = Math.max(0, Math.min(root.count - 1, Math.floor((at + root.spacing / 2) / step)));
+            // Cambia de lugar cuando el ícono pasa la mitad del vecino, no con el puntero:
+            // un clic con la mano en movimiento no alcanza a correrlo.
+            const to = Math.max(0, Math.min(root.count - 1, Math.round((at - grab) / step)));
             if (to !== index) {
                 source.reorder(index, to);
                 root.positionViewAtIndex(index, ListView.Contain);
