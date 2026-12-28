@@ -35,6 +35,19 @@ Singleton {
         return "ok";
     }
 
+    // Lo que se elige en Apariencia, salvo el idioma, como en una instalación nueva.
+    // Se guarda una sola vez: releer el archivo tras un cambio desharía el siguiente.
+    property bool resetting: false
+    function resetAppearance(): void {
+        resetting = true;
+        adapter.theme = "atolon";
+        adapter.accent = "";
+        adapter.color = "";
+        adapter.scroll.speed = 1;
+        resetting = false;
+        file.writeAdapter();
+    }
+
     // Un archivo no se puede vigilar mientras falte su carpeta: se crea al
     // iniciar y quienes esperan archivos ahí vuelven a cargar con `ready`.
     signal ready
@@ -45,12 +58,13 @@ Singleton {
     }
 
     FileView {
+        id: file
         path: Quickshell.env("ATOLON_CONFIG") || root.dir + "/config.json"
         blockLoading: true
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: if (!root.resetting) writeAdapter()
         onLoaded: Qt.callLater(() => { if (retired.includes(adapter.theme)) adapter.theme = adapter.theme === "reef" ? "glass" : "atolon"; })
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)

@@ -20,7 +20,7 @@ Column {
         read(bundled, Quickshell.shellPath("themes"));
         read(custom, Config.dir + "/themes");
         // Los de Atolon van primero, en este orden. Los ajustes de temas que ya no existen no se listan.
-        const own = ["atolon", "glass", "sand"];
+        const own = Theme.own;
         const rest = found.filter(n => /^[\w-]+$/.test(n) && !own.includes(n) && !Config.retired.includes(n)).sort();
         return own.concat(Array.from(new Set(rest)));
     }
@@ -144,11 +144,10 @@ Column {
             value: Theme.fontSize
             onChanged: v => Theme.setToken("fontSize", v)
         }
-        TextOption {
+        FontOption {
             title: I18n.tr("Tipografía")
-            value: Theme.fontFamily
-            accepts: text => Qt.fontFamilies().includes(text)
-            onEdited: v => Theme.setToken("fontFamily", v)
+            current: Theme.fontFamily
+            onPicked: v => Theme.setToken("fontFamily", v)
         }
         NumberOption {
             title: I18n.tr("Duración de las animaciones")
@@ -174,6 +173,20 @@ Column {
                 enabled: root.customized
                 onClicked: Theme.resetTokens()
                 Label { anchors.centerIn: parent; text: I18n.tr("Restablecer") }
+            }
+        }
+    }
+
+    Group {
+        Option {
+            title: I18n.tr("Restablecer la apariencia")
+            note: I18n.tr("Vuelve al tema Atolon, sin colores ni ajustes propios en ningún tema. No cambia el idioma")
+            ConfirmButton {
+                label: I18n.tr("Restablecer todo")
+                onConfirmed: {
+                    Config.resetAppearance();
+                    Theme.resetAll();
+                }
             }
         }
     }

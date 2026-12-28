@@ -8,6 +8,8 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // Los que trae Atolon.
+    readonly property var own: ["atolon", "glass", "sand"]
     readonly property var base: ({
         background: "#e6111c26", surface: "#12d8f0ff", surfaceHover: "#20d8f0ff",
         surfacePressed: "#0cd8f0ff", border: "#1cbfe6f5", text: "#f2f7f9",
@@ -111,6 +113,11 @@ Singleton {
     }
     function resetTokens(): void {
         customFile.setText("{}\n");
+    }
+
+    // Quita los ajustes de todos los temas de Atolon; los creados a mano no se tocan.
+    function resetAll(): void {
+        Quickshell.execDetached(["sh", "-c", 'cd "$1" || exit; shift; for t; do [ ! -e "$t.json" ] || echo "{}" > "$t.json"; done', "sh", Config.dir + "/themes"].concat(own));
     }
 
     FileView {

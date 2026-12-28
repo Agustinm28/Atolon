@@ -58,7 +58,7 @@ Se abre con el engranaje del menú, con el clic derecho en el botón de inicio o
 atolon settings
 ```
 
-Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original.
+Los cambios se aplican al instante. Corre en un proceso aparte, así que no ocupa memoria mientras está cerrada. Los ajustes de un tema se guardan en `~/.config/atolon/themes/`, sin modificar el original; «Restablecer la apariencia» vuelve todo a los valores de fábrica.
 
 El clic derecho en una parte vacía de la barra también abre el monitor del sistema, muestra el escritorio y activa el autoocultado.
 
