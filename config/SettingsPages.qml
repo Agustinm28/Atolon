@@ -14,6 +14,7 @@ Singleton {
         { id: "windows", title: I18n.tr("Ventanas"), icon: "splitscreen_left", words: I18n.tr("acomodar diseños mitades tercios mosaico atajo separación") },
         { id: "lock", title: I18n.tr("Bloqueo e inicio"), icon: "lock", words: I18n.tr("bloquear pantalla contraseña fondo reloj inicio de sesión login sddm") },
         { id: "session", title: I18n.tr("Inicio y Plasma"), icon: "rocket_launch", words: I18n.tr("arranque panel teclas atajos") },
+        { id: "updates", title: I18n.tr("Actualizaciones"), icon: "update", words: I18n.tr("versión nueva novedades actualizar") },
         { id: "look", title: I18n.tr("Aspecto del sistema"), icon: "format_paint", words: I18n.tr("ventanas iconos colores apps"), group: I18n.tr("Sistema") },
         { id: "sound", title: I18n.tr("Sonido"), icon: "volume_up", words: I18n.tr("audio volumen micrófono parlantes auriculares") },
         { id: "displays", title: I18n.tr("Pantallas"), icon: "monitor", words: I18n.tr("monitor resolución escala hercios frecuencia variable vrr freesync") },

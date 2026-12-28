@@ -10,7 +10,7 @@ root=$(dirname "$(readlink -f "$0")")
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 target=$data/atolon
 link=$HOME/.local/bin/atolon
-files="assets bar bin calendar clipboard components config i18n lock login menu notifications osd platform quick services settings themes tiles tray LICENSE settings.qml shell.qml"
+files="assets bar bin calendar clipboard components config i18n lock login menu notifications osd platform quick services settings themes tiles tray LICENSE releases.json settings.qml shell.qml"
 
 say() { printf "%s\n" "$@"; }
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
@@ -62,11 +62,14 @@ install_files() {
         [ "$(readlink "$link")" = "$target/bin/atolon" ] || fail "$link ya existe y no es de Atolon"
     fi
     # Se arma aparte y se cambia al final: si algo falla, queda la versión anterior.
-    rm -rf "$target.new" "$target.old"
+    # Esa queda guardada, para poder volver desde la configuración.
+    rm -rf "$target.new"
     stage "$target.new"
-    [ ! -e "$target" ] || mv "$target" "$target.old"
+    if [ -e "$target" ]; then
+        rm -rf "$target.previous"
+        mv "$target" "$target.previous"
+    fi
     mv "$target.new" "$target"
-    rm -rf "$target.old"
     mkdir -p "$(dirname "$link")"
     ln -sfn "$target/bin/atolon" "$link"
 }
@@ -88,7 +91,7 @@ case "${1:-}" in
     --uninstall)
         ours "$target" || fail "Atolon no está instalado en $target"
         python3 -B "$target/platform/kde/session.py" unregister
-        rm -rf "$target"
+        rm -rf "$target" "$target.previous"
         [ "$(readlink "$link" 2>/dev/null)" != "$target/bin/atolon" ] || rm "$link"
         say "Atolon se quitó. Tus ajustes siguen en ${XDG_CONFIG_HOME:-$HOME/.config}/atolon"
         ;;

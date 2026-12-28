@@ -29,6 +29,7 @@ Singleton {
     property alias scroll: adapter.scroll
     property alias tiles: adapter.tiles
     property alias lock: adapter.lock
+    property alias updates: adapter.updates
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -158,6 +159,11 @@ Singleton {
                 property bool media: true
                 // Suspender y cambiar de usuario.
                 property bool actions: true
+            }
+
+            property JsonObject updates: JsonObject {
+                // Busca versiones nuevas una vez por día.
+                property bool auto: true
             }
 
             property JsonObject tray: JsonObject {

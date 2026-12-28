@@ -28,7 +28,7 @@ atolon replace    # reemplaza el panel de Plasma
 atolon restore    # vuelve a Plasma
 ```
 
-Para actualizar, `git pull` y otra vez `./install.sh`. Para quitarlo, `./install.sh --uninstall`: devuelve los paneles de Plasma y conserva los ajustes en `~/.config/atolon`.
+Para actualizar, usá Configuración → Actualizaciones, o `git pull` y otra vez `./install.sh`. Para quitarlo, `./install.sh --uninstall`: devuelve los paneles de Plasma y conserva los ajustes en `~/.config/atolon`.
 
 En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packaging/arch`. Antes de quitarlo con pacman hay que ejecutar `atolon restore`.
 
@@ -71,6 +71,14 @@ El clic derecho en una parte vacía de la barra también abre el monitor del sis
 - **Pantallas:** posición (arrastrando los monitores), pantalla principal, resolución, frecuencia, escala, orientación, frecuencia variable, con exclusiones por app, y HDR. Los cambios se deshacen solos si no se confirman en 15 segundos o si se cierra la ventana.
 
 Usan los mismos servicios que Plasma, así que los cambios valen para todo el sistema. Para lo menos frecuente, cada página abre la Configuración de Plasma.
+
+### Actualizaciones
+
+Las versiones se numeran `año.día.mes.N`, y N vuelve a 1 cada día: `2026.28.12.2` es la segunda del 28 de diciembre de 2026. Configuración → Actualizaciones muestra la instalada y las novedades, y busca una vez por día en GitHub; se puede apagar.
+
+«Actualizar» instala la versión nueva y reinicia la barra. Guarda la anterior en `~/.local/share/atolon.previous`: si la nueva no arranca, vuelve sola. Un paquete o una copia que corre desde el repositorio solo reciben el aviso.
+
+Para publicar una versión, `packaging/release.py` calcula el número, anota las novedades en `releases.json` y muestra los comandos que faltan.
 
 ### Reemplazar el panel de Plasma
 
