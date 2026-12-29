@@ -3,6 +3,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import qs.components
 import qs.config
+import qs.platform.kde
 
 Column {
     id: root
@@ -35,6 +36,7 @@ Column {
 
     width: parent ? parent.width : 0
     spacing: 20
+    Component.onCompleted: WallpaperColors.load()
 
     FolderListModel { id: bundled; folder: "file://" + Quickshell.shellPath("themes"); nameFilters: ["*.json"]; showDirs: false }
     FolderListModel { id: custom; folder: "file://" + Config.dir + "/themes"; nameFilters: ["*.json"]; showDirs: false }
@@ -57,10 +59,12 @@ Column {
         title: I18n.tr("Colores")
         ColorOption {
             title: I18n.tr("Color de la interfaz")
-            note: I18n.tr("Barra, menús y paneles")
+            note: paper ? I18n.tr("Del fondo de pantalla") : I18n.tr("Barra, menús y paneles")
             dialogTitle: I18n.tr("Elegir el color de la interfaz")
             colors: ["#3f6d94", "#2f8577", "#4c8554", "#96713a", "#a04a45", "#8a4a78", "#6a55a8", "#808080"]
             shown: value => {
+                if (value === Theme.fromPaper)
+                    value = Theme.paper.color;
                 const c = Qt.color(Theme.recolored(Theme.tokens, value).popup);
                 // Más vivo que el fondo real, que de tan oscuro o claro no se distinguiría.
                 return value ? Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, c.hslLightness < 0.5 ? 0.34 : 0.78, 1) : Qt.rgba(c.r, c.g, c.b, 1);
@@ -70,10 +74,10 @@ Column {
         }
         ColorOption {
             title: I18n.tr("Color de acento")
-            note: I18n.tr("Botones, controles y lo que está activo")
+            note: paper ? I18n.tr("Del fondo de pantalla") : I18n.tr("Botones, controles y lo que está activo")
             dialogTitle: I18n.tr("Elegir el color de acento")
             colors: ["#7fe0d4", "#8ab4f8", "#aba0e6", "#d9a0e6", "#f28bb0", "#ff9a8b", "#f2c879", "#8bd48b", "#b8c0cc"]
-            shown: value => Theme.fitted(value || Theme.tokens.accent, Theme.text)
+            shown: value => Theme.fitted((value === Theme.fromPaper ? Theme.paper.accent : value) || Theme.tokens.accent, Theme.text)
             current: Config.accent
             onPicked: v => Config.accent = v
         }

@@ -22,8 +22,13 @@ Singleton {
     readonly property var custom: parse(customFile)
     readonly property bool found: bundled !== null || custom !== null
     readonly property var tokens: Object.assign({}, base, bundled, custom)
+    // Valor de Config.color y Config.accent que toma el color del fondo de pantalla.
+    // Sin una imagen de la que sacarlo, queda el del tema.
+    readonly property string fromPaper: "wallpaper"
+    readonly property string chosenColor: Config.color === fromPaper ? paper.color : Config.color
+    readonly property string chosenAccent: Config.accent === fromPaper ? paper.accent : Config.accent
     // Los mismos, con el color de interfaz elegido.
-    readonly property var look: recolored(tokens, Config.color)
+    readonly property var look: recolored(tokens, chosenColor)
 
     function luma(c: color): real {
         return c.r * 0.299 + c.g * 0.587 + c.b * 0.114;
@@ -59,7 +64,7 @@ Singleton {
     readonly property color border: look.border
     readonly property color text: look.text
     readonly property color textMuted: look.textMuted
-    readonly property color accent: fitted(Config.accent || tokens.accent, tokens.text)
+    readonly property color accent: fitted(chosenAccent || tokens.accent, tokens.text)
 
     // Un acento claro no se lee sobre un tema claro: conserva el tono, más oscuro.
     function fitted(value: color, ink: color): color {
@@ -120,6 +125,30 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", 'cd "$1" || exit; shift; for t; do [ ! -e "$t.json" ] || echo "{}" > "$t.json"; done', "sh", Config.dir + "/themes"].concat(own));
     }
 
+    // Los últimos colores del fondo; los escribe WallpaperColors. Guardados, la barra
+    // abre con ellos sin esperar a leer la imagen.
+    readonly property alias paper: paperColors
+    function setPaper(accent: string, color: string): void {
+        if (paper.accent === accent && paper.color === color)
+            return;
+        paperColors.accent = accent;
+        paperColors.color = color;
+        paperFile.writeAdapter();
+    }
+    FileView {
+        id: paperFile
+        path: Config.dir + "/wallpaper.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        JsonAdapter {
+            id: paperColors
+            property string accent: ""
+            property string color: ""
+        }
+    }
+
     FileView {
         id: bundledFile
         path: Quickshell.shellPath("themes/" + Config.theme + ".json")
@@ -131,7 +160,10 @@ Singleton {
 
     Connections {
         target: Config
-        function onReady() { customFile.reload(); }
+        function onReady() {
+            customFile.reload();
+            paperFile.reload();
+        }
     }
     FileView {
         id: customFile

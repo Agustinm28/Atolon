@@ -8,10 +8,11 @@ Item {
 
     property string title: ""
     property string note: ""
+    property real minimumHeight: 52
     default property alias control: holder.data
 
     width: parent ? parent.width : 0
-    height: Math.max(52, Math.max(texts.height, holder.childrenRect.height) + 20)
+    height: Math.max(minimumHeight, Math.max(texts.height, holder.childrenRect.height) + 20)
 
     Column {
         id: texts

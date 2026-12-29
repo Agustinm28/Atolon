@@ -92,9 +92,9 @@ Singleton {
             // Uno de los de I18n.languages, o vacío: el del sistema.
             property string language: ""
             property string theme: "atolon"
-            // Vacío: usa el color de acento del tema.
+            // Vacío: usa el color de acento del tema. "wallpaper": el del fondo de pantalla.
             property string accent: ""
-            // Color de la barra, los menús y los paneles; vacío: el del tema.
+            // Color de la barra, los menús y los paneles, con los mismos valores.
             property string color: ""
 
             property JsonObject scroll: JsonObject {

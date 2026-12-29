@@ -10,8 +10,8 @@ Item {
 
     required property string name
     readonly property bool current: Config.theme === name
-    readonly property var tokens: Theme.recolored(Object.assign({}, Theme.base, Theme.parse(bundled), Theme.parse(custom)), Config.color)
-    readonly property color accent: Theme.fitted(Config.accent || tokens.accent, tokens.text)
+    readonly property var tokens: Theme.recolored(Object.assign({}, Theme.base, Theme.parse(bundled), Theme.parse(custom)), Theme.chosenColor)
+    readonly property color accent: Theme.fitted(Theme.chosenAccent || tokens.accent, tokens.text)
 
     height: 142
 

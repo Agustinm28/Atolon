@@ -54,9 +54,10 @@ def some(*values):
 
 
 COLOR = text(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
-CHOSEN = text(r"(#[0-9a-fA-F]{6})?")
+# "wallpaper" es el color del fondo de quien lo usa, no una imagen.
+CHOSEN = text(r"(#[0-9a-fA-F]{6}|wallpaper)?")
 NAME = text(r"[A-Za-z0-9_-]{1,40}")
-MODULES = some("launcher", "search", "tasks", "tray", "clipboard", "status", "clock")
+MODULES = some("launcher", "search", "tasks", "tray", "clipboard", "keyboard", "status", "clock")
 SETTINGS = {
     "accent": CHOSEN,
     "color": CHOSEN,

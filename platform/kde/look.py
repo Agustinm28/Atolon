@@ -3,12 +3,14 @@
 
 Uso: look.py on|update|start ESTILO [PARTE…] | off [PARTE…] | info
      look.py icons|cursor|cursorsize|font|fontsize|mono|wallpaper VALOR
+     look.py picture
 
 ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity,
 accent y dark. PARTE es fonts, icons, shape, header u opacity; sin partes, todas las disponibles.
 on guarda lo que había y aplica el estilo; update lo pone al día en las partes
 encendidas; start es on la primera vez y update después, para no volver a encender
-lo que se apagó; off devuelve lo anterior. info describe lo que se puede elegir.
+lo que se apagó; off devuelve lo anterior. info describe lo que se puede elegir
+y picture, la imagen de fondo: nada si no es una fija, error si Plasma no responde.
 """
 import fcntl
 import hashlib
@@ -22,6 +24,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import icons  # noqa: E402
 from colors import CONFIG, DATA, HOME, Failure, light, parse, run  # noqa: E402
+from lock import image  # noqa: E402
 
 STATE = CONFIG / "atolon/look.json"
 PARTS = ["fonts", "icons", "shape", "header", "opacity"]
@@ -30,6 +33,9 @@ EMPTY = "<empty>"
 OWN_ICONS = DATA / "icons" / icons.NAME
 ICON_DIRS = [HOME / ".icons", DATA / "icons", Path("/usr/share/icons")]
 WALLPAPER_DIRS = [DATA / "wallpapers", Path("/usr/share/wallpapers")]
+# Los de Atolon. Al elegir uno se copia a la carpeta del usuario: así sigue
+# puesto aunque Atolon se desinstale o cambie de lugar.
+OWN_WALLPAPERS = [Path(__file__).resolve().parents[2] / "assets/wallpapers" / f"atolon-{name}.jpg" for name in ("lagoon", "ribbons", "dunes", "aurora", "shore", "night", "forest", "graphite", "mist", "abyss", "grove", "oled")]
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".jxl"}
 # Los que usa Plasma cuando no hay nada elegido.
 TAIL = ",-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
@@ -331,6 +337,11 @@ def choose(what, value):
     elif what == "wallpaper":
         if not Path(value).exists():
             raise Failure(f"No existe el archivo: {value}")
+        if Path(value) in OWN_WALLPAPERS:
+            copy = own_copy(Path(value))
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(value, copy)
+            value = str(copy)
         run("plasma-apply-wallpaperimage", value)
 
 
@@ -368,8 +379,14 @@ def thumbnail(path):
     return str(next((file for file in cache if file.exists()), path))
 
 
+def own_copy(path):
+    return DATA / "wallpapers" / path.name
+
+
 def wallpapers():
-    found = []
+    own = [p for p in OWN_WALLPAPERS if p.exists()]
+    copies = {own_copy(p) for p in own}
+    found = [{"value": str(own_copy(p) if own_copy(p).exists() else p), "preview": str(p), "own": True} for p in own]
     for base in WALLPAPER_DIRS:
         if not base.is_dir():
             continue
@@ -381,17 +398,29 @@ def wallpapers():
                     found.append({"value": str(path), "preview": thumbnail(shot)})
             else:
                 files = [path] if path.is_file() else sorted(path.iterdir(), key=lambda p: p.name.lower()) if path.is_dir() else []
-                found += [{"value": str(p), "preview": thumbnail(p)} for p in files if p.suffix.lower() in IMAGES]
+                found += [{"value": str(p), "preview": thumbnail(p)} for p in files if p.suffix.lower() in IMAGES and p not in copies]
     return found
 
 
+def desktop():
+    """El fondo de la primera pantalla, como lo describe Plasma."""
+    text = run("busctl", "--user", "--json=short", "--auto-start=no", "call", "org.kde.plasmashell", "/PlasmaShell",
+               "org.kde.PlasmaShell", "wallpaper", "u", "0")
+    return json.loads(text)["data"][0]
+
+
+def picture():
+    data = desktop()
+    # Una presentación no dice qué imagen está mostrando.
+    if data["wallpaperPlugin"]["data"] != "org.kde.image":
+        return ""
+    return image(data.get("Image", {}).get("data", ""))
+
+
 def wallpaper():
-    """Fondo de la primera pantalla; vacío si Plasma no responde."""
+    """Ruta del fondo; None si Plasma no responde."""
     try:
-        text = run("busctl", "--user", "--json=short", "--auto-start=no", "call", "org.kde.plasmashell", "/PlasmaShell",
-                   "org.kde.PlasmaShell", "wallpaper", "u", "0")
-        data = json.loads(text)["data"][0]
-        return data["Image"]["data"].removeprefix("file://").rstrip("/")
+        return desktop()["Image"]["data"].removeprefix("file://").rstrip("/")
     except (Failure, KeyError, ValueError, IndexError):
         return None
 
@@ -415,6 +444,13 @@ def main(args):
     known = lambda parts: all(part in PARTS for part in parts)
     if args == ["info"]:
         print(json.dumps(info()))
+        return 0
+    if args == ["picture"]:
+        try:
+            print(picture())
+        except (Failure, OSError, LookupError, ValueError, subprocess.TimeoutExpired) as problem:
+            print(problem, file=sys.stderr)
+            return 1
         return 0
     if len(args) >= 2 and args[0] in ("on", "update", "start") and known(args[2:]):
         action = lambda: {"on": on, "update": update}[args[0]](json.loads(args[1]), args[2:])

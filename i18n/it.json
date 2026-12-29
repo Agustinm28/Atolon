@@ -127,6 +127,7 @@
   "Necesita el estilo Darkly": "Richiede lo stile Darkly",
   "La misma familia que Atolon; el tamaño se elige aparte": "La stessa famiglia di Atolon; la dimensione si sceglie a parte",
   "Carpetas y lugares con tu color de acento; el resto son los tuyos, en su versión clara u oscura": "Cartelle e luoghi con il tuo colore di risalto; le altre restano le tue, in versione chiara o scura",
+  "Del fondo de pantalla": "Dallo sfondo",
   "Fondo de pantalla": "Sfondo",
   "Otro fondo": "Altro sfondo",
   "Se aplica en todas las pantallas": "Vale per tutti gli schermi",
@@ -580,5 +581,7 @@
   "El panel de Plasma sigue en su lugar. Para usar solo Atolon: Configuración → Inicio y Plasma": "Il pannello di Plasma è ancora al suo posto. Per usare solo Atolon: Impostazioni → Avvio e Plasma",
   "Ver más opciones": "Altre opzioni",
   "Empezar": "Inizia",
-  "Aparece al llevar el puntero al borde. Mientras elegís, queda a la vista": "Appare quando il puntatore raggiunge il bordo. Mentre scegli resta visibile"
+  "Aparece al llevar el puntero al borde. Mientras elegís, queda a la vista": "Appare quando il puntatore raggiunge il bordo. Mentre scegli resta visibile",
+  "Idioma del teclado": "Lingua della tastiera",
+  "Agregar o quitar idiomas": "Aggiungi o rimuovi lingue"
 }
