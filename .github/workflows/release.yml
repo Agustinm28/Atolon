@@ -1,11 +1,12 @@
-# Publica una versión cuando llega a main una nueva en releases.json.
-# La prepara packaging/release.py; acá se comprueba, se etiqueta y se crea el Release.
+# Publica una versión cuando un pull request lleva a main una nueva en releases.json.
+# La prepara packaging/release.py; acá se comprueba, se etiqueta y se crea el Release
+# con su parte de CHANGELOG.md.
 name: Release
 
 on:
   push:
     branches: [main]
-    paths: [releases.json]
+    paths: [releases.json, CHANGELOG.md]
 
 permissions:
   contents: write
@@ -26,6 +27,7 @@ jobs:
       - name: Check the project
         run: |
           python3 packaging/check.py
+          python3 -m unittest discover -s tests
           version=$(python3 packaging/release.py --check)
           echo "version=$version" >> "$GITHUB_ENV"
 

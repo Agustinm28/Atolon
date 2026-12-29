@@ -77,6 +77,7 @@ Claro, en tonos arena y terracota.
 
 **Apariencia**
 
+- **Colores del fondo de pantalla:** la interfaz y el acento pueden seguirlo.
 - **Temas propios:** un tema es un archivo JSON chico.
 - **Compartí tu diseño:** guardá tu aspecto en un archivo o usá el de otra persona.
 - **Apps y ventanas:** pueden seguir los colores, la fuente y los íconos de Atolon.
@@ -261,7 +262,7 @@ atolon clipboard
 | `bar.iconSize`, `bar.itemSize`, `bar.glyphSize`, `bar.fontSize` | Tamaño de los íconos de las apps, los botones, los íconos del sistema y el texto; `0` los calcula a partir del grosor |
 | `bar.spacing` | Separación entre elementos, en píxeles |
 | `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
-| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `status`, `clock` |
+| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `clipboard`, `keyboard` (idioma del teclado), `status`, `clock` |
 | `bar.showDesktop` | Línea al final de la barra que muestra el escritorio |
 | `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero; sin ellas, el clic en un grupo muestra una lista |
 | `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
@@ -281,8 +282,8 @@ atolon clipboard
 | `lock.wallpaper`, `lock.blur`, `lock.time` | Fondo (vacío, el del escritorio), desenfoque y formato de la hora (vacío, el de la barra) de la pantalla de bloqueo |
 | `lock.date`, `lock.avatar`, `lock.media`, `lock.actions` | Qué muestra la pantalla de bloqueo: fecha, foto, música, y suspender o cambiar de usuario |
 | `language` | `es`, `en`, `de`, `fr`, `it`, `pt`, `ru` o vacío: el idioma del sistema (inglés si no hay traducción) |
-| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema |
-| `accent` | Reemplaza el color de acento del tema |
+| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema; `wallpaper`, el del fondo de pantalla |
+| `accent` | Reemplaza el color de acento del tema, con los mismos valores |
 
 La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
 
@@ -325,7 +326,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 
 Viene todo encendido: se aplica la primera vez que inicia Atolon, que antes guarda lo que había. Al apagar una parte vuelve lo que había antes, y si se la cambia desde Plasma, Atolon lo respeta y deja de seguirla. Las apps abiertas pueden necesitar reabrirse.
 
-La misma página cambia el fondo de pantalla, los íconos, el puntero y el texto de las apps. Esos cambios son los mismos que haría Plasma y no se deshacen solos.
+La misma página cambia el fondo de pantalla, con doce hechos para Atolon, los íconos, el puntero y el texto de las apps. Esos cambios son los mismos que haría Plasma y no se deshacen solos.
 
 ## Estructura
 

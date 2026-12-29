@@ -77,6 +77,8 @@ Light, in sand and terracotta tones.
 
 **Appearance**
 
+- **Wallpapers:** twelve made for Atolon, light and dark, including one with pure black for OLED screens.
+- **Colors from your wallpaper:** the interface and the accent can follow it.
 - **Your own themes:** a theme is a small JSON file.
 - **Share your design:** save your look to a file, or use the one from someone else.
 - **Apps and windows:** they can follow the colors, font and icons of Atolon.

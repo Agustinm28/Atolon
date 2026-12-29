@@ -1,0 +1,34 @@
+# Lo que tiene que pasar cada pull request. La regla de main (.github/rulesets/main.json)
+# exige estos dos trabajos por su nombre: si cambian acá, cambian allá.
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check translations, versions and scripts
+        run: python3 packaging/check.py
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests -v
+
+  # En Arch, para usar el mismo Qt que Atolon.
+  qml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pacman -Syu --noconfirm --needed python qt6-declarative
+      - run: python3 packaging/qml.py

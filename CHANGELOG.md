@@ -1,0 +1,85 @@
+#### [Unreleased] ####
+
+# What’s Changed
+
+This update keeps the **taskbar icons in their place** on every monitor, adds a **keyboard language** button, brings **twelve wallpapers** made for Atolon and can take its **colors from your wallpaper**.
+
+# Changelog
+
+### Fixes
+
+- Fixed the taskbar icons changing place: each monitor kept its own order and overwrote the one from the others.
+- Fixed the order of apps that are not pinned being lost when the taskbar restarted.
+- Fixed icons being moved by accident when clicking with a small movement.
+- Fixed an app jumping to the end of the pinned ones when pinning it.
+
+### New
+
+- **Keyboard language**: an optional taskbar module that shows the current language. Click it to pick another one, or use the mouse wheel. Turn it on in Settings → Modules.
+- **Wallpapers**: twelve made for Atolon, in 4K, in their own tab in Settings → System look. One of them has a pure black background for OLED screens.
+- **Colors from the wallpaper**: the interface color and the accent color can follow your wallpaper and change with it. Off by default, in Settings → Appearance.
+
+#### [2026.12.28.4] ####
+
+# What’s Changed
+
+This update adds a **welcome window** for the first time you open Atolon, **designs you can share** and an easier way to **report problems**.
+
+# Changelog
+
+### New
+
+- **Welcome window**: choose the theme, language and taskbar the first time.
+- **Shareable designs**: save yours to a file, or use someone else's.
+- **Report a problem**: a button in Updates, with the versions already filled in.
+
+##### Improvements
+
+- Versions are now numbered year.month.day.N.
+
+#### [2026.28.12.3] ####
+
+# What’s Changed
+
+Atolon now speaks **five more languages**, and the taskbar has a slim button to **show the desktop**.
+
+# Changelog
+
+### Fixes
+
+- Fixed the taskbar hiding when showing the desktop.
+
+### New
+
+- Added German, French, Italian, Brazilian Portuguese and Russian.
+- **Show desktop**: a line at the end of the taskbar. It can be turned off in the settings.
+
+#### [2026.28.12.2] ####
+
+# What’s Changed
+
+This update improves the **login screen** and what happens when a **system service is missing**.
+
+# Changelog
+
+### New
+
+- The wallpaper can replace Plasma's loading screen when logging in.
+
+##### Improvements
+
+- Sleep, restart and shut down ask for confirmation on the login screen.
+- The installer and the terminal messages use the language of the system.
+- Power modes are hidden when the service that applies them is missing.
+
+#### [2026.28.12.1] ####
+
+# What’s Changed
+
+First numbered version of Atolon.
+
+# Changelog
+
+### New
+
+- Updates from the settings.
