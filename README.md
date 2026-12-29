@@ -60,7 +60,7 @@ Light, in sand and terracotta tones.
 
 **Taskbar**
 
-- **Windows and apps:** pinned apps, live previews, unread counters, progress and a slim button to show the desktop.
+- **Windows and apps:** pinned apps, live previews with media controls, unread counters, progress and a slim button to show the desktop.
 - **Tray and clock:** tray icons in a drawer, or always visible.
 - **Clipboard:** history with search and pinned items, with Meta+V.
 

@@ -264,7 +264,7 @@ atolon clipboard
 | `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
 | `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `clipboard`, `keyboard` (idioma del teclado), `status`, `clock` |
 | `bar.showDesktop` | Línea al final de la barra que muestra el escritorio |
-| `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero; sin ellas, el clic en un grupo muestra una lista |
+| `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero, con controles si reproducen algo; sin ellas, el clic en un grupo muestra una lista |
 | `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
 | `menu.icon` | Botón de inicio: `atolon`, `symbol:<nombre>` (Material Symbols), un ícono del sistema o la ruta de una imagen |
 | `menu.width`, `menu.height`, `menu.columns` | Tamaño del menú y columnas de la cuadrícula |

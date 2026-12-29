@@ -3,8 +3,10 @@ import QtQml.Models
 import qs.components
 import qs.config
 import qs.platform.kde
+import qs.services
 
-// Miniaturas de las ventanas de una app, para elegir cuál ver o cerrar.
+// Miniaturas de las ventanas de una app, para elegir cuál ver o cerrar, con los
+// controles de lo que reproducen.
 BarPopup {
     id: root
 
@@ -15,16 +17,33 @@ BarPopup {
     readonly property bool group: entry.IsGroupParent === true
     readonly property int card: 216
     readonly property int gap: 6
+    // Alto de una miniatura sin controles, y lo que suman.
+    readonly property int plain: 154
+    readonly property int controls: 34
     readonly property int count: group ? Math.max(1, windows.count) : 1
-    readonly property int fit: Math.max(1, Math.floor(((bar.vertical ? bar.screen.height - 24 : bar.screen.width) - 24) / ((bar.vertical ? 154 : card) + gap)))
+    readonly property int fit: Math.max(1, Math.floor(((bar.vertical ? bar.screen.height - 24 : bar.screen.width) - 24) / ((bar.vertical ? plain + controls : card) + gap)))
     readonly property int columns: bar.vertical ? Math.ceil(count / fit) : Math.min(count, fit)
 
     signal done
 
-    // El tamaño queda fijo aunque se cierren ventanas mientras está abierto.
+    // Todas miden lo mismo, aunque una sola tenga controles.
+    property bool playing: false
+    // Si ningún título nombra lo que suena, los controles van en la primera ventana.
+    property bool lost: false
+    function look(): void {
+        const cards = [];
+        for (const from of [single, several])
+            for (let i = 0; i < from.count; i++)
+                if (from.itemAt(i))
+                    cards.push(from.itemAt(i));
+        lost = !cards.some(c => c.own);
+        playing = cards.some(c => c.player);
+    }
+
+    // El tamaño queda fijo aunque se cierren ventanas o empiece a sonar algo mientras está abierto.
     Component.onCompleted: {
         const rows = Math.ceil(count / columns);
-        canvas = Qt.size(columns * (card + gap) - gap + Theme.padding * 2, rows * (154 + gap) - gap + Theme.padding * 2);
+        canvas = Qt.size(columns * (card + gap) - gap + Theme.padding * 2, rows * (plain + controls + gap) - gap + Theme.padding * 2);
         open = true;
     }
 
@@ -35,8 +54,18 @@ BarPopup {
         property var info
         readonly property string uuid: info.WinIdList?.[0] ?? ""
 
+        readonly property string app: root.entry.AppId ?? ""
+        readonly property string name: root.entry.AppName ?? ""
+        readonly property var own: Players.titled(app, name, info.display ?? "")
+        // El último que se usó: al pausarlo no pasa a mandar otro de la misma app.
+        property var used: null
+        readonly property var player: Players.list.includes(used) ? used : own ?? (root.lost && child <= 0 ? Players.any(app, name) : null)
+        onOwnChanged: Qt.callLater(root.look)
+        onPlayerChanged: Qt.callLater(root.look)
+        Component.onCompleted: Qt.callLater(root.look)
+
         width: root.card
-        height: 154
+        height: root.plain + (root.playing ? root.controls : 0)
         highlighted: info.IsActive === true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         onClicked: event => {
@@ -70,7 +99,7 @@ BarPopup {
             x: 8
             y: 34
             width: parent.width - 16
-            height: parent.height - y - 8
+            height: parent.height - y - 8 - (tile.player ? root.controls : 0)
             radius: 4
             color: Theme.surface
 
@@ -90,6 +119,32 @@ BarPopup {
                 sourceComponent: Thumbnail { uuid: tile.uuid }
             }
         }
+        // Entre los botones, o sobre uno apagado, un clic no abre la ventana.
+        MouseArea { anchors.fill: keys; visible: keys.visible }
+        Row {
+            id: keys
+            visible: tile.player !== null
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height - height - 5
+            spacing: 8
+
+            MediaKey {
+                visible: (tile.player?.canGoPrevious || tile.player?.canGoNext) ?? false
+                enabled: tile.player?.canGoPrevious ?? false
+                icon: "skip_previous"
+                onClicked: { tile.used = tile.player; tile.player.previous(); }
+            }
+            MediaKey {
+                icon: tile.player?.isPlaying ? "pause" : "play_arrow"
+                onClicked: { tile.used = tile.player; tile.player.togglePlaying(); }
+            }
+            MediaKey {
+                visible: (tile.player?.canGoPrevious || tile.player?.canGoNext) ?? false
+                enabled: tile.player?.canGoNext ?? false
+                icon: "skip_next"
+                onClicked: { tile.used = tile.player; tile.player.next(); }
+            }
+        }
     }
 
     Grid {
@@ -97,10 +152,12 @@ BarPopup {
         spacing: root.gap
 
         Repeater {
+            id: single
             model: root.group ? null : 1
             Card { info: root.entry }
         }
         Repeater {
+            id: several
             model: DelegateModel {
                 id: windows
                 model: root.group ? root.source : null

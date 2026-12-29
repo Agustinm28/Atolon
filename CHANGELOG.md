@@ -10,6 +10,8 @@
 
 ### New
 
+- **Media controls in the window previews**: play, pause and change track from the preview of the app that is playing, such as Spotify or a browser.
+
 ##### Improvements
 
 #### [2026.12.29.1] ####
