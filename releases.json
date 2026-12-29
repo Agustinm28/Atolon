@@ -1,5 +1,20 @@
 [
     {
+        "version": "2026.12.29.1",
+        "es": [
+            "Los colores de la interfaz y del acento pueden salir del fondo de pantalla",
+            "Doce fondos de pantalla de Atolon en Aspecto del sistema, uno con negro puro para pantallas OLED",
+            "Un módulo opcional para ver y cambiar el idioma del teclado",
+            "Los íconos de la barra ya no cambian de lugar"
+        ],
+        "en": [
+            "The interface and accent colors can come from the wallpaper",
+            "Twelve Atolon wallpapers in System look, one with pure black for OLED screens",
+            "An optional module to see and change the keyboard language",
+            "Taskbar icons no longer change place"
+        ]
+    },
+    {
         "version": "2026.12.28.4",
         "es": [
             "Una bienvenida para elegir tema, idioma y barra la primera vez",
