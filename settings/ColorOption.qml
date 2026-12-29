@@ -4,7 +4,7 @@ import QtQuick.Shapes
 import qs.components
 import qs.config
 
-// Fila de colores: el propio del tema, los sugeridos y uno a elección.
+// Fila de colores: el propio del tema, el del fondo de pantalla, los sugeridos y uno a elección.
 Option {
     id: root
 
@@ -14,7 +14,10 @@ Option {
     // Cómo se ve cada valor con el tema actual.
     property var shown: value => value
     property string dialogTitle: ""
-    readonly property bool custom: current !== "" && !colors.includes(current)
+    readonly property bool custom: current !== "" && current !== Theme.fromPaper && !colors.includes(current)
+    // El del fondo de pantalla está elegido o bajo el puntero.
+    property bool pointed: false
+    readonly property bool paper: pointed || current === Theme.fromPaper
     signal picked(string value)
 
     component Dot: Rectangle {
@@ -26,11 +29,13 @@ Option {
         border.color: on ? Theme.text : Theme.border
     }
 
-    Row {
+    // En una ventana angosta pasan a dos filas, para dejar lugar al título.
+    Grid {
+        columns: Math.min(root.colors.length + 3, Math.max(6, Math.floor((root.width - 230) / 34)))
         spacing: 8
 
         Repeater {
-            model: [""].concat(root.colors)
+            model: ["", Theme.fromPaper].concat(root.colors)
             Dot {
                 id: dot
                 required property string modelData
@@ -38,12 +43,22 @@ Option {
                 on: root.current === modelData
                 Symbol {
                     anchors.centerIn: parent
-                    visible: dot.modelData === ""
-                    text: "format_color_reset"
+                    visible: dot.modelData === "" || dot.modelData === Theme.fromPaper
+                    text: dot.modelData === "" ? "format_color_reset" : "wallpaper"
                     font.pixelSize: 16
                     color: dot.color.r * 0.299 + dot.color.g * 0.587 + dot.color.b * 0.114 > 0.55 ? "#1b1b1b" : "#ffffff"
                 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(dot.modelData) }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    hoverEnabled: dot.modelData === Theme.fromPaper
+                    onContainsMouseChanged: if (hoverEnabled) {
+                        // La descripción cambia: la fila no se achica bajo el puntero.
+                        root.minimumHeight = containsMouse ? root.height : 52;
+                        root.pointed = containsMouse;
+                    }
+                    onClicked: root.picked(dot.modelData)
+                }
             }
         }
 
@@ -86,7 +101,7 @@ Option {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     picker.active = true;
-                    picker.item.selectedColor = root.current || root.shown("");
+                    picker.item.selectedColor = root.custom ? root.current : root.shown(root.current);
                     picker.item.open();
                 }
             }

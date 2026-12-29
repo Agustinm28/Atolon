@@ -21,6 +21,7 @@ ShellRoot {
         Apps.list;
         RecentApps.list;
         ClipboardHistory.model;
+        WallpaperColors.follow();
         SystemColors.follow();
         SystemLook.follow();
         Session.updateKeys();

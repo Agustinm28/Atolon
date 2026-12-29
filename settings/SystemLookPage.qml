@@ -15,6 +15,8 @@ Column {
     readonly property bool following: SystemLook.following || SystemColors.active
     readonly property string error: SystemColors.error || SystemLook.error
     property bool allPapers: false
+    // Pestaña de los fondos; vacía, la del que está en uso.
+    property string papersTab: ""
 
     function followAll(on: bool): void {
         SystemColors.set(on);
@@ -108,17 +110,33 @@ Column {
         visible: root.info?.desktop ?? false
         title: I18n.tr("Fondo de pantalla")
 
+        Item {
+            width: parent.width
+            height: tabs.height + 12
+            Choice {
+                id: tabs
+                x: 16
+                y: 12
+                options: [{ value: "atolon", text: "Atolon" }, { value: "system", text: I18n.tr("Sistema") }]
+                current: root.papersTab || ((root.info?.wallpapers ?? []).some(p => p.own && p.value === root.info.wallpaper) ? "atolon" : "system")
+                onPicked: v => root.papersTab = v
+            }
+        }
         Grid {
             id: papers
+            readonly property bool own: tabs.current === "atolon"
             readonly property var list: {
-                const all = root.info?.wallpapers ?? [];
+                const every = root.info?.wallpapers ?? [];
+                const all = every.filter(p => (p.own === true) === own);
+                if (own)
+                    return all;
                 const now = root.info?.wallpaper ?? "";
                 // Uno elegido a mano no está en las carpetas del sistema.
-                return !now || all.some(p => p.value === now) ? all : [{ value: now, preview: now }].concat(all);
+                return !now || every.some(p => p.value === now) ? all : [{ value: now, preview: now }].concat(all);
             }
             // El que está en uso siempre queda a la vista.
             readonly property var shown: {
-                if (root.allPapers)
+                if (own || root.allPapers)
                     return list;
                 const now = list.filter(p => p.value === root.info.wallpaper);
                 return now.concat(list.filter(p => !now.includes(p))).slice(0, 8);
@@ -171,7 +189,7 @@ Column {
             Row {
                 spacing: 8
                 ActionButton {
-                    visible: papers.list.length > 8
+                    visible: !papers.own && papers.list.length > 8
                     text: root.allPapers ? I18n.tr("Ver menos") : I18n.tr("Ver todos")
                     onClicked: root.allPapers = !root.allPapers
                 }
@@ -191,7 +209,10 @@ Column {
             sourceComponent: FileDialog {
                 title: I18n.tr("Elegir el fondo de pantalla")
                 nameFilters: [I18n.tr("Imágenes (*.png *.jpg *.jpeg *.webp *.avif *.jxl)")]
-                onAccepted: SystemLook.choose("wallpaper", decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")))
+                onAccepted: {
+                    root.papersTab = "";
+                    SystemLook.choose("wallpaper", decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")));
+                }
             }
         }
     }

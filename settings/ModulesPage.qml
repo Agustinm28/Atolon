@@ -11,6 +11,7 @@ Column {
         tasks: { title: I18n.tr("Ventanas y apps fijadas"), icon: "select_window" },
         tray: { title: I18n.tr("Bandeja"), icon: "expand_less" },
         clipboard: { title: I18n.tr("Portapapeles"), icon: "content_paste" },
+        keyboard: { title: I18n.tr("Idioma del teclado"), icon: "keyboard" },
         status: { title: I18n.tr("Red y volumen"), icon: "tune" },
         clock: { title: I18n.tr("Reloj"), icon: "schedule" }
     })

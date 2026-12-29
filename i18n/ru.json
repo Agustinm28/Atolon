@@ -127,6 +127,7 @@
   "Necesita el estilo Darkly": "Нужен стиль Darkly",
   "La misma familia que Atolon; el tamaño se elige aparte": "То же семейство, что и в Atolon; размер выбирается отдельно",
   "Carpetas y lugares con tu color de acento; el resto son los tuyos, en su versión clara u oscura": "Папки и места в цвете акцента; остальные значки ваши, в светлом или тёмном варианте",
+  "Del fondo de pantalla": "Из обоев",
   "Fondo de pantalla": "Обои",
   "Otro fondo": "Другие обои",
   "Se aplica en todas las pantallas": "Применяется ко всем экранам",
@@ -580,5 +581,7 @@
   "El panel de Plasma sigue en su lugar. Para usar solo Atolon: Configuración → Inicio y Plasma": "Панель Plasma остаётся на месте. Чтобы использовать только Atolon: Настройки → Запуск и Plasma",
   "Ver más opciones": "Другие параметры",
   "Empezar": "Начать",
-  "Aparece al llevar el puntero al borde. Mientras elegís, queda a la vista": "Появляется, когда указатель касается края. Пока вы выбираете, она остаётся на виду"
+  "Aparece al llevar el puntero al borde. Mientras elegís, queda a la vista": "Появляется, когда указатель касается края. Пока вы выбираете, она остаётся на виду",
+  "Idioma del teclado": "Язык клавиатуры",
+  "Agregar o quitar idiomas": "Добавить или удалить языки"
 }

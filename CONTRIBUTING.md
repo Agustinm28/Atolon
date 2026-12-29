@@ -39,6 +39,21 @@ The installer, the command help and the release notes are only in Spanish and En
 - Whatever depends on KDE goes in `platform/kde/`.
 - Colors, sizes and radii come from `config/Theme.qml`, so that every theme works.
 - One change per pull request, with a screenshot if it can be seen.
-- Run `python3 packaging/check.py` before sending it; GitHub runs the same check.
+- If users will notice the change, describe it in `CHANGELOG.md`, under `[Unreleased]`, in English.
+- Run the same checks as GitHub before sending it:
+
+```sh
+python3 packaging/check.py                 # translations, versions and scripts
+python3 -m unittest discover -s tests      # tests, without touching your settings
+python3 packaging/qml.py                   # QML syntax, needs qt6-declarative
+```
+
+Nobody pushes to `main` directly: every change arrives through a pull request, and it can only be merged when those checks pass. The rule is in `.github/rulesets/main.json`.
+
+## Publishing a version
+
+1. `CHANGELOG.md` has a summary and the changes under `[Unreleased]`: that text becomes the GitHub release.
+2. Run `python3 packaging/release.py "novedad corta en español" "the same in English"`, with one pair for each highlight. Atolon shows those in Settings → Updates. The script picks the version number.
+3. Commit, push and open a pull request to `main`. When it is merged, GitHub Actions creates the tag and the release.
 
 By contributing you agree to publish your work under the [GPL-3.0](LICENSE).
