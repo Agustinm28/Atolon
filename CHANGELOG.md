@@ -10,6 +10,22 @@
 
 ##### Improvements
 
+#### [2026.12.29.2] ####
+
+# What’s Changed
+
+This update adds **media controls to the window previews** and fixes the **line around the edge-to-edge taskbar**.
+
+# Changelog
+
+### Fixes
+
+- Fixed the wallpaper showing through a thin line around the taskbar when it goes from edge to edge. Only the side facing the desktop has a line now.
+
+### New
+
+- **Media controls in the window previews**: play, pause and change track from the preview of the app that is playing, such as Spotify or a browser.
+
 #### [2026.12.29.1] ####
 
 # What’s Changed

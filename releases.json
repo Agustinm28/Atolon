@@ -1,5 +1,16 @@
 [
     {
+        "version": "2026.12.29.2",
+        "es": [
+            "Las miniaturas de la barra tienen controles para pausar y cambiar de tema en la app que está reproduciendo",
+            "La barra de borde a borde ya no deja ver el fondo de pantalla en una línea alrededor"
+        ],
+        "en": [
+            "Taskbar previews have controls to pause and change track in the app that is playing",
+            "The edge-to-edge taskbar no longer shows the wallpaper in a line around it"
+        ]
+    },
+    {
         "version": "2026.12.29.1",
         "es": [
             "Los colores de la interfaz y del acento pueden salir del fondo de pantalla",
