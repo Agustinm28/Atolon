@@ -2,6 +2,18 @@
 
 # What’s Changed
 
+# Changelog
+
+### Fixes
+
+### New
+
+##### Improvements
+
+#### [2026.12.29.1] ####
+
+# What’s Changed
+
 This update keeps the **taskbar icons in their place** on every monitor, adds a **keyboard language** button, brings **twelve wallpapers** made for Atolon and can take its **colors from your wallpaper**.
 
 # Changelog
