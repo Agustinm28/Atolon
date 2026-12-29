@@ -195,6 +195,18 @@ PanelWindow {
                 anchors.fill: parent
                 visible: root.mode !== "islands"
                 radius: root.mode === "full" ? 0 : Theme.radius
+                border.width: root.mode === "full" ? 0 : Theme.borderWidth
+
+                // De borde a borde solo se marca el lado del escritorio. Va sobre el
+                // relleno: Qt no lo pinta detrás de un borde y se vería el fondo de pantalla.
+                Rectangle {
+                    visible: root.mode === "full"
+                    color: Theme.border
+                    x: root.position === "left" ? parent.width - width : 0
+                    y: root.position === "top" ? parent.height - height : 0
+                    width: root.vertical ? Theme.borderWidth : parent.width
+                    height: root.vertical ? parent.height : Theme.borderWidth
+                }
             }
 
             // Un clic en una parte vacía cierra el panel abierto.

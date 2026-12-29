@@ -6,6 +6,8 @@
 
 ### Fixes
 
+- Fixed the wallpaper showing through a thin line around the taskbar when it goes from edge to edge. Only the side facing the desktop has a line now.
+
 ### New
 
 ##### Improvements
