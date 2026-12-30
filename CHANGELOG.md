@@ -10,6 +10,8 @@
 
 ##### Improvements
 
+- Videos resized for the live wallpapers keep more detail when they are converted with an AMD or Intel graphics card. The ones you already have are converted again the next time you choose a wallpaper or a resolution.
+
 #### [2026.12.30.2] ####
 
 # What’s Changed

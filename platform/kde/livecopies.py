@@ -19,6 +19,8 @@ from colors import CONFIG, DATA, Failure, run
 COPIES = Path(DATA) / "atolon/live"
 STATE = CONFIG / "atolon/live-copy.json"
 SIZES = ("original", "screen", "1440", "1080")
+# Sube cuando cambia la calidad: las copias anteriores se rehacen al elegir un fondo o su resolución.
+QUALITY = 2
 # Por debajo de esto la diferencia no paga la conversión.
 WORTH = 0.9
 
@@ -71,7 +73,7 @@ def goal(size, video, screen):
 
 def place(folder, file, size):
     about = file.stat()
-    name = hashlib.sha256(f"{file}\n{about.st_mtime_ns}\n{about.st_size}".encode()).hexdigest()[:16]
+    name = hashlib.sha256(f"{file}\n{about.st_mtime_ns}\n{about.st_size}\n{QUALITY}".encode()).hexdigest()[:16]
     return COPIES / name / Path(folder).name / f"{size[0]}x{size[1]}.mp4"
 
 
@@ -82,7 +84,7 @@ def ways(video, size):
     rate = f"{max(2000, int(width * height * video['rate'] * 0.1 / 1000))}k"
     for card in sorted(Path("/dev/dri").glob("renderD*")):
         yield (["-hwaccel", "vaapi", "-hwaccel_output_format", "vaapi", "-vaapi_device", str(card)],
-               ["-vf", f"scale_vaapi={width}:{height}:format=nv12", "-c:v", "h264_vaapi", "-qp", "20"])
+               ["-vf", f"scale_vaapi={width}:{height}:format=nv12", "-c:v", "h264_vaapi", "-qp", "17"])
     yield ["-hwaccel", "cuda"], ["-vf", f"scale={width}:{height},format=yuv420p", "-c:v", "h264_nvenc", "-cq", "21"]
     threads = ["-threads", str(max(1, (os.cpu_count() or 2) // 2))]
     yield threads, ["-vf", f"scale={width}:{height},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", *threads]
