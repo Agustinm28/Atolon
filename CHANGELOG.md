@@ -6,6 +6,20 @@
 
 ### Fixes
 
+### New
+
+##### Improvements
+
+#### [2026.12.30.2] ####
+
+# What’s Changed
+
+This update adds Atolon's own **window for administrator permissions**, lets you **drag files onto the taskbar icons**, makes the **taskbar buttons respond up to the edge of the screen**, and **keeps your Plasma colors** on new installs.
+
+# Changelog
+
+### Fixes
+
 - The show desktop button now minimizes every window, and pressing it again brings them back. Opening an app in between no longer brings back all the others.
 
 ### New
