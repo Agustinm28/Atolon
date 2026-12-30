@@ -691,7 +691,7 @@
   "De 0.1 a 16; la normal es 1": "От 0.1 до 16; обычная — 1",
   "Para escenas y fondos web. Los videos van a los suyos": "Для сцен и веб-обоев. Видео идут со своей частотой",
   "Límite de cuadros por segundo": "Предел кадров в секунду",
-  "Para achicarlos hace falta ffmpeg": "Для уменьшения нужен ffmpeg",
+  "Para achicarlos hace falta ffmpeg. Instalá el paquete ffmpeg (en Fedora, ffmpeg-free) y volvé a abrir la configuración": "Чтобы уменьшить их, нужен ffmpeg. Установите пакет ffmpeg (в Fedora — ffmpeg-free) и снова откройте настройки",
   "Preparando una copia más chica… ": "Создаётся уменьшенная копия… ",
   "Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca": "Меньшие расходуют меньше памяти и видеокарты. Используется копия: оригинал не меняется",
   "La original": "Исходное",

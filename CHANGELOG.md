@@ -27,7 +27,7 @@ This update adds experimental **live wallpapers**, a **batteries module** for th
 
 ### New
 
-- **Live wallpapers** (experimental), from Settings → System look: choose videos, scenes and web wallpapers from Wallpaper Engine, with all their options and separate settings for each screen. They need the Wallpaper Engine plugin for KDE, which can be installed from there.
+- **Live wallpapers** (experimental), from Settings → System look: choose videos, scenes and web wallpapers from Wallpaper Engine, with all their options and separate settings for each screen. They need the Wallpaper Engine plugin for KDE, which can be installed from there. Lowering the resolution of videos also needs ffmpeg.
 - **Batteries module** for the taskbar: shows the battery level of your connected devices, such as mice and headphones. It can be a single icon or show every level on the taskbar. It comes hidden; turn it on in Settings → Modules.
 - **Search in the settings**: finds pages and single options, takes you to them and marks them for a moment. Ctrl+F goes to it.
 

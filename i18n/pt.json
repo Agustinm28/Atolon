@@ -691,7 +691,7 @@
   "De 0.1 a 16; la normal es 1": "De 0.1 a 16; a normal é 1",
   "Para escenas y fondos web. Los videos van a los suyos": "Para cenas e papéis de parede web. Os vídeos usam os seus",
   "Límite de cuadros por segundo": "Limite de quadros por segundo",
-  "Para achicarlos hace falta ffmpeg": "Para reduzi-los é preciso o ffmpeg",
+  "Para achicarlos hace falta ffmpeg. Instalá el paquete ffmpeg (en Fedora, ffmpeg-free) y volvé a abrir la configuración": "Para reduzi-los é preciso o ffmpeg. Instale o pacote ffmpeg (ffmpeg-free no Fedora) e abra as configurações novamente",
   "Preparando una copia más chica… ": "Preparando uma cópia menor… ",
   "Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca": "Menores gastam menos memória e placa de vídeo. Usa uma cópia: o original não é alterado",
   "La original": "Original",

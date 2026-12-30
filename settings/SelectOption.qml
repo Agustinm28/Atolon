@@ -6,9 +6,12 @@ Option {
 
     property var options: []
     property var current
+    property bool locked: false
     signal picked(var value)
 
     DropMenu {
+        enabled: !root.locked
+        opacity: root.locked ? 0.5 : 1
         options: root.options
         current: root.current
         maxWidth: root.width * 0.5

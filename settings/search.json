@@ -228,7 +228,7 @@
   {"page": "look", "title": "No cambiar en pausa", "group": "Cambio de fondo", "notes": [], "tab": "general"},
   {"page": "look", "title": "Qué fondos entran", "group": "Cambio de fondo", "notes": [], "tab": "general"},
   {"page": "look", "title": "Videos", "group": "Todos los fondos", "notes": [], "tab": "general"},
-  {"page": "look", "title": "Resolución", "group": "Videos", "notes": ["Para achicarlos hace falta ffmpeg", "Preparando una copia más chica… ", "Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca"], "tab": "general"},
+  {"page": "look", "title": "Resolución", "group": "Videos", "notes": ["Para achicarlos hace falta ffmpeg. Instalá el paquete ffmpeg (en Fedora, ffmpeg-free) y volvé a abrir la configuración", "Preparando una copia más chica… ", "Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca"], "tab": "general"},
   {"page": "look", "title": "Reproductor", "group": "Videos", "notes": [], "tab": "general"},
   {"page": "look", "title": "Decodificación", "group": "Videos", "notes": ["Automática usa la placa de video; Por software, el procesador"], "tab": "general"},
   {"page": "look", "title": "Mostrar datos de Mpv", "group": "Videos", "notes": [], "tab": "general"},

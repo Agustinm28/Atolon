@@ -88,7 +88,7 @@ Claro, en tonos arena y terracota.
 - Quickshell 0.3 o posterior, compilado para la versión de Qt instalada
 - Plasma 6 (KWin, `libtaskmanager`, Kirigami y PowerDevil)
 - NetworkManager, Python 3 y libnotify
-- Opcionales: BlueZ (Bluetooth), power-profiles-daemon (modos de energía) y SDDM (inicio de sesión). Lo que falte no se muestra
+- Opcionales: BlueZ (Bluetooth), power-profiles-daemon (modos de energía), SDDM (inicio de sesión) y ffmpeg (copias más chicas de los fondos en video). Lo que falte no se muestra
 - Fuentes Inter y Material Symbols Rounded
 
 ## Instalación

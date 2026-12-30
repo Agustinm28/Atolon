@@ -364,19 +364,20 @@ FocusScope {
                 SelectOption {
                     readonly property bool possible: Live.info?.resizes ?? false
                     title: I18n.tr("Resolución")
-                    note: !possible ? I18n.tr("Para achicarlos hace falta ffmpeg")
+                    note: !possible ? I18n.tr("Para achicarlos hace falta ffmpeg. Instalá el paquete ffmpeg (en Fedora, ffmpeg-free) y volvé a abrir la configuración")
                         : Live.copying ? I18n.tr("Preparando una copia más chica… ") + Live.copied + " %"
                         : Live.copyError ? I18n.error(Live.copyError)
                         : I18n.tr("Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca")
-                    enabled: possible
-                    opacity: possible ? 1 : 0.5
+                    // El aviso se tiene que poder leer: solo se atenúa el botón.
+                    locked: !possible
                     options: [
                         { value: "original", text: I18n.tr("La original") },
                         { value: "screen", text: I18n.tr("La de cada pantalla") },
                         { value: "1440", text: "1440p" },
                         { value: "1080", text: "1080p" }
                     ]
-                    current: root.options.Size
+                    // Sin ffmpeg se ve el original, aunque se haya elegido otra.
+                    current: possible ? root.options.Size : "original"
                     onPicked: v => Live.set("Size", v)
                 }
                 Option {

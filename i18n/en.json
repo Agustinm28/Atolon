@@ -691,7 +691,7 @@
   "De 0.1 a 16; la normal es 1": "From 0.1 to 16; normal is 1",
   "Para escenas y fondos web. Los videos van a los suyos": "For scenes and web wallpapers. Videos play at their own",
   "Límite de cuadros por segundo": "Frames per second limit",
-  "Para achicarlos hace falta ffmpeg": "Making them smaller needs ffmpeg",
+  "Para achicarlos hace falta ffmpeg. Instalá el paquete ffmpeg (en Fedora, ffmpeg-free) y volvé a abrir la configuración": "Making them smaller needs ffmpeg. Install the ffmpeg package (ffmpeg-free on Fedora) and open the settings again",
   "Preparando una copia más chica… ": "Preparing a smaller copy… ",
   "Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca": "Smaller ones use less memory and graphics card. Uses a copy: the original isn’t touched",
   "La original": "Original",

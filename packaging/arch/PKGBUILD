@@ -15,6 +15,7 @@ optdepends=(
     'bluez: Bluetooth controls'
     'power-profiles-daemon: power modes'
     'plasma-systemmonitor: system monitor shortcut'
+    'ffmpeg: smaller copies of video wallpapers'
 )
 provides=(atolon)
 conflicts=(atolon)

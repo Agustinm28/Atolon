@@ -691,7 +691,7 @@
   "De 0.1 a 16; la normal es 1": "Da 0.1 a 16; quella normale è 1",
   "Para escenas y fondos web. Los videos van a los suyos": "Per scene e sfondi web. I video usano i propri",
   "Límite de cuadros por segundo": "Limite di fotogrammi al secondo",
-  "Para achicarlos hace falta ffmpeg": "Per ridurli serve ffmpeg",
+  "Para achicarlos hace falta ffmpeg. Instalá el paquete ffmpeg (en Fedora, ffmpeg-free) y volvé a abrir la configuración": "Per ridurli serve ffmpeg. Installa il pacchetto ffmpeg (ffmpeg-free su Fedora) e riapri le impostazioni",
   "Preparando una copia más chica… ": "Preparazione di una copia più piccola… ",
   "Más chicos gastan menos memoria y placa de video. Usa una copia: el original no se toca": "Più piccoli usano meno memoria e scheda video. Usa una copia: l’originale non si tocca",
   "La original": "Originale",
