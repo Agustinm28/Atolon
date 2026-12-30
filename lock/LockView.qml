@@ -39,6 +39,8 @@ FocusScope {
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
 
     property bool awake: false
+    // Aparece por el teclado de otro monitor: no le quita el foco.
+    property bool following: false
     property string message: ""
     // Ya está autorizado sin contraseña: falta un clic, para no abrir por accidente.
     property bool free: false
@@ -96,7 +98,8 @@ FocusScope {
     }
     onAwakeChanged: {
         if (awake) {
-            Window.window?.requestActivate();
+            if (!following)
+                Window.window?.requestActivate();
             idle.restart();
             focusField();
             auth.startAuthenticating();
@@ -108,6 +111,19 @@ FocusScope {
         }
     }
 
+    Connections {
+        target: PasswordSync
+        function onTyped() {
+            root.following = !root.Window.active;
+            root.wake();
+            root.following = false;
+        }
+        function onDismissed() {
+            root.menu = null;
+            if (root.idles)
+                root.awake = false;
+        }
+    }
     Connections {
         target: root.auth
         function onFailed(kind) {
@@ -355,7 +371,7 @@ FocusScope {
                 font.pixelSize: 15
                 KeyNavigation.tab: input
                 onAccepted: if (text) input.forceActiveFocus()
-                Keys.onPressed: event => { root.wake(); event.accepted = false; }
+                Keys.onPressed: event => { PasswordSync.typed(); event.accepted = false; }
             }
         }
         Rectangle {
@@ -399,14 +415,13 @@ FocusScope {
                     if (event.key === Qt.Key_Escape) {
                         // Plasma también apaga la pantalla.
                         root.clear();
-                        root.menu = null;
-                        if (root.idles)
-                            root.awake = false;
+                        PasswordSync.dismissed();
                         event.accepted = true;
                         return;
                     }
-                    root.wake();
-                    event.accepted = false;
+                    PasswordSync.typed();
+                    // La barra que despierta la pantalla no es parte de la contraseña.
+                    event.accepted = !seen && event.key === Qt.Key_Space;
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         event.accepted = true;
                         if (seen)

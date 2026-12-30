@@ -6,6 +6,9 @@
 
 ### Fixes
 
+- Fixed the lock screen seeming to ignore the keyboard with more than one monitor: any key now shows the password field on all of them. The space bar that wakes it is no longer typed into the password.
+- Fixed the login screen sending the keyboard to a different monitor from the one showing the password field.
+
 ### New
 
 ##### Improvements
