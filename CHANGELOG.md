@@ -13,6 +13,8 @@
 
 ##### Improvements
 
+- The System tab of the wallpapers shows three rows, like the Atolon one.
+
 #### [2026.12.29.2] ####
 
 # What’s Changed

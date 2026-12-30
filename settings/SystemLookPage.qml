@@ -125,6 +125,8 @@ Column {
         Grid {
             id: papers
             readonly property bool own: tabs.current === "atolon"
+            // Tres filas, como la pestaña de Atolon.
+            readonly property int few: 12
             readonly property var list: {
                 const every = root.info?.wallpapers ?? [];
                 const all = every.filter(p => (p.own === true) === own);
@@ -139,7 +141,7 @@ Column {
                 if (own || root.allPapers)
                     return list;
                 const now = list.filter(p => p.value === root.info.wallpaper);
-                return now.concat(list.filter(p => !now.includes(p))).slice(0, 8);
+                return now.concat(list.filter(p => !now.includes(p))).slice(0, few);
             }
             readonly property real cell: Math.floor((width - 32 - spacing * 3) / 4)
             width: parent.width
@@ -189,7 +191,7 @@ Column {
             Row {
                 spacing: 8
                 ActionButton {
-                    visible: !papers.own && papers.list.length > 8
+                    visible: !papers.own && papers.list.length > papers.few
                     text: root.allPapers ? I18n.tr("Ver menos") : I18n.tr("Ver todos")
                     onClicked: root.allPapers = !root.allPapers
                 }
