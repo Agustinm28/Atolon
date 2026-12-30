@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.bar
 import qs.components
 import qs.config
 import qs.services
@@ -41,7 +42,7 @@ ListView {
     // Da tiempo a pasar del ícono a las miniaturas.
     Timer {
         interval: 300
-        running: root.previewed !== null && !root.previewed.hovered && !(root.previewed.previews?.hovered ?? false)
+        running: root.previewed !== null && !root.previewed.hovered && !root.previewed.carried && !(root.previewed.previews?.hovered ?? false) && !(root.previewed.previews?.carried ?? false)
         onTriggered: root.closePreviews()
     }
 
@@ -138,6 +139,32 @@ ListView {
             interval: root.previewed ? 80 : 450
             running: task.previewable && task.hovered && !task.tipBlocked && !root.busy && root.previewed !== task
             onTriggered: task.showPreviews()
+        }
+        // Un archivo arrastrado desde otra app: al esperar encima trae la ventana, o las
+        // miniaturas si hay varias; al soltarlo se abre con esta app.
+        carried: drop.containsDrag
+        BarDrop {
+            id: drop
+            anchors.fill: parent
+            bar: root.bar
+            takesFiles: true
+            onFilesDropped: urls => {
+                task.tipBlocked = true;
+                root.closePreviews();
+                source.openUrls(task.index, urls);
+            }
+        }
+        Timer {
+            interval: root.previewed ? 80 : 400
+            running: task.carried && task.running && root.previewed !== task
+            onTriggered: {
+                if (task.group) {
+                    task.showPreviews();
+                    return;
+                }
+                root.closePreviews();
+                source.activate(task.index, -1);
+            }
         }
         LazyLoader {
             id: previewLoader

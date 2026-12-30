@@ -158,6 +158,8 @@ PanelWindow {
     Item {
         anchors.fill: parent
         HoverHandler { id: hover }
+        // Muestra la barra oculta al llevar un archivo hasta el borde.
+        BarDrop { anchors.fill: parent; bar: root }
 
         Item {
             id: track

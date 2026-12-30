@@ -1,5 +1,6 @@
 import QtQuick
 import QtQml.Models
+import qs.bar
 import qs.components
 import qs.config
 import qs.platform.kde
@@ -25,6 +26,10 @@ BarPopup {
     readonly property int columns: bar.vertical ? Math.ceil(count / fit) : Math.min(count, fit)
 
     signal done
+
+    // Miniaturas con algo arrastrado encima.
+    property int carrying: 0
+    readonly property bool carried: carrying > 0
 
     // Todas miden lo mismo, aunque una sola tenga controles.
     property bool playing: false
@@ -78,6 +83,26 @@ BarPopup {
             }
             root.source.activate(root.row, child);
             root.done();
+        }
+
+        carried: drop.containsDrag
+        onCarriedChanged: root.carrying += carried ? 1 : -1
+        Component.onDestruction: if (carried) root.carrying -= 1
+        BarDrop {
+            id: drop
+            anchors.fill: parent
+            bar: root.bar
+            takesFiles: true
+            onFilesDropped: urls => {
+                root.source.openUrls(root.row, urls);
+                root.done();
+            }
+        }
+        // Al esperar encima trae esa ventana, para soltar el archivo adentro.
+        Timer {
+            interval: 400
+            running: tile.carried
+            onTriggered: root.source.activate(root.row, tile.child)
         }
 
         AppIcon { x: 8; y: 8; width: 16; height: 16; source: tile.info.decoration }

@@ -192,6 +192,13 @@ La línea al final de la barra minimiza todas las ventanas; otro clic las devuel
 
 Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
 
+Al arrastrar un archivo desde otra app hasta un ícono de la barra:
+
+- **Esperar encima** trae la ventana al frente, para soltarlo adentro. Con varias ventanas muestra las miniaturas, para elegir una de la misma manera.
+- **Soltarlo sobre el ícono** lo abre con esa app, esté abierta o no.
+
+Si la barra está oculta, aparece al llegar al borde.
+
 ### Menú de aplicaciones
 
 - Se busca escribiendo directamente: flechas para elegir, Enter para abrir y Esc para volver o cerrar.

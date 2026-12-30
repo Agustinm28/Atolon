@@ -7,6 +7,8 @@ Rectangle {
 
     property bool filled: false
     property bool highlighted: false
+    // Tiene encima algo arrastrado desde otra app, que no cuenta como puntero.
+    property bool carried: false
     readonly property alias hovered: mouse.containsMouse
     property alias acceptedButtons: mouse.acceptedButtons
 
@@ -24,7 +26,7 @@ Rectangle {
 
     radius: Theme.radiusSmall
     color: mouse.pressed ? Theme.surfacePressed
-        : mouse.containsMouse ? (highlighted && Theme.tint > 0 ? Qt.tint(Theme.selected, Theme.surface) : Theme.surfaceHover)
+        : mouse.containsMouse || carried ? (highlighted && Theme.tint > 0 ? Qt.tint(Theme.selected, Theme.surface) : Theme.surfaceHover)
         : highlighted ? Theme.selected : filled ? Theme.surface : "transparent"
 
     Behavior on color {

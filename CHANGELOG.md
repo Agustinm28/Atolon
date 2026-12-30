@@ -11,6 +11,7 @@
 ### New
 
 - Atolon now shows its own window when an app needs administrator permission, instead of the Plasma one, with a sound. The system still checks the password, and the Plasma window comes back if Atolon closes. It can be turned off in Settings → Lock and login.
+- Files can be dragged from other apps onto the taskbar icons. Waiting over an icon brings its window to the front, or shows the previews if there are several, and dropping the file opens it with that app. The hidden taskbar appears when the file reaches the edge.
 
 ##### Improvements
 
