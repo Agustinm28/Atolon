@@ -1,7 +1,7 @@
 [
   {"page": "appearance", "title": "Colores", "group": "", "notes": []},
-  {"page": "appearance", "title": "Color de la interfaz", "group": "Colores", "notes": ["Del fondo de pantalla", "Barra, menús y paneles"]},
-  {"page": "appearance", "title": "Color de acento", "group": "Colores", "notes": ["Del fondo de pantalla", "Botones, controles y lo que está activo"]},
+  {"page": "appearance", "title": "Color de la interfaz", "group": "Colores", "notes": ["Barra, menús y paneles"]},
+  {"page": "appearance", "title": "Color de acento", "group": "Colores", "notes": ["Botones, controles y lo que está activo"]},
   {"page": "appearance", "title": "Idioma", "group": "", "notes": []},
   {"page": "appearance", "title": "Idioma de Atolon", "group": "Idioma", "notes": []},
   {"page": "appearance", "title": "Ajustes de este tema", "group": "", "notes": []},
@@ -104,6 +104,8 @@
   {"page": "lock", "title": "Usar el de Atolon", "group": "Inicio de sesión", "notes": ["Aplicando los cambios…", "Necesita SDDM, y este sistema usa otro inicio de sesión", "Pide la contraseña de administrador. SDDM sigue comprobando la tuya, y al apagarlo vuelve el tema anterior"]},
   {"page": "lock", "title": "Vista previa", "group": "Inicio de sesión", "notes": ["Ocupa la pantalla 15 segundos y se cierra sola. No comprueba la contraseña"]},
   {"page": "lock", "title": "Mostrar el fondo mientras carga el escritorio", "group": "Inicio de sesión", "notes": ["Reemplaza la pantalla de carga de Plasma, para no esperar en negro. No pide contraseña"]},
+  {"page": "lock", "title": "Permisos de administrador", "group": "", "notes": []},
+  {"page": "lock", "title": "Pedir la contraseña con la ventana de Atolon", "group": "Permisos de administrador", "notes": ["El sistema la sigue comprobando. Si Atolon se cierra, vuelve la ventana de Plasma"]},
   {"page": "lock", "title": "Fondo", "group": "", "notes": []},
   {"page": "lock", "title": "Imagen", "group": "Fondo", "notes": ["La misma del escritorio"]},
   {"page": "lock", "title": "Desenfocar al pedir la contraseña", "group": "Fondo", "notes": []},

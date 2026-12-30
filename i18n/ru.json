@@ -723,5 +723,14 @@
   "Al lado": "Рядом",
   "Estilo del calendario y las notificaciones": "Стиль календаря и уведомлений",
   "Separados": "Раздельно",
-  "Con una línea": "С линией"
+  "Con una línea": "С линией",
+  "Permisos de administrador": "Права администратора",
+  "Pedir la contraseña con la ventana de Atolon": "Запрашивать пароль в окне Atolon",
+  "El sistema la sigue comprobando. Si Atolon se cierra, vuelve la ventana de Plasma": "Пароль по-прежнему проверяет система. Если Atolon закроется, вернётся окно Plasma",
+  "No se pudo usar la ventana de autorización de Atolon": "Не удалось использовать окно авторизации Atolon",
+  "Sigue la de Plasma": "Используется окно Plasma",
+  "Se necesita autorización": "Требуется авторизация",
+  "Autorizar": "Разрешить",
+  "Comprobando…": "Проверка…",
+  "El que elegiste en Plasma": "Выбранный в Plasma"
 }

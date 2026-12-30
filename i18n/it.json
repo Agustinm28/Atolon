@@ -723,5 +723,14 @@
   "Al lado": "Affiancate",
   "Estilo del calendario y las notificaciones": "Stile di calendario e notifiche",
   "Separados": "Separati",
-  "Con una línea": "Con una linea"
+  "Con una línea": "Con una linea",
+  "Permisos de administrador": "Permessi di amministratore",
+  "Pedir la contraseña con la ventana de Atolon": "Chiedere la password con la finestra di Atolon",
+  "El sistema la sigue comprobando. Si Atolon se cierra, vuelve la ventana de Plasma": "Il sistema continua a verificarla. Se Atolon si chiude, torna la finestra di Plasma",
+  "No se pudo usar la ventana de autorización de Atolon": "Impossibile usare la finestra di autorizzazione di Atolon",
+  "Sigue la de Plasma": "Resta in uso quella di Plasma",
+  "Se necesita autorización": "Autorizzazione necessaria",
+  "Autorizar": "Autorizza",
+  "Comprobando…": "Verifica in corso…",
+  "El que elegiste en Plasma": "Quello scelto in Plasma"
 }

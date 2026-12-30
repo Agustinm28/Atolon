@@ -115,7 +115,7 @@ En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packagi
 
 ## ¿Es seguro probarlo?
 
-- **Qué cambia al abrirse:** el estilo de las apps y las ventanas. Guarda lo que tenías, y cada parte tiene su interruptor en Configuración → Aspecto del sistema.
+- **Qué cambia al abrirse:** el estilo de las apps y las ventanas. Guarda lo que tenías, y cada parte tiene su interruptor en Configuración → Aspecto del sistema. También la ventana que pide la contraseña de administrador, que vuelve a ser la de Plasma cuando Atolon se cierra.
 - **Qué no cambia hasta que se lo pidas:** el panel de Plasma, la pantalla de bloqueo y el inicio de sesión.
 - **Cómo volver atrás:** `atolon restore` devuelve tus paneles, incluso si la barra no abre. Antes de reemplazarlos, copia la configuración de Plasma a `~/.config/atolon/backup/`.
 - **Permisos:** solo el inicio de sesión pide la contraseña de administrador, porque SDDM corre fuera de tu cuenta.
@@ -214,6 +214,10 @@ En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo 
 
 «Mostrar el fondo mientras carga el escritorio» reemplaza la pantalla de carga de Plasma por el mismo fondo.
 
+### Permisos de administrador
+
+En la misma página, «Pedir la contraseña con la ventana de Atolon» reemplaza la ventana que aparece cuando una app necesita permisos. Viene activada. El sistema (polkit) sigue comprobando la contraseña, y Atolon no la guarda. Mientras está en uso se detiene `plasma-polkit-agent`; si Atolon se cierra o falla, vuelve a los pocos segundos. No cambia las ventanas de KWallet ni las de claves SSH, que son de otros programas.
+
 ### Bandeja
 
 La flecha abre el drawer. El clic derecho sobre un ícono muestra su menú; el alfiler de arriba lo deja siempre visible en la barra. También se puede arrastrar el ícono del drawer a la barra para fijarlo, o de la barra al drawer (o a la flecha) para devolverlo; soltarlo en otro lugar no cambia nada.
@@ -287,8 +291,9 @@ atolon clipboard
 | `osd.brightness` | Indicador al usar las teclas de brillo |
 | `lock.wallpaper`, `lock.blur`, `lock.time` | Fondo (vacío, el del escritorio), desenfoque y formato de la hora (vacío, el de la barra) de la pantalla de bloqueo |
 | `lock.date`, `lock.avatar`, `lock.media`, `lock.actions` | Qué muestra la pantalla de bloqueo: fecha, foto, música, y suspender o cambiar de usuario |
+| `authorization.enabled` | Pedir la contraseña de administrador con la ventana de Atolon |
 | `language` | `es`, `en`, `de`, `fr`, `it`, `pt`, `ru` o vacío: el idioma del sistema (inglés si no hay traducción) |
-| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema; `wallpaper`, el del fondo de pantalla |
+| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema; `wallpaper`, el del fondo de pantalla; `plasma`, el elegido en Plasma |
 | `accent` | Reemplaza el color de acento del tema, con los mismos valores |
 
 La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
@@ -323,7 +328,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 
 **Aspecto del sistema → Seguir el estilo de Atolon** lleva el tema a las apps y a las ventanas. Cada parte tiene su interruptor:
 
-- **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento.
+- **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento. La primera vez, Atolon toma el acento y el color de interfaz que ya tenías en Plasma, así que las apps y las carpetas los conservan; se cambian en Apariencia.
 - **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
 - **Barras de título:** con Klassy, sin el ícono de la app y con botones livianos, que muestran el fondo al pasar el puntero.
 - **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
@@ -352,6 +357,7 @@ La misma página cambia el fondo de pantalla, con doce hechos para Atolon, los �
 - `clipboard/`: el historial del portapapeles
 - `tiles/`: el selector de diseños de ventanas
 - `lock/`: la pantalla de bloqueo, que carga Plasma en su propio proceso
+- `authorization/`: la ventana que pide la contraseña de administrador
 - `login/`: el inicio de sesión, un tema de SDDM que comparte el aspecto del bloqueo
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)

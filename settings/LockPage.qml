@@ -84,6 +84,16 @@ Column {
         }
     }
 
+    Group {
+        title: I18n.tr("Permisos de administrador")
+        SwitchOption {
+            title: I18n.tr("Pedir la contraseña con la ventana de Atolon")
+            note: I18n.tr("El sistema la sigue comprobando. Si Atolon se cierra, vuelve la ventana de Plasma")
+            checked: Config.authorization.enabled
+            onToggled: v => Config.authorization.enabled = v
+        }
+    }
+
     // El selector se crea al usarlo: carga el diálogo de archivos del sistema.
     Loader {
         id: picker

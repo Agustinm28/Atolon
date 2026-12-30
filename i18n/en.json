@@ -723,5 +723,14 @@
   "Al lado": "Side by side",
   "Estilo del calendario y las notificaciones": "Calendar and notifications style",
   "Separados": "Separate",
-  "Con una línea": "With a line"
+  "Con una línea": "With a line",
+  "Permisos de administrador": "Administrator permission",
+  "Pedir la contraseña con la ventana de Atolon": "Ask for the password with Atolon's window",
+  "El sistema la sigue comprobando. Si Atolon se cierra, vuelve la ventana de Plasma": "The system still checks it. If Atolon closes, the Plasma window comes back",
+  "No se pudo usar la ventana de autorización de Atolon": "Atolon's authorization window could not be used",
+  "Sigue la de Plasma": "The Plasma one stays in use",
+  "Se necesita autorización": "Authorization needed",
+  "Autorizar": "Authorize",
+  "Comprobando…": "Checking…",
+  "El que elegiste en Plasma": "The one you chose in Plasma"
 }

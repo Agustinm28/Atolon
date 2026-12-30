@@ -10,8 +10,11 @@
 
 ### New
 
+- Atolon now shows its own window when an app needs administrator permission, instead of the Plasma one, with a sound. The system still checks the password, and the Plasma window comes back if Atolon closes. It can be turned off in Settings → Lock and login.
+
 ##### Improvements
 
+- New installs start with the accent and interface colors you already had in Plasma, and with a light or dark theme to match. In Settings → Appearance, anyone can choose the Plasma colors.
 - The calendar and the notifications are now separate panels. Settings → Menu and panels can put them side by side, or join both in one panel with a line between them.
 - The searches of the start menu and the clipboard have a button to clear them.
 - The live wallpapers can be searched and sorted by name, newest, size or type. A button reads them again after downloading a new one, without reopening the settings.

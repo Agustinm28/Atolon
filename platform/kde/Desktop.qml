@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     readonly property string userName: user.fullName || user.loginName
+    readonly property string loginName: user.loginName
     readonly property url userIcon: user.faceIconUrl
 
     KCore.KUser { id: user }

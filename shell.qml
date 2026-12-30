@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.authorization
 import qs.config
 import qs.bar
 import qs.clipboard
@@ -22,8 +23,11 @@ ShellRoot {
         RecentApps.list;
         ClipboardHistory.model;
         WallpaperColors.follow();
-        SystemColors.follow();
-        SystemLook.follow();
+        // La primera vez, Atolon se queda con los colores que había.
+        PlasmaColors.follow(() => {
+            SystemColors.follow();
+            SystemLook.follow();
+        });
         Session.updateKeys();
         Lock.follow();
         Login.follow();
@@ -39,6 +43,7 @@ ShellRoot {
 
     PopupStack {}
     Osd {}
+    Authorization {}
 
     LazyLoader {
         active: ShellState.clipboardScreen !== ""
