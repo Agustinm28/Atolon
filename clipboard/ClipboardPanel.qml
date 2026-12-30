@@ -85,6 +85,7 @@ Scope {
                 border.width: 1
                 border.color: Theme.border
 
+                HoverHandler { cursorShape: Qt.IBeamCursor }
                 Symbol { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "search"; color: Theme.accent }
                 Label { x: 40; anchors.verticalCenter: parent.verticalCenter; visible: input.text === ""; text: I18n.tr("Buscar en el portapapeles"); color: Theme.textMuted }
                 TextInput {

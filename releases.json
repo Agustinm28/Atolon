@@ -1,5 +1,24 @@
 [
     {
+        "version": "2026.12.30.1",
+        "es": [
+            "Fondos de pantalla animados de Wallpaper Engine, en forma experimental, con ajustes para cada pantalla",
+            "Un módulo opcional para la barra muestra la batería de los dispositivos conectados",
+            "La configuración tiene un buscador que te lleva a cada página u opción",
+            "Los módulos se reordenan arrastrándolos, y portapapeles, baterías e idioma pueden ir dentro de la bandeja",
+            "La barra marca con claridad qué app pide atención",
+            "El bloqueo y el inicio de sesión responden al teclado con más de un monitor"
+        ],
+        "en": [
+            "Live wallpapers from Wallpaper Engine, as an experimental feature, with settings for each screen",
+            "An optional taskbar module shows the battery of your connected devices",
+            "The settings have a search that takes you to any page or option",
+            "Modules can be reordered by dragging, and the clipboard, batteries and language ones can go inside the tray",
+            "The taskbar clearly marks which app is asking for attention",
+            "The lock and login screens respond to the keyboard with more than one monitor"
+        ]
+    },
+    {
         "version": "2026.12.29.2",
         "es": [
             "Las miniaturas de la barra tienen controles para pausar y cambiar de tema en la app que está reproduciendo",

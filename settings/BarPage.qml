@@ -117,6 +117,13 @@ Column {
             value: Config.bar.hideDelay
             onChanged: v => Config.bar.hideDelay = v
         }
+        SwitchOption {
+            visible: Config.bar.autohide
+            title: I18n.tr("Quedar a la vista si una app pide atención")
+            note: I18n.tr("Por ejemplo, para pedir un permiso. La app queda marcada en la barra")
+            checked: Config.bar.attention
+            onToggled: v => Config.bar.attention = v
+        }
     }
 
     Group {

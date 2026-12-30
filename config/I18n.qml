@@ -46,6 +46,10 @@ Singleton {
     function tr(text: string): string {
         return texts[text] ?? text;
     }
+    // Sin tildes ni mayúsculas, para buscar.
+    function plain(text: string): string {
+        return (text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
     // Errores de los scripts: "motivo" o "motivo: detalle".
     function error(text: string): string {
         const at = text.indexOf(": ");
@@ -56,6 +60,9 @@ Singleton {
         id: file
         path: Quickshell.shellPath("i18n/" + (root.language === "es" ? "en" : root.language) + ".json")
         blockAllReads: true
+        // Una actualización puede cambiar los textos con Atolon abierto.
+        watchChanges: true
         printErrors: false
+        onFileChanged: reload()
     }
 }

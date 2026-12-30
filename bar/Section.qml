@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.components
 import qs.bar
@@ -16,7 +17,7 @@ Item {
     readonly property int tail: desktopButton ? 12 : 0
 
     // Quickshell solo reconoce los imports estáticos: cada módulo se declara aquí.
-    readonly property var registry: ({ launcher, search, tasks, tray, clipboard, keyboard, status, clock })
+    readonly property var registry: ({ launcher, search, tasks, tray, clipboard, keyboard, battery, status, clock })
     readonly property bool empty: modules.length === 0 && !desktopButton
     readonly property bool vertical: bar.vertical
     readonly property real natural: empty ? 0 : (vertical ? grid.implicitHeight : grid.implicitWidth) + bar.pad * 2 + tail
@@ -31,6 +32,7 @@ Item {
     Component { id: tray; Tray { bar: root.bar } }
     Component { id: clipboard; Clipboard { bar: root.bar } }
     Component { id: keyboard; Keyboard { bar: root.bar } }
+    Component { id: battery; Battery { bar: root.bar } }
     Component { id: status; Status { bar: root.bar } }
     Component { id: clock; Clock { bar: root.bar } }
 
@@ -61,7 +63,8 @@ Item {
 
         Repeater {
             id: repeater
-            model: root.modules
+            // Al cambiar un módulo, los demás quedan como están.
+            model: ScriptModel { values: Array.from(root.modules) }
 
             Loader {
                 id: loader

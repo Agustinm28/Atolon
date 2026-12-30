@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 import icons  # noqa: E402
 from colors import CONFIG, DATA, HOME, Failure, light, parse, run  # noqa: E402
 from lock import image  # noqa: E402
+import live  # noqa: E402
 
 STATE = CONFIG / "atolon/look.json"
 PARTS = ["fonts", "icons", "shape", "header", "opacity"]
@@ -411,6 +412,9 @@ def desktop():
 
 def picture():
     data = desktop()
+    if data["wallpaperPlugin"]["data"] == live.PLUGIN:
+        item = live.project(Path(live.folder(data.get("WallpaperSource", {}).get("data") or "")))
+        return item["preview"] if item else ""
     # Una presentación no dice qué imagen está mostrando.
     if data["wallpaperPlugin"]["data"] != "org.kde.image":
         return ""
@@ -418,9 +422,9 @@ def picture():
 
 
 def wallpaper():
-    """Ruta del fondo; None si Plasma no responde."""
+    """Ruta del fondo; vacía si no es una imagen y None si Plasma no responde."""
     try:
-        return desktop()["Image"]["data"].removeprefix("file://").rstrip("/")
+        return desktop().get("Image", {}).get("data", "").removeprefix("file://").rstrip("/")
     except (Failure, KeyError, ValueError, IndexError):
         return None
 

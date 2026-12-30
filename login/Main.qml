@@ -127,6 +127,13 @@ Item {
         ].filter(a => a)
     }
 
+    // El teclado iría al último monitor que aparece, y no al que muestra el campo.
+    Loader {
+        id: focusing
+        source: "Focus.qml"
+        onLoaded: item.used = Qt.binding(() => primaryScreen || view.awake)
+    }
+
     // Sin un panel propio, Qt abre su teclado en pantalla al enfocar un campo y tapa todo.
     // Si el módulo no está instalado, tampoco hay teclado que evitar.
     Loader { source: "Keyboard.qml" }

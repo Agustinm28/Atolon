@@ -88,7 +88,7 @@ Claro, en tonos arena y terracota.
 - Quickshell 0.3 o posterior, compilado para la versión de Qt instalada
 - Plasma 6 (KWin, `libtaskmanager`, Kirigami y PowerDevil)
 - NetworkManager, Python 3 y libnotify
-- Opcionales: BlueZ (Bluetooth), power-profiles-daemon (modos de energía) y SDDM (inicio de sesión). Lo que falte no se muestra
+- Opcionales: BlueZ (Bluetooth), power-profiles-daemon (modos de energía), SDDM (inicio de sesión) y ffmpeg (copias más chicas de los fondos en video). Lo que falte no se muestra
 - Fuentes Inter y Material Symbols Rounded
 
 ## Instalación
@@ -262,7 +262,8 @@ atolon clipboard
 | `bar.iconSize`, `bar.itemSize`, `bar.glyphSize`, `bar.fontSize` | Tamaño de los íconos de las apps, los botones, los íconos del sistema y el texto; `0` los calcula a partir del grosor |
 | `bar.spacing` | Separación entre elementos, en píxeles |
 | `bar.screens` | Monitores donde se muestra (`["DP-3"]`); vacío, en todos |
-| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `clipboard`, `keyboard` (idioma del teclado), `status`, `clock` |
+| `bar.start`, `bar.center`, `bar.end` | Módulos de cada sección: `launcher`, `search`, `tasks`, `tray`, `clipboard`, `keyboard` (idioma del teclado), `battery` (batería de los dispositivos), `status`, `clock` |
+| `bar.attention` | Con el autoocultado, la barra queda a la vista mientras una app pide atención |
 | `bar.showDesktop` | Línea al final de la barra que muestra el escritorio |
 | `tasks.previews` | Miniaturas en vivo de las ventanas al pasar el puntero, con controles si reproducen algo; sin ellas, el clic en un grupo muestra una lista |
 | `tasks.onlyCurrentDesktop`, `tasks.onlyCurrentScreen` | Qué ventanas se muestran |
@@ -270,7 +271,9 @@ atolon clipboard
 | `menu.width`, `menu.height`, `menu.columns` | Tamaño del menú y columnas de la cuadrícula |
 | `menu.view` | `grid` o `list` para la sección "Todas" |
 | `menu.pinned` | Ids de apps y carpetas: `{ "name": "Juegos", "apps": ["steam"] }` |
+| `tray.modules` | Módulos que van dentro del desplegable de la bandeja: `clipboard`, `battery`, `keyboard` |
 | `tray.visible` | Íconos de bandeja siempre a la vista |
+| `battery.view` | Módulo de baterías: `icon` (un solo ícono) o `levels` (cada dispositivo con su nivel) |
 | `quick.tiles` | Botones del panel y su orden: `wifi`, `bluetooth`, `airplane`, `nightlight`, `dnd`, `power` |
 | `quick.brightness`, `quick.media` | Muestran el brillo y la tarjeta multimedia |
 | `clock.time`, `clock.date`, `clock.weekStart` | Formatos del reloj y primer día de la semana |

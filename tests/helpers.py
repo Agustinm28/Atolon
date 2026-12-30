@@ -27,6 +27,11 @@ class Sandbox(unittest.TestCase):
             **{f"XDG_{name}_HOME": str(self.home / name.lower()) for name in ("CONFIG", "DATA", "STATE", "CACHE")},
             "XDG_RUNTIME_DIR": str(self.home / "run"),
         }
+        # Sin una pantalla, el verdadero se cierra con un fallo que queda en el registro
+        # del sistema. El test que lo necesita pone el suyo.
+        screens = self.bin / "kscreen-doctor"
+        screens.write_text("#!/bin/sh\nexit 1\n")
+        screens.chmod(0o755)
 
     def fake(self, name, script="exit 0"):
         """Un programa que anota cómo lo llamaron en vez de hacer algo."""

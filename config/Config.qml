@@ -12,6 +12,8 @@ Singleton {
     readonly property var modes: ["pill", "islands", "full"]
     // Temas de versiones anteriores: "reef" pasa a ser "glass" y el resto, "atolon".
     readonly property var retired: ["windows11", "minimal", "abyss", "reef"]
+    // Módulos de la barra que también pueden ir dentro del drawer de la bandeja.
+    readonly property var drawerModules: ["clipboard", "battery", "keyboard"]
     readonly property var positions: ["bottom", "top", "left", "right"]
 
     property alias language: adapter.language
@@ -23,6 +25,7 @@ Singleton {
     property alias clock: adapter.clock
     property alias menu: adapter.menu
     property alias tray: adapter.tray
+    property alias battery: adapter.battery
     property alias quick: adapter.quick
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
@@ -108,6 +111,8 @@ Singleton {
                 property string position: "bottom"
                 property bool autohide: true
                 property int hideDelay: 450
+                // Queda a la vista mientras una app pide atención.
+                property bool attention: true
                 // Fracción del borde que ocupa la píldora; 0 la ajusta al contenido.
                 property real length: 0.7
                 property int thickness: 48
@@ -181,6 +186,13 @@ Singleton {
             property JsonObject tray: JsonObject {
                 // Íconos siempre a la vista; el resto va al drawer.
                 property list<string> visible: []
+                // Módulos de la barra que van dentro del drawer.
+                property list<string> modules: []
+            }
+
+            property JsonObject battery: JsonObject {
+                // "icon": un solo ícono; "levels": cada dispositivo con su nivel.
+                property string view: "icon"
             }
 
             property JsonObject quick: JsonObject {

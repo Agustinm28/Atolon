@@ -4,10 +4,10 @@ import qs.config
 import qs.services
 
 // Botón opcional del historial del portapapeles.
-Pressable {
+StorableModule {
     id: root
 
-    required property var bar
+    module: "clipboard"
 
     implicitWidth: bar.vertical ? bar.cell : BarMetrics.slot
     implicitHeight: bar.vertical ? BarMetrics.slot : bar.cell

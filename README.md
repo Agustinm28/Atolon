@@ -90,7 +90,7 @@ Light, in sand and terracotta tones.
 - Plasma 6 on Wayland (KWin, `libtaskmanager`, Kirigami and PowerDevil)
 - NetworkManager, Python 3 and libnotify
 - The Inter and Material Symbols Rounded fonts
-- Optional: BlueZ (Bluetooth), power-profiles-daemon (power modes) and SDDM (login screen). Whatever is missing is not shown
+- Optional: BlueZ (Bluetooth), power-profiles-daemon (power modes), SDDM (login screen) and ffmpeg (smaller copies of video wallpapers). Whatever is missing is not shown
 
 ## Installation
 

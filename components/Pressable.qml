@@ -34,7 +34,8 @@ Rectangle {
     MouseArea {
         id: mouse
         anchors.fill: parent
-        hoverEnabled: true
+        // Lo que no se puede usar, como la línea de un menú, no se resalta.
+        hoverEnabled: root.enabled
         drag.target: root.dragTarget
         drag.threshold: 8
         preventStealing: root.dragTarget !== null

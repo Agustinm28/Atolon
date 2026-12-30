@@ -28,30 +28,40 @@ DetailPage {
     }
 
     Heading { text: I18n.tr("Salida"); visible: Audio.sinks.length > 0 }
-    Repeater {
-        model: Audio.sinks
-        DetailRow {
-            required property var modelData
-            height: 38
-            highlighted: modelData === Audio.sink
-            icon: "speaker"
-            title: Audio.label(modelData)
-            trailing: highlighted ? "check" : ""
-            onClicked: Audio.setDefault(modelData)
+    Column {
+        width: parent.width
+        spacing: 4
+
+        Repeater {
+            model: Audio.sinks
+            DetailRow {
+                required property var modelData
+                height: 38
+                highlighted: modelData === Audio.sink
+                icon: "speaker"
+                title: Audio.label(modelData)
+                trailing: highlighted ? "check" : ""
+                onClicked: Audio.setDefault(modelData)
+            }
         }
     }
 
     Heading { text: I18n.tr("Entrada"); visible: Audio.sources.length > 0 }
-    Repeater {
-        model: Audio.sources
-        DetailRow {
-            required property var modelData
-            height: 38
-            highlighted: modelData === Audio.source
-            icon: "mic"
-            title: Audio.label(modelData)
-            trailing: highlighted ? "check" : ""
-            onClicked: Audio.setDefault(modelData)
+    Column {
+        width: parent.width
+        spacing: 4
+
+        Repeater {
+            model: Audio.sources
+            DetailRow {
+                required property var modelData
+                height: 38
+                highlighted: modelData === Audio.source
+                icon: "mic"
+                title: Audio.label(modelData)
+                trailing: highlighted ? "check" : ""
+                onClicked: Audio.setDefault(modelData)
+            }
         }
     }
 
