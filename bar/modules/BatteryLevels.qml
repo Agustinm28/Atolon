@@ -1,0 +1,36 @@
+import QtQuick
+import qs.components
+import qs.config
+import qs.services
+
+// Ícono y nivel de cada dispositivo, uno al lado del otro.
+Grid {
+    id: root
+
+    required property bool vertical
+
+    // Con columnas de más, Grid suma una separación al final.
+    rows: vertical ? -1 : 1
+    columns: vertical ? 1 : -1
+    spacing: vertical ? 8 : 12
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
+
+    Repeater {
+        model: Batteries.list
+        Grid {
+            id: entry
+            required property var modelData
+            readonly property color ink: Batteries.low(modelData) ? Theme.attention : Theme.text
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
+            spacing: root.vertical ? 0 : 4
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
+
+            Symbol { text: Batteries.icon(entry.modelData); font.pixelSize: BarMetrics.glyph; color: entry.ink }
+            Label { text: Batteries.percent(entry.modelData) + (root.vertical ? "" : "%"); font.pixelSize: BarMetrics.text; color: entry.ink }
+            Symbol { visible: Batteries.charging(entry.modelData); text: "bolt"; font.pixelSize: BarMetrics.text + 2; color: Theme.accent }
+        }
+    }
+}

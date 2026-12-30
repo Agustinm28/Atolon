@@ -57,14 +57,15 @@ COLOR = text(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 # "wallpaper" es el color del fondo de quien lo usa, no una imagen.
 CHOSEN = text(r"(#[0-9a-fA-F]{6}|wallpaper)?")
 NAME = text(r"[A-Za-z0-9_-]{1,40}")
-MODULES = some("launcher", "search", "tasks", "tray", "clipboard", "keyboard", "status", "clock")
+MODULES = some("launcher", "search", "tasks", "tray", "clipboard", "keyboard", "battery", "status", "clock")
+DRAWER = some("clipboard", "battery", "keyboard")
 SETTINGS = {
     "accent": CHOSEN,
     "color": CHOSEN,
     "scroll": {"speed": number(0.5, 3)},
     "bar": {
         "mode": one("pill", "islands", "full"), "position": one("bottom", "top", "left", "right"),
-        "autohide": flag, "hideDelay": whole(100, 2000), "length": number(0, 1), "thickness": whole(36, 72),
+        "autohide": flag, "attention": flag, "hideDelay": whole(100, 2000), "length": number(0, 1), "thickness": whole(36, 72),
         "itemSize": whole(22, 68, True), "iconSize": whole(14, 48, True), "glyphSize": whole(12, 32, True),
         "fontSize": whole(8, 20, True), "spacing": whole(0, 16), "margin": whole(0, 32),
         "start": MODULES, "center": MODULES, "end": MODULES, "showDesktop": flag,
@@ -76,6 +77,8 @@ SETTINGS = {
         "icon": text(r"atolon|symbol:\w{1,60}"), "width": whole(480, 1200), "height": whole(420, 1100),
         "columns": whole(3, 12), "recentRows": whole(0, 3), "view": one("grid", "list"),
     },
+    "tray": {"modules": DRAWER},
+    "battery": {"view": one("icon", "levels")},
     "tiles": {"gap": whole(0, 32)},
     "quick": {"tiles": some("wifi", "bluetooth", "airplane", "nightlight", "dnd", "power"), "brightness": flag, "media": flag},
     "notifications": {"position": one("bottom-right", "bottom-left", "top-right", "top-left"), "maxPopups": whole(1, 8)},

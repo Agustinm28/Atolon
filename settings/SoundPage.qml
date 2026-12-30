@@ -123,6 +123,7 @@ Column {
                 SelectOption {
                     visible: sinks.count > 1
                     title: I18n.tr("Se escucha en")
+                    note: Sound.stuck === stream.item.index ? I18n.tr("Esta app no deja cambiar la salida") : ""
                     options: {
                         const found = [];
                         for (let i = 0; i < sinks.count; i++) {
@@ -132,8 +133,8 @@ Column {
                         }
                         return found;
                     }
-                    current: stream.item.deviceIndex
-                    onPicked: v => stream.item.deviceIndex = v
+                    current: Sound.output(stream.item)
+                    onPicked: v => Sound.move(stream.item, v)
                 }
             }
         }

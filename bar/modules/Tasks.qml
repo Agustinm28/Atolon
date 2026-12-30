@@ -179,6 +179,15 @@ ListView {
             }
         }
 
+        // Con muchas ventanas, la que pide atención puede estar fuera de la vista.
+        readonly property bool alerting: model.IsDemandingAttention === true
+        onAlertingChanged: if (alerting) root.positionViewAtIndex(index, ListView.Contain)
+        Loader {
+            anchors.fill: parent
+            active: task.alerting
+            sourceComponent: TaskAlert {}
+            transform: Translate { x: root.bar.vertical ? 0 : task.shift; y: root.bar.vertical ? task.shift : 0 }
+        }
         AppIcon {
             anchors.centerIn: parent
             width: BarMetrics.icon
@@ -213,6 +222,16 @@ ListView {
                     color: Theme.accent
                     Behavior on width { NumberAnimation { duration: Theme.animation } }
                 }
+            }
+            Rectangle {
+                visible: task.alerting
+                x: -5
+                y: -5
+                width: 15
+                height: 15
+                radius: height / 2
+                color: Theme.attention
+                Label { anchors.centerIn: parent; text: "!"; color: "#1b1b1b"; font.pixelSize: 11; font.weight: Font.Bold }
             }
             Rectangle {
                 visible: over.count > 0

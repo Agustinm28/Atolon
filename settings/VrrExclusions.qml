@@ -115,6 +115,7 @@ Group {
                 selectionColor: Theme.accent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize
+                HoverHandler { cursorShape: Qt.IBeamCursor }
                 onTextEdited: list.positionViewAtBeginning()
                 onAccepted: if (root.found.length > 0) root.pick(root.found[0])
                 Keys.onEscapePressed: root.open = false

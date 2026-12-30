@@ -36,6 +36,7 @@ The installer, the command help and the release notes are only in Spanish and En
 ## Changing the code
 
 - Comments and interface texts are in Spanish. Every visible text goes inside `I18n.tr("…")`, with its English translation in `i18n/en.json`.
+- After adding or renaming an option in the settings, run `python3 packaging/search.py`, so that the settings search finds it.
 - Whatever depends on KDE goes in `platform/kde/`.
 - Colors, sizes and radii come from `config/Theme.qml`, so that every theme works.
 - One change per pull request, with a screenshot if it can be seen.

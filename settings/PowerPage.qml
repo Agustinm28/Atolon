@@ -3,11 +3,11 @@ import Quickshell.Services.UPower
 import qs.components
 import qs.config
 import qs.platform.kde
+import qs.services
 
 Column {
     id: root
 
-    readonly property var batteries: UPower.devices.values.filter(d => d.ready && d.type !== UPowerDeviceType.LinePower && d.percentage > 0)
     readonly property bool laptop: UPower.devices.values.some(d => d.isLaptopBattery)
 
     width: parent ? parent.width : 0
@@ -122,12 +122,12 @@ Column {
 
     Group {
         title: I18n.tr("Baterías")
-        visible: root.batteries.length > 0
+        visible: Batteries.list.length > 0
         Repeater {
-            model: root.batteries
+            model: Batteries.list
             Option {
                 required property var modelData
-                title: modelData.model || (modelData.isLaptopBattery ? I18n.tr("Batería") : I18n.tr("Dispositivo"))
+                title: Batteries.name(modelData)
                 note: modelData.state === UPowerDeviceState.Charging ? I18n.tr("Cargando") : modelData.healthSupported ? I18n.tr("Salud: ") + Math.round(modelData.healthPercentage) + I18n.tr(" %") : ""
                 Label { text: Math.round(modelData.percentage * 100) + I18n.tr(" %"); font.pixelSize: Theme.fontSize + 1; color: modelData.percentage < 0.2 ? Theme.attention : Theme.text }
             }

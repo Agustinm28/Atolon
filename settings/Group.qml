@@ -8,6 +8,8 @@ Column {
 
     property string title: ""
     default property alias content: rows.data
+    // El recuadro, sin el título.
+    readonly property alias panel: panel
 
     width: parent ? parent.width : 0
     spacing: 8
@@ -19,6 +21,7 @@ Column {
         font.weight: Font.DemiBold
     }
     Rectangle {
+        id: panel
         width: parent.width
         height: rows.height + 8
         radius: Theme.radius

@@ -9,6 +9,9 @@ import qs.services
 Column {
     id: root
 
+    // La conectada lleva fondo: sin espacio se funde con la que está bajo el puntero.
+    spacing: 4
+
     // Se abrió otra ventana para seguir.
     signal handedOff
 
@@ -123,6 +126,7 @@ Column {
                             selectionColor: Theme.accent
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSize
+                            HoverHandler { cursorShape: Qt.IBeamCursor }
                             Component.onCompleted: forceActiveFocus()
                             onAccepted: join.submit()
                         }

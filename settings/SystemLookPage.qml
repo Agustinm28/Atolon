@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Dialogs
+import Quickshell
 import Quickshell.Widgets
 import qs.components
 import qs.config
@@ -25,7 +26,10 @@ Column {
 
     width: parent ? parent.width : 0
     spacing: 20
-    Component.onCompleted: SystemLook.load()
+    Component.onCompleted: {
+        SystemLook.load();
+        Live.load();
+    }
 
     component Follow: SwitchOption {
         property bool possible: true
@@ -112,27 +116,40 @@ Column {
 
         Item {
             width: parent.width
-            height: tabs.height + 12
+            height: (screenTabs.visible && !screenTabs.fits ? 42 : 0) + tabs.height + 12
             Choice {
                 id: tabs
                 x: 16
                 y: 12
-                options: [{ value: "atolon", text: "Atolon" }, { value: "system", text: I18n.tr("Sistema") }]
-                current: root.papersTab || ((root.info?.wallpapers ?? []).some(p => p.own && p.value === root.info.wallpaper) ? "atolon" : "system")
+                options: [{ value: "atolon", text: "Atolon" }, { value: "system", text: I18n.tr("Sistema") }, { value: "live", text: "Live" }]
+                current: root.papersTab || (Live.info?.active ? "live" : (root.info?.wallpapers ?? []).some(p => p.own && p.value === root.info.wallpaper) ? "atolon" : "system")
                 onPicked: v => root.papersTab = v
+            }
+            // En una ventana angosta no entran los dos: baja.
+            LiveScreens {
+                id: screenTabs
+                readonly property bool fits: tabs.width + width + 44 <= parent.width
+                visible: papers.live && screens.length > 1 && !(Live.info?.shared ?? false)
+                x: fits ? parent.width - width - 16 : 16
+                y: fits ? 12 : 54
             }
         }
         Grid {
             id: papers
             readonly property bool own: tabs.current === "atolon"
+            readonly property bool live: tabs.current === "live"
+            readonly property string now: (live ? Live.view?.wallpaper : root.info?.wallpaper) ?? ""
+            // Con un fondo distinto en cada pantalla, se marcan todos.
+            readonly property var used: live && Live.screen < 0 ? (Live.info?.screens ?? []).map(s => s.wallpaper) : [now]
             // Tres filas, como la pestaña de Atolon.
             readonly property int few: 12
             readonly property var list: {
+                if (live)
+                    return Live.info?.wallpapers ?? [];
                 const every = root.info?.wallpapers ?? [];
                 const all = every.filter(p => (p.own === true) === own);
                 if (own)
                     return all;
-                const now = root.info?.wallpaper ?? "";
                 // Uno elegido a mano no está en las carpetas del sistema.
                 return !now || every.some(p => p.value === now) ? all : [{ value: now, preview: now }].concat(all);
             }
@@ -140,8 +157,8 @@ Column {
             readonly property var shown: {
                 if (own || root.allPapers)
                     return list;
-                const now = list.filter(p => p.value === root.info.wallpaper);
-                return now.concat(list.filter(p => !now.includes(p))).slice(0, few);
+                const first = list.filter(p => used.includes(p.value));
+                return first.concat(list.filter(p => !first.includes(p))).slice(0, few);
             }
             readonly property real cell: Math.floor((width - 32 - spacing * 3) / 4)
             width: parent.width
@@ -150,25 +167,33 @@ Column {
             padding: 16
             topPadding: 12
             bottomPadding: 8
+            visible: list.length > 0
 
             Repeater {
                 model: papers.shown
                 Pressable {
                     id: paper
                     required property var modelData
-                    readonly property bool on: modelData.value === root.info.wallpaper
+                    readonly property bool on: papers.used.includes(modelData.value)
                     width: papers.cell
                     height: Math.round(width * 9 / 16)
                     filled: true
-                    enabled: !root.busy
-                    onClicked: if (!on) SystemLook.choose("wallpaper", modelData.value)
+                    enabled: !root.busy && !Live.busy
+                    onClicked: if (modelData.value !== papers.now) papers.live ? Live.choose(modelData.value) : SystemLook.choose("wallpaper", modelData.value)
                     ClippingRectangle {
                         anchors { fill: parent; margins: paper.on ? 4 : paper.hovered ? 2 : 0 }
                         radius: Math.max(0, Theme.radiusSmall - anchors.margins)
                         color: "transparent"
+                        Label {
+                            anchors.centerIn: parent
+                            visible: paper.modelData.preview === ""
+                            width: parent.width - 16
+                            horizontalAlignment: Text.AlignHCenter
+                            text: paper.modelData.title ?? ""
+                        }
                         Image {
                             anchors.fill: parent
-                            source: "file://" + encodeURI(paper.modelData.preview).replace(/#/g, "%23").replace(/\?/g, "%3F")
+                            source: !paper.modelData.preview ? "" : "file://" + encodeURI(paper.modelData.preview).replace(/#/g, "%23").replace(/\?/g, "%3F")
                             sourceSize.width: 320
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
@@ -185,17 +210,43 @@ Column {
                 }
             }
         }
+        Item {
+            visible: !papers.own && papers.list.length > papers.few
+            width: parent.width
+            height: 48
+            Pressable {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: more.width + 28
+                height: 34
+                onClicked: root.allPapers = !root.allPapers
+                Row {
+                    id: more
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.allPapers ? I18n.tr("Ver menos") : I18n.tr("Ver todos") + " (" + papers.list.length + ")"
+                        color: Theme.textMuted
+                    }
+                    Symbol { text: root.allPapers ? "expand_less" : "expand_more"; font.pixelSize: 18; color: Theme.textMuted }
+                }
+            }
+            Rectangle { x: 16; y: 42; width: parent.width - 32; height: 1; color: Theme.border }
+        }
         Option {
-            title: I18n.tr("Otro fondo")
-            note: I18n.tr("Se aplica en todas las pantallas")
+            visible: !papers.live || papers.list.length > 0
+            title: papers.live ? I18n.tr("Opciones") : I18n.tr("Otro fondo")
+            note: papers.live ? Live.info?.active ? I18n.tr("Pausa, sonido, calidad, cambio al azar y las propias de este fondo") : I18n.tr("Primero elegí un fondo") : I18n.tr("Se aplica en todas las pantallas")
             Row {
                 spacing: 8
                 ActionButton {
-                    visible: !papers.own && papers.list.length > papers.few
-                    text: root.allPapers ? I18n.tr("Ver menos") : I18n.tr("Ver todos")
-                    onClicked: root.allPapers = !root.allPapers
+                    visible: papers.live
+                    text: I18n.tr("Abrir")
+                    enabled: Live.info?.active ?? false
+                    onClicked: Live.menu = true
                 }
                 ActionButton {
+                    visible: !papers.live
                     text: I18n.tr("Elegir archivo")
                     enabled: !root.busy
                     onClicked: {
@@ -205,6 +256,7 @@ Column {
                 }
             }
         }
+        LiveNotes { visible: papers.live }
         Loader {
             id: picker
             active: false

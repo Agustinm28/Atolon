@@ -4,10 +4,10 @@ import qs.config
 import qs.platform.kde
 
 // Idioma del teclado. El clic muestra la lista y la rueda pasa de uno a otro.
-Pressable {
+StorableModule {
     id: root
 
-    required property var bar
+    module: "keyboard"
 
     implicitWidth: bar.vertical ? bar.cell : Math.max(BarMetrics.slot, 4 * Math.ceil((code.implicitWidth + 16) / 4))
     implicitHeight: bar.vertical ? BarMetrics.slot : bar.cell
@@ -24,20 +24,7 @@ Pressable {
     // Sin idiomas que informar, el botón igual lleva a la configuración.
     Symbol { anchors.centerIn: parent; visible: code.text === ""; text: "keyboard"; font.pixelSize: BarMetrics.glyph }
 
-    WheelHandler {
-        property real sum: 0
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => {
-            sum += event.angleDelta.y;
-            if (Math.abs(sum) < 120)
-                return;
-            if (sum > 0)
-                KeyboardLayouts.previous();
-            else
-                KeyboardLayouts.next();
-            sum = 0;
-        }
-    }
+    KeyboardWheel {}
 
     BarPopup {
         id: popup
@@ -45,14 +32,6 @@ Pressable {
         target: root
         grabFocus: true
 
-        MenuList {
-            width: 280
-            entries: KeyboardLayouts.list.map((l, i) => ({ text: l.name, checked: i === KeyboardLayouts.current, run: () => KeyboardLayouts.pick(i) }))
-                .concat([{ separator: true }, { text: I18n.tr("Agregar o quitar idiomas"), icon: "settings", run: () => Desktop.openSettings("kcm_keyboard") }])
-            onPicked: entry => {
-                popup.open = false;
-                entry.run();
-            }
-        }
+        KeyboardPanel { onDone: popup.open = false }
     }
 }

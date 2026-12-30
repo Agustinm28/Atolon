@@ -30,6 +30,14 @@ class Modules(unittest.TestCase):
         self.assertEqual(len(used), 3)
         self.assertLessEqual(keys(" ".join(used)), registry)
 
+    def test_drawer_modules_match(self):
+        drawer = re.findall(r'"(\w+)"', re.search(r"drawerModules: \[(.+?)\]", read("config/Config.qml"))[1])
+        self.assertTrue(design.DRAWER(drawer) and design.MODULES(drawer))
+        module = read("bar/modules/DrawerModule.qml") + read("tray/ModuleFace.qml")
+        for name in drawer:
+            self.assertEqual(len(re.findall(rf"\b{name}: ", module)), 2, name)
+            self.assertIn(f'module: "{name}"', read(f"bar/modules/{name.capitalize()}.qml"))
+
     def test_every_settings_page_has_a_view(self):
         views = keys(re.search(r"views: \(\{(.+?)\}\)", read("settings/SettingsView.qml"))[1])
         pages = set(re.findall(r'\bid: "(\w+)"', read("config/SettingsPages.qml")))

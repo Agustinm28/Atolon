@@ -2,7 +2,8 @@ import QtQuick
 import qs.components
 import qs.config
 
-// Elemento de una lista ordenable, con flechas para moverlo.
+// Elemento de una lista ordenable, con flechas para moverlo. Con `draggable`,
+// también se arrastra: quien la usa decide dónde queda.
 Item {
     id: root
 
@@ -11,15 +12,54 @@ Item {
     property bool canUp: true
     property bool canDown: true
     property bool movable: true
+    property bool draggable: false
+    readonly property bool dragging: grab.dragging
     default property alias control: holder.data
 
     signal moved(int delta)
+    // Puntos: dónde se agarró, en la fila, y dónde está el puntero, en la ventana.
+    signal grabbed(point at)
+    signal dragged(point at)
+    signal released
+    signal canceled
 
     width: parent ? parent.width : 0
     height: 48
 
-    Symbol { x: 16; anchors.verticalCenter: parent.verticalCenter; text: root.icon }
-    Label { x: 50; anchors.verticalCenter: parent.verticalCenter; text: root.title; font.pixelSize: Theme.fontSize + 1 }
+    opacity: dragging ? 0.35 : 1
+
+    MouseArea {
+        id: grab
+        property bool dragging: false
+        property point from
+        anchors.fill: parent
+        enabled: root.draggable
+        // La lista no se queda con el movimiento.
+        preventStealing: true
+        cursorShape: dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        onPressed: event => from = Qt.point(event.x, event.y)
+        onPositionChanged: event => {
+            if (!dragging && Math.abs(event.x - from.x) + Math.abs(event.y - from.y) >= 8) {
+                dragging = true;
+                root.grabbed(from);
+            }
+            if (dragging)
+                root.dragged(mapToItem(null, event.x, event.y));
+        }
+        onReleased: {
+            if (dragging)
+                root.released();
+            dragging = false;
+        }
+        onCanceled: {
+            if (dragging)
+                root.canceled();
+            dragging = false;
+        }
+    }
+    Symbol { visible: root.draggable; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "drag_indicator"; font.pixelSize: 18; color: Theme.textMuted }
+    Symbol { id: symbol; x: root.draggable ? 40 : 16; anchors.verticalCenter: parent.verticalCenter; text: root.icon }
+    Label { x: symbol.x + 34; anchors.verticalCenter: parent.verticalCenter; width: (root.movable ? arrows.x : holder.x) - x - 8; text: root.title; font.pixelSize: Theme.fontSize + 1 }
 
     Row {
         id: arrows

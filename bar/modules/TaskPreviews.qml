@@ -67,6 +67,9 @@ BarPopup {
         width: root.card
         height: root.plain + (root.playing ? root.controls : 0)
         highlighted: info.IsActive === true
+        // En un grupo, cuál de sus ventanas pide atención.
+        border.width: info.IsDemandingAttention === true ? 2 : 0
+        border.color: Theme.attention
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         onClicked: event => {
             if (event.button === Qt.MiddleButton) {

@@ -10,8 +10,10 @@ Item {
     readonly property string pageId: pages[page].id ?? ""
     function show(id: string): void {
         const index = pages.findIndex(p => p.id === id);
-        if (id && index >= 0)
+        if (id && index >= 0) {
+            search.clear();
             open(index);
+        }
     }
     // Al abrir una página por comando o desde el menú, su fila puede haber quedado fuera de la lista.
     function reveal(): void {
@@ -20,6 +22,7 @@ Item {
             nav.contentY = Math.max(0, Math.min(Math.max(nav.contentY, row.y + row.height - nav.height), row.y));
     }
     function open(index: int): void {
+        finder.stop();
         page = index;
         scroll.contentY = 0;
         Qt.callLater(reveal);
@@ -45,10 +48,25 @@ Item {
     Component { id: power; PowerPage {} }
     Component { id: displaysFooter; DisplaysFooter {} }
 
-    Flickable {
-        id: nav
+    NavSearch {
+        id: search
         x: 12
         y: 16
+        width: 216
+        height: nav.y + nav.height - y
+        pages: root.pages
+        onPicked: hit => {
+            root.open(hit.index);
+            finder.go(hit);
+        }
+    }
+    OptionFinder { id: finder; page: body; overlay: liveMenu.item }
+
+    Flickable {
+        id: nav
+        visible: !search.searching
+        x: 12
+        y: 64
         width: 216
         height: parent.height - y - 64
         onHeightChanged: Qt.callLater(root.reveal)
@@ -147,5 +165,14 @@ Item {
                 sourceComponent: root.pages[root.page].view
             }
         }
+    }
+
+    // Todas las opciones de los fondos animados, por encima de la página.
+    Loader {
+        id: liveMenu
+        anchors.fill: parent
+        z: 10
+        active: Live.menu
+        sourceComponent: LiveOptions {}
     }
 }

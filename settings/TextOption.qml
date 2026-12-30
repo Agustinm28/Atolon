@@ -36,6 +36,7 @@ Option {
             selectionColor: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize
+            HoverHandler { cursorShape: Qt.IBeamCursor }
             onTextEdited: if (root.live) root.edited(text)
             onEditingFinished: {
                 if (!root.live && text !== root.value && root.accepts(text))

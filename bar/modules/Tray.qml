@@ -16,6 +16,56 @@ Grid {
     readonly property var shown: items.filter(i => isPinned(i) || i.status === Status.NeedsAttention)
     readonly property var hidden: items.filter(i => !shown.includes(i))
 
+    // Módulos de la barra que se eligió guardar acá; uno que también está en la barra, no.
+    readonly property var modules: {
+        const placed = Array.from(Config.bar.start).concat(Array.from(Config.bar.center), Array.from(Config.bar.end));
+        return Array.from(Config.tray.modules).filter((m, i, all) => Config.drawerModules.includes(m) && !placed.includes(m) && all.indexOf(m) === i);
+    }
+    readonly property int stored: hidden.length + modules.length
+    // El panel del portapapeles se abre sobre el botón del drawer.
+    readonly property bool holdsClipboard: modules.includes("clipboard")
+    function claimClipboard(): void {
+        if (holdsClipboard)
+            bar.clipboardButton = chevron;
+        else if (bar.clipboardButton === chevron)
+            bar.clipboardButton = null;
+    }
+    onHoldsClipboardChanged: claimClipboard()
+    Component.onCompleted: {
+        bar.trayArea = root;
+        claimClipboard();
+    }
+    Component.onDestruction: {
+        if (bar && bar.trayArea === root)
+            bar.trayArea = null;
+        if (bar && bar.clipboardButton === chevron)
+            bar.clipboardButton = null;
+    }
+    // Lo guarda en el drawer o lo saca a la barra, al lado de la bandeja.
+    function moveModule(module: string, inside: bool): void {
+        const stored = Array.from(Config.tray.modules).filter(m => m !== module);
+        for (const key of ["start", "center", "end"]) {
+            const list = Array.from(Config.bar[key]);
+            const next = list.filter(m => m !== module);
+            const at = next.indexOf("tray");
+            if (!inside && at >= 0)
+                next.splice(at + 1, 0, module);
+            if (next.join() !== list.join())
+                Config.bar[key] = next;
+        }
+        Config.tray.modules = inside ? stored.concat([module]) : stored;
+    }
+    function openModule(module: string): void {
+        // KWin no deja abierto el drawer debajo de otro panel.
+        drawer.open = false;
+        if (module === "clipboard") {
+            ShellState.toggleClipboard(bar.screen.name);
+        } else {
+            panel.module = module;
+            panel.open = true;
+        }
+    }
+
     // Las apps de Electron comparten id, así que se distinguen por el título.
     function key(item: var): string {
         return item.id.startsWith("chrome_status_icon") ? item.id + "|" + (item.title || item.tooltipTitle) : item.id;
@@ -29,7 +79,7 @@ Grid {
         Config.tray.visible = list.includes(k) ? list.filter(i => i !== k) : list.concat([k]);
     }
 
-    // Arrastre entre la barra y el drawer: el ícono, de dónde salió y el puntero en
+    // Arrastre entre la barra y el drawer: el ícono o módulo, de dónde salió y el puntero en
     // coordenadas de la pantalla.
     property Item dragged: null
     property bool fromBar: false
@@ -74,13 +124,16 @@ Grid {
         if (dragged !== icon)
             return;
         const item = icon.item;
+        const module = icon.module ?? "";
         const done = accepted && goal.width > 0;
         dragged = null;
         opener.stop();
         // Al sacar el último, el drawer queda vacío.
-        if (fromBar ? !(done && drawer.visible) : done && hidden.length <= 1)
+        if (fromBar ? !(done && drawer.visible) : done && stored <= 1)
             drawer.open = false;
-        if (done)
+        if (done && module)
+            moveModule(module, fromBar);
+        else if (done)
             togglePin(item);
     }
     // Espera a que el botón del drawer tenga su lugar en la barra.
@@ -94,6 +147,7 @@ Grid {
         TrayGhost {
             screen: root.bar.screen
             icon: root.dragged?.item?.icon ?? ""
+            module: root.dragged?.module ?? ""
             at: root.at
             goal: root.goal
         }
@@ -108,15 +162,18 @@ Grid {
 
     Pressable {
         id: chevron
-        visible: root.hidden.length > 0 || drawer.loose
+        visible: root.stored > 0 || drawer.loose
         width: root.bar.vertical ? root.bar.cell : BarMetrics.slot
         height: root.bar.vertical ? BarMetrics.slot : root.bar.cell
-        highlighted: drawer.open
-        onClicked: drawer.toggle()
+        highlighted: drawer.open || panel.open || (root.holdsClipboard && root.bar.clipboardOpen)
+        // El clic que cierra el panel de un módulo no abre el drawer.
+        onClicked: if (!panel.open && Date.now() - panel.closedAt >= 250) drawer.toggle()
 
         Symbol {
             anchors.centerIn: parent
             font.pixelSize: BarMetrics.glyph
+            // Una batería baja no se vería con el drawer cerrado.
+            color: root.modules.includes("battery") && Batteries.anyLow ? Theme.attention : Theme.text
             text: ({ bottom: "keyboard_arrow_up", top: "keyboard_arrow_down", left: "keyboard_arrow_right", right: "keyboard_arrow_left" })[root.bar.position]
         }
     }
@@ -174,6 +231,24 @@ Grid {
         }
     }
 
+    // Panel de un módulo que está en el drawer.
+    BarPopup {
+        id: panel
+        property string module: ""
+        bar: root.bar
+        target: chevron
+        grabFocus: true
+        canvas: Qt.size(300 + Theme.padding * 2, 420)
+
+        // Uno solo, para que tome el tamaño del panel que muestra.
+        Loader {
+            active: panel.open
+            sourceComponent: panel.module === "battery" ? batteryPanel : keyboardPanel
+        }
+        Component { id: batteryPanel; BatteryPanel { onDone: panel.open = false } }
+        Component { id: keyboardPanel; KeyboardPanel { onDone: panel.open = false } }
+    }
+
     BarPopup {
         id: drawer
         // Abierto por un arrastre desde la barra: sin foco, se cierra solo.
@@ -202,7 +277,7 @@ Grid {
 
             Grid {
                 id: grid
-                columns: Math.max(1, Math.min(5, root.hidden.length + (slot.visible ? 1 : 0)))
+                columns: Math.max(1, Math.min(5, root.stored + (slot.visible ? 1 : 0)))
                 spacing: 4
 
                 Repeater {
@@ -245,10 +320,35 @@ Grid {
                         onActivated: drawer.open = false
                     }
                 }
+                Repeater {
+                    model: ScriptModel { values: root.modules }
+                    DrawerModule {
+                        id: stored
+                        required property string modelData
+                        module: modelData
+                        opacity: root.dragged === stored ? 0.35 : 1
+                        onDraggingChanged: if (dragging) root.drag(stored, false)
+                        onPointerChanged: root.track(stored)
+                        onDropped: root.drop(stored, true)
+                        onDragCanceled: root.drop(stored, false)
+                        onClicked: root.openModule(module)
+                        onHoveredChanged: {
+                            if (hovered)
+                                body.pointed = stored;
+                            else if (body.pointed === stored)
+                                body.pointed = null;
+                        }
+                        Component.onDestruction: {
+                            root.drop(stored, false);
+                            if (body.pointed === stored)
+                                body.pointed = null;
+                        }
+                    }
+                }
                 // Lugar para el que llega desde la barra.
                 Item {
                     id: slot
-                    visible: drawer.loose && (root.dragged !== null || root.hidden.length === 0)
+                    visible: drawer.loose && (root.dragged !== null || root.stored === 0)
                     width: 40
                     height: 40
                 }
@@ -314,7 +414,7 @@ Grid {
         onPinToggled: item => {
             open = false;
             // Fijarlo lo saca del drawer; el último lo deja vacío.
-            if (root.hidden.length <= 1)
+            if (root.stored <= 1)
                 drawer.open = false;
             root.togglePin(item);
         }

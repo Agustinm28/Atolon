@@ -43,11 +43,13 @@ PanelWindow {
     // Los módulos lo incrementan mientras necesitan la barra a la vista.
     property int holds: 0
     property bool attention: false
-    readonly property bool wanted: !autohide || ShellState.welcoming || hover.hovered || holds > 0 || menuOpen || clipboardOpen || attention
+    readonly property bool wanted: !autohide || ShellState.welcoming || hover.hovered || holds > 0 || menuOpen || clipboardOpen || (attention && Config.bar.attention)
     property bool revealed: true
     readonly property bool menuOpen: ShellState.menuScreen === screen.name
     // Botón del portapapeles, si está en la barra: el panel se abre sobre él.
     property Item clipboardButton: null
+    // Bandeja, si está en la barra: recibe los módulos que se arrastran a su drawer.
+    property var trayArea: null
     readonly property bool clipboardOpen: ShellState.clipboardScreen === screen.name
 
     // Partes de la barra que reciben clics, en coordenadas de la pantalla.
@@ -241,8 +243,7 @@ PanelWindow {
                             { text: I18n.tr("Ocultar automáticamente"), icon: "visibility_off", checked: Config.bar.autohide, run: () => Config.bar.autohide = !Config.bar.autohide },
                             { text: I18n.tr("Configuración de la barra"), icon: "dock_to_bottom", run: () => Desktop.openAtolonSettings("bar") },
                             { separator: true },
-                            { text: I18n.tr("Configuración de Atolon"), icon: "palette", run: () => Desktop.openAtolonSettings("") },
-                            { text: I18n.tr("Configuración del sistema"), icon: "settings", run: () => Desktop.openSettings("") }
+                            { text: I18n.tr("Configuración"), icon: "settings", run: () => Desktop.openAtolonSettings("") }
                         ])
                         onPicked: entry => {
                             barMenu.open = false;

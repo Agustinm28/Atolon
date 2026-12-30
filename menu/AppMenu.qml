@@ -103,6 +103,7 @@ Scope {
                 border.width: 1
                 border.color: Theme.border
 
+                HoverHandler { cursorShape: Qt.IBeamCursor }
                 Symbol {
                     id: glass
                     x: 14

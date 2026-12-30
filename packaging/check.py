@@ -57,6 +57,7 @@ for folder in ("platform", "services", "packaging"):
 run("sh", "-n", "install.sh")
 run("sh", "-n", "bin/atolon")
 run(sys.executable, "-B", "packaging/release.py", "--check")
+run(sys.executable, "-B", "packaging/search.py", "--check")
 with tempfile.TemporaryDirectory() as folder:
     run("sh", "install.sh", "--stage", folder)
     if not (Path(folder) / "shell.qml").is_file():

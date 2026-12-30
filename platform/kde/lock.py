@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from colors import CONFIG, DATA, Failure, run  # noqa: E402
+import live  # noqa: E402
 
 NAME = "org.atolon.lock"
 SOURCE = Path(__file__).resolve().parents[2] / "lock"
@@ -58,12 +59,16 @@ def image(path):
 
 
 def desktop_wallpaper():
-    """El fondo del escritorio; vacío si no es una imagen fija."""
+    """El fondo del escritorio; vacío si no es una imagen fija.
+
+    Con uno animado, la última imagen que se usó."""
     try:
         reply = run("busctl", "--user", "--json=short", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "wallpaper", "u", "0")
         values = json.loads(reply)["data"][0]
     except (Failure, OSError, ValueError, LookupError, subprocess.TimeoutExpired):
         return ""
+    if values.get("wallpaperPlugin", {}).get("data") == live.PLUGIN:
+        return image(live.still())
     if values.get("wallpaperPlugin", {}).get("data") not in ("org.kde.image", "org.kde.slideshow"):
         return ""
     return image(str(values.get("Image", {}).get("data", "")))
