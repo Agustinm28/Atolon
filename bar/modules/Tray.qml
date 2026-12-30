@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
+import qs.bar
 import qs.components
 import qs.config
 import qs.services
@@ -11,6 +12,8 @@ Grid {
     id: root
 
     required property var bar
+    property real before: BarMetrics.gap / 2
+    property real after: BarMetrics.gap / 2
 
     readonly property var items: SystemTray.items.values
     readonly property var shown: items.filter(i => isPinned(i) || i.status === Status.NeedsAttention)
@@ -160,8 +163,11 @@ Grid {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    Pressable {
+    BarButton {
         id: chevron
+        bar: root.bar
+        before: root.before
+        after: root.shown.length > 0 ? BarMetrics.gap / 2 : root.after
         visible: root.stored > 0 || drawer.loose
         width: root.bar.vertical ? root.bar.cell : BarMetrics.slot
         height: root.bar.vertical ? BarMetrics.slot : root.bar.cell
@@ -184,8 +190,10 @@ Grid {
         TrayIcon {
             id: icon
             required property var modelData
+            required property int index
             item: modelData
             iconSize: BarMetrics.trayIcon
+            reach: root.bar.reach(index === 0 && !chevron.visible ? root.before : BarMetrics.gap / 2, index === root.shown.length - 1 ? root.after : BarMetrics.gap / 2)
             width: root.bar.vertical ? root.bar.cell : BarMetrics.slot
             height: root.bar.vertical ? BarMetrics.slot : root.bar.cell
             // Los que solo piden atención no están fijados: vuelven solos al drawer.

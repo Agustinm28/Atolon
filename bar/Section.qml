@@ -28,7 +28,7 @@ Item {
 
     Component { id: launcher; Launcher { bar: root.bar } }
     Component { id: search; Search { bar: root.bar } }
-    Component { id: tasks; Tasks { bar: root.bar } }
+    Component { id: tasks; TaskRow { bar: root.bar } }
     Component { id: tray; Tray { bar: root.bar } }
     Component { id: clipboard; Clipboard { bar: root.bar } }
     Component { id: keyboard; Keyboard { bar: root.bar } }
@@ -43,10 +43,12 @@ Item {
 
     Loader {
         active: root.desktopButton
-        x: root.vertical ? 0 : root.width - width
-        y: root.vertical ? root.height - height : 0
-        width: root.vertical ? root.width : root.tail + root.bar.pad
-        height: root.vertical ? root.tail + root.bar.pad : root.height
+        // También llega al borde de la pantalla.
+        readonly property real margin: root.bar.margin
+        x: !root.vertical ? root.width - width : root.bar.position === "left" ? -margin : 0
+        y: root.vertical ? root.height - height : root.bar.position === "top" ? -margin : 0
+        width: root.vertical ? root.width + margin : root.tail + root.bar.pad
+        height: root.vertical ? root.tail + root.bar.pad : root.height + margin
         sourceComponent: DesktopButton { bar: root.bar }
     }
 
@@ -69,6 +71,7 @@ Item {
             Loader {
                 id: loader
                 required property string modelData
+                required property int index
 
                 // Espacio que le queda a un módulo que puede recortarse (las tareas).
                 readonly property real available: {
@@ -92,6 +95,19 @@ Item {
                     when: loader.item !== null && loader.item.maxExtent !== undefined
                     property: "maxExtent"
                     value: loader.available
+                }
+                // El primero y el último responden hasta la punta de la barra.
+                Binding {
+                    target: loader.item
+                    when: loader.item !== null && loader.index === 0
+                    property: "before"
+                    value: root.vertical ? grid.y : grid.x
+                }
+                Binding {
+                    target: loader.item
+                    when: loader.item !== null && loader.index === repeater.count - 1
+                    property: "after"
+                    value: root.desktopButton ? 0 : root.vertical ? root.height - grid.y - grid.height : root.width - grid.x - grid.width
                 }
             }
         }

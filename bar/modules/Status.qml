@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Services.UPower
+import qs.bar
 import qs.components
 import qs.config
 import qs.platform.kde
@@ -8,10 +9,9 @@ import qs.services
 
 // Red, volumen y batería. El clic abre los controles rápidos, la rueda cambia
 // el volumen y el clic central silencia.
-Pressable {
+BarButton {
     id: root
 
-    required property var bar
     readonly property real pad: (BarMetrics.slot - BarMetrics.glyph) / 2
 
     implicitWidth: bar.vertical ? bar.cell : grid.implicitWidth + pad * 2
@@ -28,6 +28,7 @@ Pressable {
     }
 
     WheelHandler {
+        parent: root.hitArea
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
             Audio.setVolume(Audio.sink, Audio.volume + (event.angleDelta.y > 0 ? 0.05 : -0.05));

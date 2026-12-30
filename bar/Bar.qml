@@ -26,6 +26,14 @@ PanelWindow {
     // Lado de los botones cuadrados de los módulos y su distancia al borde.
     readonly property int cell: BarMetrics.item
     readonly property real pad: px((thickness - cell) / 2)
+    // Lo que un botón responde más allá de sí mismo: hasta los bordes de la barra y, del
+    // lado de la pantalla, también el margen. A lo largo, lo que se pida.
+    function reach(before: real, after: real): var {
+        const far = thickness - cell - pad;
+        const on = side => position === side ? margin : 0;
+        return vertical ? { left: pad + on("left"), top: before, right: far + on("right"), bottom: after }
+            : { left: before, top: pad + on("top"), right: after, bottom: far + on("bottom") };
+    }
     readonly property int strip: Math.round(thickness + margin)
     // Lado de la ventana: el primero que ocupa píxeles enteros. Lo que sobra queda
     // transparente, del lado del escritorio.

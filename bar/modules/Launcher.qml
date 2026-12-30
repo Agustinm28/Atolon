@@ -1,13 +1,12 @@
 import QtQuick
+import qs.bar
 import qs.components
 import qs.config
 import qs.platform.kde
 import qs.services
 
-Pressable {
+BarButton {
     id: root
-
-    required property var bar
 
     implicitWidth: bar.cell
     implicitHeight: bar.cell

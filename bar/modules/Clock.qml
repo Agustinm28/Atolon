@@ -1,16 +1,15 @@
 import QtQuick
 import Quickshell
 import qs.calendar
+import qs.bar
 import qs.components
 import qs.config
 import qs.platform.kde
 import qs.services
 
 // Hora y fecha. El clic abre el calendario y las notificaciones.
-Pressable {
+BarButton {
     id: root
-
-    required property var bar
 
     implicitWidth: bar.vertical ? bar.cell : 4 * Math.ceil((row.implicitWidth + 16) / 4)
     implicitHeight: bar.vertical ? row.implicitHeight + 12 : bar.cell

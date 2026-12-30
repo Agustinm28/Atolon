@@ -190,6 +190,8 @@ atolon restore
 
 La línea al final de la barra minimiza todas las ventanas; otro clic las devuelve. Si antes abrís una app, vuelve solo esa. Se apaga en Configuración → Barra.
 
+Los botones responden hasta el borde de la pantalla: alcanza con llevar el puntero al borde y hacer clic, sin apuntar.
+
 Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
 
 Al arrastrar un archivo desde otra app hasta un ícono de la barra:

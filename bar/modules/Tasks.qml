@@ -11,6 +11,10 @@ ListView {
 
     required property var bar
     property real maxExtent: 10000
+    property real before: BarMetrics.gap / 2
+    property real after: BarMetrics.gap / 2
+    // Del borde de la lista a los botones, a través de la barra.
+    property real inset: 0
 
     readonly property real natural: count * bar.cell + Math.max(0, count - 1) * spacing
 
@@ -57,8 +61,14 @@ ListView {
         NumberAnimation { properties: "x,y"; duration: Theme.animation; easing.type: Easing.OutCubic }
     }
 
-    delegate: Pressable {
+    delegate: BarButton {
         id: task
+
+        bar: root.bar
+        before: index === 0 ? root.before : BarMetrics.gap / 2
+        after: index === root.count - 1 ? root.after : BarMetrics.gap / 2
+        // La lista deja su otra coordenada en cero.
+        transform: Translate { x: root.bar.vertical ? root.inset : 0; y: root.bar.vertical ? 0 : root.inset }
 
         required property int index
         required property var model
@@ -145,7 +155,7 @@ ListView {
         carried: drop.containsDrag
         BarDrop {
             id: drop
-            anchors.fill: parent
+            anchors.fill: task.hitArea
             bar: root.bar
             takesFiles: true
             onFilesDropped: urls => {

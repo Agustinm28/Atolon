@@ -15,6 +15,7 @@
 
 ##### Improvements
 
+- The taskbar buttons now respond all the way to the edge of the screen, and in the gaps between them, so you can click them without aiming. They look the same.
 - New installs start with the accent and interface colors you already had in Plasma, and with a light or dark theme to match. In Settings → Appearance, anyone can choose the Plasma colors.
 - The calendar and the notifications are now separate panels. Settings → Menu and panels can put them side by side, or join both in one panel with a line between them.
 - The searches of the start menu and the clipboard have a button to clear them.
