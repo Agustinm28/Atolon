@@ -712,5 +712,10 @@
   "Por ejemplo, para pedir un permiso. La app queda marcada en la barra": "Par exemple, pour demander une autorisation. L’application est signalée dans la barre",
   "Dentro de la bandeja": "Dans la boîte à miniatures",
   "La bandeja está oculta: estos módulos no se ven": "La boîte à miniatures est masquée : ces modules ne sont pas visibles",
-  "Buscar en la configuración": "Rechercher un réglage"
+  "Buscar en la configuración": "Rechercher un réglage",
+  "Buscar un fondo": "Rechercher un fond",
+  "Por nombre": "Par nom",
+  "Más nuevos": "Plus récents",
+  "Más pesados": "Plus lourds",
+  "Por tipo": "Par type"
 }

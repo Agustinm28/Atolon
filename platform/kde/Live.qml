@@ -19,6 +19,7 @@ Singleton {
     readonly property alias setupError: setup.error
     // null hasta que se pide con load().
     property var info: null
+    readonly property alias loading: reader.running
     // El menú con todas las opciones; al abrirlo se leen las del fondo en uso.
     property bool menu: false
     property var paper: null

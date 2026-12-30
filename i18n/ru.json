@@ -712,5 +712,10 @@
   "Por ejemplo, para pedir un permiso. La app queda marcada en la barra": "Например, чтобы запросить разрешение. Приложение будет отмечено на панели",
   "Dentro de la bandeja": "Внутри системного лотка",
   "La bandeja está oculta: estos módulos no se ven": "Системный лоток скрыт: эти модули не видны",
-  "Buscar en la configuración": "Поиск в настройках"
+  "Buscar en la configuración": "Поиск в настройках",
+  "Buscar un fondo": "Поиск обоев",
+  "Por nombre": "По имени",
+  "Más nuevos": "Новые",
+  "Más pesados": "Самые большие",
+  "Por tipo": "По типу"
 }

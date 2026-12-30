@@ -712,5 +712,10 @@
   "Por ejemplo, para pedir un permiso. La app queda marcada en la barra": "Zum Beispiel für eine Berechtigung. Die App wird in der Leiste markiert",
   "Dentro de la bandeja": "Im Systemabschnitt",
   "La bandeja está oculta: estos módulos no se ven": "Der Systemabschnitt ist ausgeblendet: Diese Module sind nicht sichtbar",
-  "Buscar en la configuración": "Einstellungen suchen"
+  "Buscar en la configuración": "Einstellungen suchen",
+  "Buscar un fondo": "Hintergründe suchen",
+  "Por nombre": "Nach Name",
+  "Más nuevos": "Neueste",
+  "Más pesados": "Größte",
+  "Por tipo": "Nach Typ"
 }

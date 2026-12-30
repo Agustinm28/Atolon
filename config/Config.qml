@@ -26,6 +26,7 @@ Singleton {
     property alias menu: adapter.menu
     property alias tray: adapter.tray
     property alias battery: adapter.battery
+    property alias live: adapter.live
     property alias quick: adapter.quick
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
@@ -188,6 +189,11 @@ Singleton {
                 property list<string> visible: []
                 // Módulos de la barra que van dentro del drawer.
                 property list<string> modules: []
+            }
+
+            property JsonObject live: JsonObject {
+                // Orden de los fondos animados: name, added, size o type.
+                property string sort: "name"
             }
 
             property JsonObject battery: JsonObject {

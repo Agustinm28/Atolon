@@ -273,6 +273,7 @@ atolon clipboard
 | `menu.pinned` | Ids de apps y carpetas: `{ "name": "Juegos", "apps": ["steam"] }` |
 | `tray.modules` | Módulos que van dentro del desplegable de la bandeja: `clipboard`, `battery`, `keyboard` |
 | `tray.visible` | Íconos de bandeja siempre a la vista |
+| `live.sort` | Orden de los fondos animados: `name`, `added` (los más nuevos primero), `size` (los más pesados primero) o `type` |
 | `battery.view` | Módulo de baterías: `icon` (un solo ícono) o `levels` (cada dispositivo con su nivel) |
 | `quick.tiles` | Botones del panel y su orden: `wifi`, `bluetooth`, `airplane`, `nightlight`, `dnd`, `power` |
 | `quick.brightness`, `quick.media` | Muestran el brillo y la tarjeta multimedia |

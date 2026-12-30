@@ -712,5 +712,10 @@
   "Por ejemplo, para pedir un permiso. La app queda marcada en la barra": "For example, to request a permission. The app is marked on the taskbar",
   "Dentro de la bandeja": "Inside the tray",
   "La bandeja está oculta: estos módulos no se ven": "The tray is hidden: these modules can't be seen",
-  "Buscar en la configuración": "Search settings"
+  "Buscar en la configuración": "Search settings",
+  "Buscar un fondo": "Search wallpapers",
+  "Por nombre": "By name",
+  "Más nuevos": "Newest",
+  "Más pesados": "Largest",
+  "Por tipo": "By type"
 }

@@ -10,6 +10,9 @@
 
 ##### Improvements
 
+- The searches of the start menu and the clipboard have a button to clear them.
+- The live wallpapers can be searched and sorted by name, newest, size or type. A button reads them again after downloading a new one, without reopening the settings.
+
 #### [2026.12.30.1] ####
 
 # What’s Changed

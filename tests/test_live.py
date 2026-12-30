@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 
 from helpers import ROOT, Sandbox
@@ -52,6 +53,19 @@ class Live(Sandbox):
         self.paper(self.steam, "31", {"title": "App", "type": "application", "file": "x.exe"})
         self.paper(self.steam, "32", ["nada"])
         self.assertEqual([p["title"] for p in self.info()["wallpapers"]], ["Lluvia"])
+
+    def test_what_they_can_be_sorted_by(self):
+        self.install()
+        self.fake("busctl", "exit 1")
+        folder = self.paper(self.steam, "40", {"title": "Bosque", "type": "web", "file": "x.html", "tags": ["Nature", 3]})
+        (folder / "sub").mkdir()
+        (folder / "sub/x").write_bytes(b"1" * 5000)
+        os.utime(folder, (1000, 1000))
+        first, second = self.info()["wallpapers"]
+        self.assertEqual((first["title"], first["added"], first["tags"]), ("Bosque", 1000, ["Nature"]))
+        self.assertGreater(first["size"], 5000)
+        self.assertEqual(second["tags"], [])
+        self.assertGreater(second["added"], 1000)
 
     def test_the_one_in_use(self):
         self.install()
