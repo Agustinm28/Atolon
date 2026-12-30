@@ -6,10 +6,13 @@
 
 ### Fixes
 
+- The show desktop button now minimizes every window, and pressing it again brings them back. Opening an app in between no longer brings back all the others.
+
 ### New
 
 ##### Improvements
 
+- The calendar and the notifications are now separate panels. Settings → Menu and panels can put them side by side, or join both in one panel with a line between them.
 - The searches of the start menu and the clipboard have a button to clear them.
 - The live wallpapers can be searched and sorted by name, newest, size or type. A button reads them again after downloading a new one, without reopening the settings.
 

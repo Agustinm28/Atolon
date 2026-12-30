@@ -717,5 +717,11 @@
   "Por nombre": "By name",
   "Más nuevos": "Newest",
   "Más pesados": "Largest",
-  "Por tipo": "By type"
+  "Por tipo": "By type",
+  "Notificaciones junto al calendario": "Notifications with the calendar",
+  "Al hacer clic en el reloj. En pantallas angostas van arriba": "When clicking the clock. On narrow screens they go on top",
+  "Al lado": "Side by side",
+  "Estilo del calendario y las notificaciones": "Calendar and notifications style",
+  "Separados": "Separate",
+  "Con una línea": "With a line"
 }

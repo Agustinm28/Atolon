@@ -717,5 +717,11 @@
   "Por nombre": "По имени",
   "Más nuevos": "Новые",
   "Más pesados": "Самые большие",
-  "Por tipo": "По типу"
+  "Por tipo": "По типу",
+  "Notificaciones junto al calendario": "Уведомления рядом с календарём",
+  "Al hacer clic en el reloj. En pantallas angostas van arriba": "При нажатии на часы. На узких экранах они сверху",
+  "Al lado": "Рядом",
+  "Estilo del calendario y las notificaciones": "Стиль календаря и уведомлений",
+  "Separados": "Раздельно",
+  "Con una línea": "С линией"
 }

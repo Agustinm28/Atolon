@@ -32,10 +32,6 @@ Singleton {
         Quickshell.execDetached([Quickshell.shellPath("bin/atolon"), "settings", page]);
     }
     readonly property string monitorId: "org.kde.plasma-systemmonitor"
-    // La segunda vez, las ventanas vuelven a su lugar.
-    function toggleDesktop(): void {
-        call("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component.invokeShortcut", ["Show Desktop"]);
-    }
     // `zone`: [x, y, ancho, alto] en fracciones de la pantalla.
     function tile(window: string, zone: var): void {
         Quickshell.execDetached(["python3", Quickshell.shellPath("platform/kde/tile.py"), window].concat(zone.concat([Config.tiles.gap]).map(String)));

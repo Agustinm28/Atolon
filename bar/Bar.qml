@@ -238,7 +238,7 @@ PanelWindow {
 
                     MenuList {
                         entries: (Desktop.monitorId in Apps.byId ? [{ text: I18n.tr("Monitor del sistema"), icon: "monitoring", run: () => Desktop.launch(Desktop.monitorId) }] : []).concat([
-                            { text: I18n.tr("Mostrar el escritorio"), icon: "desktop_windows", run: () => Desktop.toggleDesktop() },
+                            { text: I18n.tr("Mostrar el escritorio"), icon: "desktop_windows", run: () => OpenWindows.toggle() },
                             { separator: true },
                             { text: I18n.tr("Ocultar automáticamente"), icon: "visibility_off", checked: Config.bar.autohide, run: () => Config.bar.autohide = !Config.bar.autohide },
                             { text: I18n.tr("Configuración de la barra"), icon: "dock_to_bottom", run: () => Desktop.openAtolonSettings("bar") },

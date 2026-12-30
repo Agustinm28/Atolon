@@ -188,7 +188,7 @@ atolon restore
 
 ### Ventanas y apps en la barra
 
-La línea al final de la barra muestra el escritorio; otro clic devuelve las ventanas. Se apaga en Configuración → Barra.
+La línea al final de la barra minimiza todas las ventanas; otro clic las devuelve. Si antes abrís una app, vuelve solo esa. Se apaga en Configuración → Barra.
 
 Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
 
@@ -279,6 +279,8 @@ atolon clipboard
 | `quick.brightness`, `quick.media` | Muestran el brillo y la tarjeta multimedia |
 | `clock.time`, `clock.date`, `clock.weekStart` | Formatos del reloj y primer día de la semana |
 | `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
+| `notifications.panel` | Notificaciones en el panel del reloj: `side` (al lado del calendario) o `top` (arriba) |
+| `notifications.panelStyle` | `separate` (dos paneles sueltos) o `joined` (uno solo, con una línea en el medio) |
 | `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
 | `osd.enabled`, `osd.allScreens` | Indicador al usar las teclas de volumen, y si aparece en todos los monitores o solo en el activo |

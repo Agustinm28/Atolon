@@ -81,7 +81,7 @@ SETTINGS = {
     "battery": {"view": one("icon", "levels")},
     "tiles": {"gap": whole(0, 32)},
     "quick": {"tiles": some("wifi", "bluetooth", "airplane", "nightlight", "dnd", "power"), "brightness": flag, "media": flag},
-    "notifications": {"position": one("bottom-right", "bottom-left", "top-right", "top-left"), "maxPopups": whole(1, 8)},
+    "notifications": {"position": one("bottom-right", "bottom-left", "top-right", "top-left"), "maxPopups": whole(1, 8), "panel": one("side", "top"), "panelStyle": one("separate", "joined")},
 }
 TOKENS = {
     **{key: COLOR for key in ("background", "surface", "surfaceHover", "surfacePressed", "border", "text", "textMuted", "accent", "attention", "popup")},

@@ -58,17 +58,30 @@ Pressable {
 
     BarPopup {
         id: popup
+        // Los dos paneles de ClockPanel lado a lado, si entran en la pantalla. Unidos,
+        // comparten el fondo y los separa una línea.
+        readonly property bool joined: Config.notifications.panelStyle === "joined"
+        readonly property real card: 348 + Theme.padding * 2
+        readonly property real wide: joined ? card + 348 + 25 : card * 2 + 8
+        inset: beside ? 8 : 0
+        readonly property bool beside: Notifications.enabled && Config.notifications.panel !== "top"
+            && wide + 16 <= root.bar.screen.width - (root.bar.vertical ? root.bar.strip : 0) - 24
         bar: root.bar
         target: root
         grabFocus: true
-        canvas: Qt.size(360, Math.min(720, root.bar.screen.height - root.bar.strip - 24))
+        canvas: Qt.size(beside ? wide + inset * 2 : card, Math.min(720, root.bar.screen.height - root.bar.strip - 24))
         onOpenChanged: Notifications.panelOpen = open
 
+        cards: joined ? null : panels.item?.cards ?? []
+
         Loader {
+            id: panels
             active: popup.open
             sourceComponent: ClockPanel {
                 now: clock.date
-                maxHeight: popup.canvas.height - Theme.padding * 2
+                beside: popup.beside
+                joined: popup.joined
+                maxHeight: popup.canvas.height - (joined ? Theme.padding * 2 : 0)
                 onDone: popup.open = false
             }
         }

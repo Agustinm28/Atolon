@@ -219,6 +219,10 @@ Singleton {
                 property bool jobs: true
                 // bottom-right, bottom-left, top-right o top-left
                 property string position: "bottom-right"
+                // En el panel del reloj: "top", arriba del calendario, o "side", al lado.
+                property string panel: "top"
+                // "separate", en dos paneles sueltos, o "joined", en uno con una línea.
+                property string panelStyle: "separate"
             }
 
             property JsonObject osd: JsonObject {

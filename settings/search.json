@@ -74,6 +74,8 @@
   {"page": "menu", "title": "Reloj y calendario", "group": "", "notes": []},
   {"page": "menu", "title": "Formato de la hora", "group": "Reloj y calendario", "notes": ["Ahora: "]},
   {"page": "menu", "title": "Formato de la fecha", "group": "Reloj y calendario", "notes": ["Ahora: "]},
+  {"page": "menu", "title": "Notificaciones junto al calendario", "group": "Reloj y calendario", "notes": ["Al hacer clic en el reloj. En pantallas angostas van arriba"]},
+  {"page": "menu", "title": "Estilo del calendario y las notificaciones", "group": "Reloj y calendario", "notes": []},
   {"page": "menu", "title": "La semana empieza el", "group": "Reloj y calendario", "notes": []},
   {"page": "quick", "title": "Wi-Fi", "group": "", "notes": []},
   {"page": "quick", "title": "Bluetooth", "group": "", "notes": []},
