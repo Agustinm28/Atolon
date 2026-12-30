@@ -26,6 +26,14 @@ PanelWindow {
     // Lado de los botones cuadrados de los módulos y su distancia al borde.
     readonly property int cell: BarMetrics.item
     readonly property real pad: px((thickness - cell) / 2)
+    // Lo que un botón responde más allá de sí mismo: hasta los bordes de la barra y, del
+    // lado de la pantalla, también el margen. A lo largo, lo que se pida.
+    function reach(before: real, after: real): var {
+        const far = thickness - cell - pad;
+        const on = side => position === side ? margin : 0;
+        return vertical ? { left: pad + on("left"), top: before, right: far + on("right"), bottom: after }
+            : { left: before, top: pad + on("top"), right: after, bottom: far + on("bottom") };
+    }
     readonly property int strip: Math.round(thickness + margin)
     // Lado de la ventana: el primero que ocupa píxeles enteros. Lo que sobra queda
     // transparente, del lado del escritorio.
@@ -158,6 +166,8 @@ PanelWindow {
     Item {
         anchors.fill: parent
         HoverHandler { id: hover }
+        // Muestra la barra oculta al llevar un archivo hasta el borde.
+        BarDrop { anchors.fill: parent; bar: root }
 
         Item {
             id: track
@@ -238,7 +248,7 @@ PanelWindow {
 
                     MenuList {
                         entries: (Desktop.monitorId in Apps.byId ? [{ text: I18n.tr("Monitor del sistema"), icon: "monitoring", run: () => Desktop.launch(Desktop.monitorId) }] : []).concat([
-                            { text: I18n.tr("Mostrar el escritorio"), icon: "desktop_windows", run: () => Desktop.toggleDesktop() },
+                            { text: I18n.tr("Mostrar el escritorio"), icon: "desktop_windows", run: () => OpenWindows.toggle() },
                             { separator: true },
                             { text: I18n.tr("Ocultar automáticamente"), icon: "visibility_off", checked: Config.bar.autohide, run: () => Config.bar.autohide = !Config.bar.autohide },
                             { text: I18n.tr("Configuración de la barra"), icon: "dock_to_bottom", run: () => Desktop.openAtolonSettings("bar") },

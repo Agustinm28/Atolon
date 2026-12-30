@@ -1,5 +1,26 @@
 [
     {
+        "version": "2026.12.30.2",
+        "es": [
+            "La contraseña de administrador se pide en una ventana de Atolon, con sonido; se apaga en Configuración → Bloqueo e inicio",
+            "Se pueden arrastrar archivos a los íconos de la barra, para traer la ventana o abrirlos con esa app",
+            "Los botones de la barra responden hasta el borde de la pantalla",
+            "En Apariencia se pueden elegir los colores que tenías en Plasma, y las instalaciones nuevas arrancan con ellos",
+            "El calendario y las notificaciones son paneles separados, uno al lado del otro o apilados",
+            "El botón de mostrar el escritorio minimiza todas las ventanas y las devuelve",
+            "Los fondos animados se pueden buscar, ordenar y actualizar"
+        ],
+        "en": [
+            "Administrator permission is asked for in an Atolon window, with a sound; turn it off in Settings → Lock and login",
+            "Files can be dragged onto the taskbar icons, to bring the window to the front or open them with that app",
+            "The taskbar buttons respond all the way to the edge of the screen",
+            "Appearance can use the colors you had in Plasma, and new installs start with them",
+            "The calendar and the notifications are separate panels, side by side or stacked",
+            "The show desktop button minimizes every window and brings them back",
+            "Live wallpapers can be searched, sorted and refreshed"
+        ]
+    },
+    {
         "version": "2026.12.30.1",
         "es": [
             "Fondos de pantalla animados de Wallpaper Engine, en forma experimental, con ajustes para cada pantalla",

@@ -24,7 +24,7 @@ StorableModule {
     // Sin idiomas que informar, el botón igual lleva a la configuración.
     Symbol { anchors.centerIn: parent; visible: code.text === ""; text: "keyboard"; font.pixelSize: BarMetrics.glyph }
 
-    KeyboardWheel {}
+    KeyboardWheel { parent: root.hitArea }
 
     BarPopup {
         id: popup

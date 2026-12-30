@@ -96,16 +96,30 @@ def project(folder):
         preview = inside(folder, data.get("preview") or "")
         if kind not in TYPES or not inside(folder, file):
             return None
+        tags = data.get("tags")
         return {"value": str(folder), "title": str(data.get("title") or folder.name), "type": kind, "file": file,
+                "tags": [tag for tag in tags if isinstance(tag, str)] if isinstance(tags, list) else [],
                 "preview": str(preview) if preview and preview.is_file() else ""}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 
 
+def measured(item):
+    """Con lo que ocupa y cuándo lo agregó o lo actualizó Steam, para ordenar."""
+    size = added = 0
+    try:
+        added = int(Path(item["value"]).stat().st_mtime)
+        size = sum(file.stat().st_size for file in Path(item["value"]).rglob("*") if file.is_file())
+    except OSError:
+        # Steam puede estar escribiéndolo.
+        pass
+    return {**item, "size": size, "added": added}
+
+
 def wallpapers():
     found = [project(folder) for library in libraries() for name in FOLDERS if (library / name).is_dir()
              for folder in (library / name).iterdir() if folder.is_dir()]
-    return sorted(filter(None, found), key=lambda item: item["title"].lower())
+    return sorted(map(measured, filter(None, found)), key=lambda item: item["title"].lower())
 
 
 # --- Escritorio -----------------------------------------------------------------

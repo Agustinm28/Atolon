@@ -134,6 +134,16 @@ Column {
                 y: fits ? 12 : 54
             }
         }
+        // Sin fondos queda el botón, para cuando termine la primera descarga.
+        LiveTools { id: tools; visible: papers.live && (Live.info?.installed ?? false) }
+        Label {
+            visible: tools.visible && tools.searching && tools.found.length === 0
+            x: 16
+            height: 48
+            verticalAlignment: Text.AlignVCenter
+            text: I18n.tr("Sin resultados")
+            color: Theme.textMuted
+        }
         Grid {
             id: papers
             readonly property bool own: tabs.current === "atolon"
@@ -145,7 +155,7 @@ Column {
             readonly property int few: 12
             readonly property var list: {
                 if (live)
-                    return Live.info?.wallpapers ?? [];
+                    return tools.found;
                 const every = root.info?.wallpapers ?? [];
                 const all = every.filter(p => (p.own === true) === own);
                 if (own)
@@ -153,11 +163,11 @@ Column {
                 // Uno elegido a mano no está en las carpetas del sistema.
                 return !now || every.some(p => p.value === now) ? all : [{ value: now, preview: now }].concat(all);
             }
-            // El que está en uso siempre queda a la vista.
+            // El que está en uso siempre queda a la vista, salvo al buscar.
             readonly property var shown: {
                 if (own || root.allPapers)
                     return list;
-                const first = list.filter(p => used.includes(p.value));
+                const first = live && tools.searching ? [] : list.filter(p => used.includes(p.value));
                 return first.concat(list.filter(p => !first.includes(p))).slice(0, few);
             }
             readonly property real cell: Math.floor((width - 32 - spacing * 3) / 4)
@@ -170,7 +180,8 @@ Column {
             visible: list.length > 0
 
             Repeater {
-                model: papers.shown
+                // Al buscar u ordenar, los que siguen no se vuelven a cargar.
+                model: ScriptModel { values: papers.shown; objectProp: "value" }
                 Pressable {
                     id: paper
                     required property var modelData
@@ -234,7 +245,7 @@ Column {
             Rectangle { x: 16; y: 42; width: parent.width - 32; height: 1; color: Theme.border }
         }
         Option {
-            visible: !papers.live || papers.list.length > 0
+            visible: !papers.live || tools.all.length > 0
             title: papers.live ? I18n.tr("Opciones") : I18n.tr("Otro fondo")
             note: papers.live ? Live.info?.active ? I18n.tr("Pausa, sonido, calidad, cambio al azar y las propias de este fondo") : I18n.tr("Primero elegí un fondo") : I18n.tr("Se aplica en todas las pantallas")
             Row {

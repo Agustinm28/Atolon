@@ -85,13 +85,19 @@ Scope {
                 border.width: 1
                 border.color: Theme.border
 
-                HoverHandler { cursorShape: Qt.IBeamCursor }
+                // Todo el campo, menos la cruz, se usa para escribir.
+                MouseArea {
+                    width: input.x + input.width
+                    height: parent.height
+                    cursorShape: Qt.IBeamCursor
+                    onPressed: input.forceActiveFocus()
+                }
                 Symbol { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "search"; color: Theme.accent }
                 Label { x: 40; anchors.verticalCenter: parent.verticalCenter; visible: input.text === ""; text: I18n.tr("Buscar en el portapapeles"); color: Theme.textMuted }
                 TextInput {
                     id: input
                     x: 40
-                    width: parent.width - 50
+                    width: parent.width - x - (erase.visible ? 38 : 10)
                     anchors.verticalCenter: parent.verticalCenter
                     focus: true
                     clip: true
@@ -100,6 +106,7 @@ Scope {
                     selectionColor: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize + 1
+                    HoverHandler { cursorShape: Qt.IBeamCursor }
                     onTextChanged: list.currentIndex = 0
 
                     Keys.onPressed: event => {
@@ -119,6 +126,19 @@ Scope {
                         }
                         event.accepted = true;
                     }
+                }
+                Pressable {
+                    id: erase
+                    visible: input.text !== ""
+                    x: parent.width - width - 5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 26
+                    onClicked: {
+                        input.text = "";
+                        input.forceActiveFocus();
+                    }
+                    Symbol { anchors.centerIn: parent; text: "close"; font.pixelSize: 16; color: Theme.textMuted }
                 }
             }
             Row {

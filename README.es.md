@@ -46,7 +46,7 @@ Claro, en tonos arena y terracota.
 <table>
 <tr>
 <td width="50%" align="center"><img src="docs/images/layouts.webp" alt="Acomodar ventanas"><br><b>Acomodar ventanas</b><br>Meta+Z y se elige una zona</td>
-<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notificaciones y calendario"><br><b>Notificaciones y calendario</b><br>Un solo panel, detrás del reloj</td>
+<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notificaciones y calendario"><br><b>Notificaciones y calendario</b><br>Uno al lado del otro o apilados, detrás del reloj</td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="docs/images/islands.webp" alt="La barra, a tu manera"><br><b>La barra, a tu manera</b><br>Píldora, islas o ancho completo, en cualquier borde</td>
@@ -115,7 +115,7 @@ En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packagi
 
 ## ¿Es seguro probarlo?
 
-- **Qué cambia al abrirse:** el estilo de las apps y las ventanas. Guarda lo que tenías, y cada parte tiene su interruptor en Configuración → Aspecto del sistema.
+- **Qué cambia al abrirse:** el estilo de las apps y las ventanas. Guarda lo que tenías, y cada parte tiene su interruptor en Configuración → Aspecto del sistema. También la ventana que pide la contraseña de administrador, que vuelve a ser la de Plasma cuando Atolon se cierra.
 - **Qué no cambia hasta que se lo pidas:** el panel de Plasma, la pantalla de bloqueo y el inicio de sesión.
 - **Cómo volver atrás:** `atolon restore` devuelve tus paneles, incluso si la barra no abre. Antes de reemplazarlos, copia la configuración de Plasma a `~/.config/atolon/backup/`.
 - **Permisos:** solo el inicio de sesión pide la contraseña de administrador, porque SDDM corre fuera de tu cuenta.
@@ -188,9 +188,18 @@ atolon restore
 
 ### Ventanas y apps en la barra
 
-La línea al final de la barra muestra el escritorio; otro clic devuelve las ventanas. Se apaga en Configuración → Barra.
+La línea al final de la barra minimiza todas las ventanas; otro clic las devuelve. Si antes abrís una app, vuelve solo esa. Se apaga en Configuración → Barra.
+
+Los botones responden hasta el borde de la pantalla: alcanza con llevar el puntero al borde y hacer clic, sin apuntar.
 
 Arrastrar un ícono a lo largo de la barra lo cambia de lugar. El orden de las apps fijadas se guarda; el de las que solo están abiertas dura hasta que se cierran.
+
+Al arrastrar un archivo desde otra app hasta un ícono de la barra:
+
+- **Esperar encima** trae la ventana al frente, para soltarlo adentro. Con varias ventanas muestra las miniaturas, para elegir una de la misma manera.
+- **Soltarlo sobre el ícono** lo abre con esa app, esté abierta o no.
+
+Si la barra está oculta, aparece al llegar al borde.
 
 ### Menú de aplicaciones
 
@@ -213,6 +222,10 @@ En Configuración → Bloqueo e inicio, «Usar la de Atolon» cambia el aspecto 
 En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo aspecto y elección de usuario y de sesión. SDDM corre fuera de tu cuenta, así que se copian ahí el fondo, la fuente y los colores: instalarlo, actualizarlo y quitarlo pide la contraseña de administrador. El tema anterior no se toca y vuelve al apagarlo. Si el de Atolon no carga, SDDM muestra su pantalla integrada. También copia a SDDM la configuración de monitores, para que no cambien de modo al entrar; al apagarlo vuelve la que tenía.
 
 «Mostrar el fondo mientras carga el escritorio» reemplaza la pantalla de carga de Plasma por el mismo fondo.
+
+### Permisos de administrador
+
+En la misma página, «Pedir la contraseña con la ventana de Atolon» reemplaza la ventana que aparece cuando una app necesita permisos. Viene activada. El sistema (polkit) sigue comprobando la contraseña, y Atolon no la guarda. Mientras está en uso se detiene `plasma-polkit-agent`; si Atolon se cierra o falla, vuelve a los pocos segundos. No cambia las ventanas de KWallet ni las de claves SSH, que son de otros programas.
 
 ### Bandeja
 
@@ -273,19 +286,23 @@ atolon clipboard
 | `menu.pinned` | Ids de apps y carpetas: `{ "name": "Juegos", "apps": ["steam"] }` |
 | `tray.modules` | Módulos que van dentro del desplegable de la bandeja: `clipboard`, `battery`, `keyboard` |
 | `tray.visible` | Íconos de bandeja siempre a la vista |
+| `live.sort` | Orden de los fondos animados: `name`, `added` (los más nuevos primero), `size` (los más pesados primero) o `type` |
 | `battery.view` | Módulo de baterías: `icon` (un solo ícono) o `levels` (cada dispositivo con su nivel) |
 | `quick.tiles` | Botones del panel y su orden: `wifi`, `bluetooth`, `airplane`, `nightlight`, `dnd`, `power` |
 | `quick.brightness`, `quick.media` | Muestran el brillo y la tarjeta multimedia |
 | `clock.time`, `clock.date`, `clock.weekStart` | Formatos del reloj y primer día de la semana |
 | `notifications.position` | `bottom-right`, `bottom-left`, `top-right` o `top-left` |
+| `notifications.panel` | Notificaciones en el panel del reloj: `side` (al lado del calendario) o `top` (arriba) |
+| `notifications.panelStyle` | `separate` (dos paneles sueltos) o `joined` (uno solo, con una línea en el medio) |
 | `notifications.timeout`, `notifications.maxPopups`, `notifications.history` | Segundos en pantalla, avisos simultáneos y tamaño del historial |
 | `notifications.jobs` | Mostrar el progreso de copias y descargas |
 | `osd.enabled`, `osd.allScreens` | Indicador al usar las teclas de volumen, y si aparece en todos los monitores o solo en el activo |
 | `osd.brightness` | Indicador al usar las teclas de brillo |
 | `lock.wallpaper`, `lock.blur`, `lock.time` | Fondo (vacío, el del escritorio), desenfoque y formato de la hora (vacío, el de la barra) de la pantalla de bloqueo |
 | `lock.date`, `lock.avatar`, `lock.media`, `lock.actions` | Qué muestra la pantalla de bloqueo: fecha, foto, música, y suspender o cambiar de usuario |
+| `authorization.enabled` | Pedir la contraseña de administrador con la ventana de Atolon |
 | `language` | `es`, `en`, `de`, `fr`, `it`, `pt`, `ru` o vacío: el idioma del sistema (inglés si no hay traducción) |
-| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema; `wallpaper`, el del fondo de pantalla |
+| `color` | Color de la barra, los menús y los paneles (`#RRGGBB`); vacío, el del tema; `wallpaper`, el del fondo de pantalla; `plasma`, el elegido en Plasma |
 | `accent` | Reemplaza el color de acento del tema, con los mismos valores |
 
 La rueda avanza `scroll.step` píxeles por paso (160), multiplicados por `scroll.speed`, que también vale para el panel táctil.
@@ -320,7 +337,7 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 
 **Aspecto del sistema → Seguir el estilo de Atolon** lleva el tema a las apps y a las ventanas. Cada parte tiene su interruptor:
 
-- **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento.
+- **Colores:** apps Qt y GTK y bordes de ventanas. Genera un esquema de Plasma llamado `Atolon`, que sigue al tema y al acento. La primera vez, Atolon toma el acento y el color de interfaz que ya tenías en Plasma, así que las apps y las carpetas los conservan; se cambian en Apariencia.
 - **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
 - **Barras de título:** con Klassy, sin el ícono de la app y con botones livianos, que muestran el fondo al pasar el puntero.
 - **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
@@ -349,6 +366,7 @@ La misma página cambia el fondo de pantalla, con doce hechos para Atolon, los �
 - `clipboard/`: el historial del portapapeles
 - `tiles/`: el selector de diseños de ventanas
 - `lock/`: la pantalla de bloqueo, que carga Plasma en su propio proceso
+- `authorization/`: la ventana que pide la contraseña de administrador
 - `login/`: el inicio de sesión, un tema de SDDM que comparte el aspecto del bloqueo
 - `services/`: catálogo de apps, fijados, audio, conexiones y estado compartido
 - `platform/kde/`: única parte que depende de KDE (ventanas, íconos, sesión, reemplazo del panel, portapapeles, copias, sonido, pantallas, energía, brillo, luz nocturna y no molestar)

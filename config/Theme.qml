@@ -25,8 +25,14 @@ Singleton {
     // Valor de Config.color y Config.accent que toma el color del fondo de pantalla.
     // Sin una imagen de la que sacarlo, queda el del tema.
     readonly property string fromPaper: "wallpaper"
-    readonly property string chosenColor: Config.color === fromPaper ? paper.color : Config.color
-    readonly property string chosenAccent: Config.accent === fromPaper ? paper.accent : Config.accent
+    // Lo mismo con los colores elegidos en Plasma.
+    readonly property string fromPlasma: "plasma"
+    readonly property string chosenColor: resolve(Config.color, "color")
+    readonly property string chosenAccent: resolve(Config.accent, "accent")
+    // `kind`: "accent" o "color".
+    function resolve(value: string, kind: string): string {
+        return value === fromPaper ? paper[kind] : value === fromPlasma ? plasma[kind] : value;
+    }
     // Los mismos, con el color de interfaz elegido.
     readonly property var look: recolored(tokens, chosenColor)
 
@@ -149,6 +155,27 @@ Singleton {
         }
     }
 
+    // Los colores de Plasma; los escribe colors.py.
+    readonly property alias plasma: plasmaColors
+    function reloadPlasma(): void {
+        plasmaFile.reload();
+        plasmaFile.waitForJob();
+    }
+    FileView {
+        id: plasmaFile
+        path: Config.dir + "/plasma.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        JsonAdapter {
+            id: plasmaColors
+            property string accent: ""
+            property string color: ""
+            property bool dark: true
+        }
+    }
+
     FileView {
         id: bundledFile
         path: Quickshell.shellPath("themes/" + Config.theme + ".json")
@@ -163,6 +190,7 @@ Singleton {
         function onReady() {
             customFile.reload();
             paperFile.reload();
+            plasmaFile.reload();
         }
     }
     FileView {

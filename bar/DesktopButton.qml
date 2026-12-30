@@ -3,8 +3,7 @@ import qs.config
 import qs.platform.kde
 import qs.services
 
-// Línea al final de la barra que muestra el escritorio; otro clic devuelve las
-// ventanas. El área llega hasta el borde, para acertarle sin apuntar.
+// Línea al final de la barra que minimiza todas las ventanas; otro clic las devuelve. El área llega hasta el borde, para acertarle sin apuntar.
 MouseArea {
     id: root
 
@@ -13,12 +12,17 @@ MouseArea {
     hoverEnabled: true
     onClicked: {
         ShellState.closeAll();
-        Desktop.toggleDesktop();
+        OpenWindows.toggle();
     }
 
     Rectangle {
         readonly property real long: Math.round(root.bar.cell * (root.pressed ? 0.35 : root.containsMouse ? 0.6 : 0.4))
-        anchors.centerIn: parent
+        readonly property real shift: root.bar.margin / 2 * (["right", "bottom"].includes(root.bar.position) ? -1 : 1)
+        anchors {
+            centerIn: parent
+            horizontalCenterOffset: root.bar.vertical ? shift : 0
+            verticalCenterOffset: root.bar.vertical ? 0 : shift
+        }
         width: root.bar.vertical ? long : 3
         height: root.bar.vertical ? 3 : long
         radius: 1.5

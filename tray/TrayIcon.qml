@@ -31,6 +31,7 @@ Pressable {
     }
 
     WheelHandler {
+        parent: root.hitArea
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => root.item.scroll(event.angleDelta.y || event.angleDelta.x, event.angleDelta.y === 0)
     }

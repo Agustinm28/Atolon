@@ -26,6 +26,7 @@ Singleton {
     property alias menu: adapter.menu
     property alias tray: adapter.tray
     property alias battery: adapter.battery
+    property alias live: adapter.live
     property alias quick: adapter.quick
     property alias notifications: adapter.notifications
     property alias osd: adapter.osd
@@ -33,9 +34,12 @@ Singleton {
     property alias tiles: adapter.tiles
     property alias lock: adapter.lock
     property alias updates: adapter.updates
+    property alias authorization: adapter.authorization
 
     // No había configuración: es la primera vez que se abre.
     property bool fresh: false
+    // Ya se leyó el archivo, o se sabe que no hay.
+    property bool loaded: false
 
     function setBarOption(key: string, value: string, allowed: var): string {
         if (!allowed.includes(value))
@@ -50,15 +54,19 @@ Singleton {
         file.waitForJob();
     }
 
-    // Lo que se elige en Apariencia, salvo el idioma, como en una instalación nueva.
+    // Lo que se elige en Apariencia, salvo el idioma, vuelve a lo propio de Atolon.
     // Se guarda una sola vez: releer el archivo tras un cambio desharía el siguiente.
     property bool resetting: false
     function resetAppearance(): void {
         resetting = true;
-        adapter.theme = "atolon";
-        adapter.accent = "";
-        adapter.color = "";
         adapter.scroll.speed = 1;
+        setLook("atolon", "", "");
+    }
+    function setLook(theme: string, accent: string, color: string): void {
+        resetting = true;
+        adapter.theme = theme;
+        adapter.accent = accent;
+        adapter.color = color;
         resetting = false;
         file.writeAdapter();
     }
@@ -80,13 +88,14 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
         onAdapterUpdated: if (!root.resetting) writeAdapter()
-        onLoaded: Qt.callLater(() => { if (retired.includes(adapter.theme)) adapter.theme = adapter.theme === "reef" ? "glass" : "atolon"; })
+        onLoaded: Qt.callLater(() => { root.loaded = true; if (retired.includes(adapter.theme)) adapter.theme = adapter.theme === "reef" ? "glass" : "atolon"; })
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
                 root.fresh = true;
                 writeAdapter();
             } else
                 console.warn("No se pudo leer la configuración:", FileViewError.toString(error));
+            root.loaded = true;
         }
 
         JsonAdapter {
@@ -96,6 +105,7 @@ Singleton {
             property string language: ""
             property string theme: "atolon"
             // Vacío: usa el color de acento del tema. "wallpaper": el del fondo de pantalla.
+            // "plasma": el elegido en Plasma, que es el de una instalación nueva.
             property string accent: ""
             // Color de la barra, los menús y los paneles, con los mismos valores.
             property string color: ""
@@ -178,6 +188,11 @@ Singleton {
                 property bool actions: true
             }
 
+            property JsonObject authorization: JsonObject {
+                // Atolon pide la contraseña de administrador en lugar de Plasma.
+                property bool enabled: true
+            }
+
             property JsonObject updates: JsonObject {
                 // Busca versiones nuevas una vez por día.
                 property bool auto: true
@@ -188,6 +203,11 @@ Singleton {
                 property list<string> visible: []
                 // Módulos de la barra que van dentro del drawer.
                 property list<string> modules: []
+            }
+
+            property JsonObject live: JsonObject {
+                // Orden de los fondos animados: name, added, size o type.
+                property string sort: "name"
             }
 
             property JsonObject battery: JsonObject {
@@ -213,6 +233,10 @@ Singleton {
                 property bool jobs: true
                 // bottom-right, bottom-left, top-right o top-left
                 property string position: "bottom-right"
+                // En el panel del reloj: "top", arriba del calendario, o "side", al lado.
+                property string panel: "top"
+                // "separate", en dos paneles sueltos, o "joined", en uno con una línea.
+                property string panelStyle: "separate"
             }
 
             property JsonObject osd: JsonObject {

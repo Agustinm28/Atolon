@@ -84,6 +84,25 @@ Column {
             onEdited: v => Config.clock.date = v
         }
         Option {
+            visible: Config.notifications.enabled
+            title: I18n.tr("Notificaciones junto al calendario")
+            note: I18n.tr("Al hacer clic en el reloj. En pantallas angostas van arriba")
+            Choice {
+                options: [{ value: "side", text: I18n.tr("Al lado") }, { value: "top", text: I18n.tr("Arriba") }]
+                current: Config.notifications.panel
+                onPicked: v => Config.notifications.panel = v
+            }
+        }
+        Option {
+            visible: Config.notifications.enabled
+            title: I18n.tr("Estilo del calendario y las notificaciones")
+            Choice {
+                options: [{ value: "separate", text: I18n.tr("Separados") }, { value: "joined", text: I18n.tr("Con una línea") }]
+                current: Config.notifications.panelStyle
+                onPicked: v => Config.notifications.panelStyle = v
+            }
+        }
+        Option {
             title: I18n.tr("La semana empieza el")
             Choice {
                 options: [{ value: 1, text: I18n.tr("Lunes") }, { value: 0, text: I18n.tr("Domingo") }]

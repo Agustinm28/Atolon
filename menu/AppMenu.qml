@@ -103,7 +103,13 @@ Scope {
                 border.width: 1
                 border.color: Theme.border
 
-                HoverHandler { cursorShape: Qt.IBeamCursor }
+                // Todo el campo, menos la cruz, se usa para escribir.
+                MouseArea {
+                    width: input.x + input.width
+                    height: parent.height
+                    cursorShape: Qt.IBeamCursor
+                    onPressed: input.forceActiveFocus()
+                }
                 Symbol {
                     id: glass
                     x: 14
@@ -123,7 +129,7 @@ Scope {
                     id: input
                     anchors.verticalCenter: parent.verticalCenter
                     x: 46
-                    width: parent.width - x - 16
+                    width: parent.width - x - (erase.visible ? 44 : 16)
                     focus: true
                     clip: true
                     selectByMouse: true
@@ -131,6 +137,7 @@ Scope {
                     selectionColor: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize + 2
+                    HoverHandler { cursorShape: Qt.IBeamCursor }
                     onTextChanged: {
                         contextMenu.hide();
                         if (text)
@@ -155,6 +162,20 @@ Scope {
                         }
                         event.accepted = true;
                     }
+                }
+                Pressable {
+                    id: erase
+                    visible: input.text !== ""
+                    x: parent.width - width - 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 28
+                    height: 28
+                    radius: Math.min(height / 2, Theme.radiusSmall)
+                    onClicked: {
+                        input.text = "";
+                        input.forceActiveFocus();
+                    }
+                    Symbol { anchors.centerIn: parent; text: "close"; font.pixelSize: 18; color: Theme.textMuted }
                 }
             }
 

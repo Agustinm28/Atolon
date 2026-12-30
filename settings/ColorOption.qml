@@ -4,7 +4,7 @@ import QtQuick.Shapes
 import qs.components
 import qs.config
 
-// Fila de colores: el propio del tema, el del fondo de pantalla, los sugeridos y uno a elección.
+// Fila de colores: el propio del tema, el del fondo de pantalla, el de Plasma, los sugeridos y uno a elección.
 Option {
     id: root
 
@@ -14,10 +14,12 @@ Option {
     // Cómo se ve cada valor con el tema actual.
     property var shown: value => value
     property string dialogTitle: ""
-    readonly property bool custom: current !== "" && current !== Theme.fromPaper && !colors.includes(current)
-    // El del fondo de pantalla está elegido o bajo el puntero.
-    property bool pointed: false
-    readonly property bool paper: pointed || current === Theme.fromPaper
+    readonly property bool custom: current !== "" && !origins.includes(current) && !colors.includes(current)
+    readonly property var origins: [Theme.fromPaper, Theme.fromPlasma]
+    // De dónde sale el color elegido o el que está bajo el puntero; vacío si es uno fijo.
+    property string pointed: ""
+    readonly property string origin: pointed || (origins.includes(current) ? current : "")
+    readonly property string originNote: origin === Theme.fromPaper ? I18n.tr("Del fondo de pantalla") : origin === Theme.fromPlasma ? I18n.tr("El que elegiste en Plasma") : ""
     signal picked(string value)
 
     component Dot: Rectangle {
@@ -31,31 +33,32 @@ Option {
 
     // En una ventana angosta pasan a dos filas, para dejar lugar al título.
     Grid {
-        columns: Math.min(root.colors.length + 3, Math.max(6, Math.floor((root.width - 230) / 34)))
-        spacing: 8
+        columns: Math.min(root.colors.length + 4, Math.max(6, Math.floor((root.width - 230) / 32)))
+        spacing: 6
 
         Repeater {
-            model: ["", Theme.fromPaper].concat(root.colors)
+            model: ["", ...root.origins, ...root.colors]
             Dot {
                 id: dot
                 required property string modelData
+                readonly property bool origin: root.origins.includes(modelData)
                 color: root.shown(modelData)
                 on: root.current === modelData
                 Symbol {
                     anchors.centerIn: parent
-                    visible: dot.modelData === "" || dot.modelData === Theme.fromPaper
-                    text: dot.modelData === "" ? "format_color_reset" : "wallpaper"
+                    visible: dot.modelData === "" || dot.origin
+                    text: dot.modelData === "" ? "format_color_reset" : dot.modelData === Theme.fromPaper ? "wallpaper" : "desktop_windows"
                     font.pixelSize: 16
                     color: dot.color.r * 0.299 + dot.color.g * 0.587 + dot.color.b * 0.114 > 0.55 ? "#1b1b1b" : "#ffffff"
                 }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    hoverEnabled: dot.modelData === Theme.fromPaper
+                    hoverEnabled: dot.origin
                     onContainsMouseChanged: if (hoverEnabled) {
                         // La descripción cambia: la fila no se achica bajo el puntero.
                         root.minimumHeight = containsMouse ? root.height : 52;
-                        root.pointed = containsMouse;
+                        root.pointed = containsMouse ? dot.modelData : "";
                     }
                     onClicked: root.picked(dot.modelData)
                 }

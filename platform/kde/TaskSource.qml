@@ -17,6 +17,8 @@ TM.TasksModel {
     function activate(row: int, child: int): void { requestActivate(indexOf(row, child)); }
     function toggleMinimized(row: int, child: int): void { requestToggleMinimized(indexOf(row, child)); }
     function newInstance(row: int): void { requestNewInstance(indexOf(row, -1)); }
+    // Abre los archivos con la app, esté abierta o no.
+    function openUrls(row: int, urls: var): void { requestOpenUrls(indexOf(row, -1), urls); }
     function close(row: int, child: int): void { requestClose(indexOf(row, child)); }
     function isPinned(url: var): bool { return launcherPosition(url) !== -1; }
     function setPinned(url: var, pinned: bool): void {

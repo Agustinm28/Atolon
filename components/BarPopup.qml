@@ -17,8 +17,15 @@ PopupWindow {
     // queda constante y solo cambia el panel que contiene.
     property size canvas: Qt.size(0, 0)
     readonly property bool fixed: canvas.width > 0
+    // Lugar que queda entre el panel y las puntas de la ventana, para que uno ancho
+    // no toque el borde de la pantalla.
+    property real inset: 0
     // Del borde del módulo al popup: lo que falta hasta el borde de la barra y 8 px.
     readonly property real gap: bar.pad + 8
+    // Con paneles sueltos, cada uno dibuja su fondo y el espacio entre ellos queda libre.
+    // Son hijos directos del contenido; hasta dos.
+    property var cards: null
+    readonly property real padding: cards ? 0 : Theme.padding
     default property alias content: holder.data
     readonly property alias hovered: hover.hovered
 
@@ -42,14 +49,14 @@ PopupWindow {
         }
     }
 
-    mask: Region { item: panel }
+    mask: Region {
+        CardRegion { base: panel; card: root.cards ? root.cards[0] ?? null : panel; radius: 0 }
+        CardRegion { base: panel; card: root.cards?.[1] ?? null; radius: 0 }
+    }
 
     BackgroundEffect.blurRegion: Region {
-        x: panel.x
-        y: panel.y
-        width: Theme.blur ? panel.width : 0
-        height: Theme.blur ? panel.height : 0
-        radius: Theme.radius
+        CardRegion { base: panel; card: root.cards ? root.cards[0] ?? null : panel; on: Theme.blur }
+        CardRegion { base: panel; card: root.cards?.[1] ?? null; on: Theme.blur }
     }
 
     // Para el botón que abre el popup: el mismo clic que lo cierra desde afuera
@@ -124,14 +131,15 @@ PopupWindow {
     // Reproduce el ajuste del compositor para centrar el panel sobre el destino.
     function along(window: real, size: real): real {
         const start = Math.max(0, Math.min(bar.edge - window, center - window / 2));
-        return Math.round(Math.max(0, Math.min(window - size, center - size / 2 - start)));
+        return Math.round(Math.max(inset, Math.min(window - size - inset, center - size / 2 - start)));
     }
 
     Surface {
         id: panel
-        color: Theme.popup
-        width: Math.max(1, holder.childrenRect.width + Theme.padding * 2)
-        height: Math.max(1, holder.childrenRect.height + Theme.padding * 2)
+        color: root.cards ? "transparent" : Theme.popup
+        border.width: root.cards ? 0 : Theme.borderWidth
+        width: Math.max(1, holder.childrenRect.width + root.padding * 2)
+        height: Math.max(1, holder.childrenRect.height + root.padding * 2)
         x: !root.fixed || root.bar.position === "left" ? 0
             : root.bar.position === "right" ? root.width - width : root.bar.vertical ? 0 : root.along(root.width, width)
         y: !root.fixed || root.bar.position === "top" ? 0
@@ -141,8 +149,8 @@ PopupWindow {
 
         Item {
             id: holder
-            x: Theme.padding
-            y: Theme.padding
+            x: root.padding
+            y: root.padding
         }
     }
 }

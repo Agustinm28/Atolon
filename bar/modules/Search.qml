@@ -1,12 +1,11 @@
 import QtQuick
+import qs.bar
 import qs.components
 import qs.config
 import qs.services
 
-Pressable {
+BarButton {
     id: root
-
-    required property var bar
 
     filled: true
     implicitWidth: bar.vertical ? bar.cell : 4 * Math.ceil((row.implicitWidth + 28) / 4)

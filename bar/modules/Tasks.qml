@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.bar
 import qs.components
 import qs.config
 import qs.services
@@ -10,6 +11,10 @@ ListView {
 
     required property var bar
     property real maxExtent: 10000
+    property real before: BarMetrics.gap / 2
+    property real after: BarMetrics.gap / 2
+    // Del borde de la lista a los botones, a través de la barra.
+    property real inset: 0
 
     readonly property real natural: count * bar.cell + Math.max(0, count - 1) * spacing
 
@@ -41,7 +46,7 @@ ListView {
     // Da tiempo a pasar del ícono a las miniaturas.
     Timer {
         interval: 300
-        running: root.previewed !== null && !root.previewed.hovered && !(root.previewed.previews?.hovered ?? false)
+        running: root.previewed !== null && !root.previewed.hovered && !root.previewed.carried && !(root.previewed.previews?.hovered ?? false) && !(root.previewed.previews?.carried ?? false)
         onTriggered: root.closePreviews()
     }
 
@@ -56,8 +61,14 @@ ListView {
         NumberAnimation { properties: "x,y"; duration: Theme.animation; easing.type: Easing.OutCubic }
     }
 
-    delegate: Pressable {
+    delegate: BarButton {
         id: task
+
+        bar: root.bar
+        before: index === 0 ? root.before : BarMetrics.gap / 2
+        after: index === root.count - 1 ? root.after : BarMetrics.gap / 2
+        // La lista deja su otra coordenada en cero.
+        transform: Translate { x: root.bar.vertical ? root.inset : 0; y: root.bar.vertical ? 0 : root.inset }
 
         required property int index
         required property var model
@@ -138,6 +149,32 @@ ListView {
             interval: root.previewed ? 80 : 450
             running: task.previewable && task.hovered && !task.tipBlocked && !root.busy && root.previewed !== task
             onTriggered: task.showPreviews()
+        }
+        // Un archivo arrastrado desde otra app: al esperar encima trae la ventana, o las
+        // miniaturas si hay varias; al soltarlo se abre con esta app.
+        carried: drop.containsDrag
+        BarDrop {
+            id: drop
+            anchors.fill: task.hitArea
+            bar: root.bar
+            takesFiles: true
+            onFilesDropped: urls => {
+                task.tipBlocked = true;
+                root.closePreviews();
+                source.openUrls(task.index, urls);
+            }
+        }
+        Timer {
+            interval: root.previewed ? 80 : 400
+            running: task.carried && task.running && root.previewed !== task
+            onTriggered: {
+                if (task.group) {
+                    task.showPreviews();
+                    return;
+                }
+                root.closePreviews();
+                source.activate(task.index, -1);
+            }
         }
         LazyLoader {
             id: previewLoader

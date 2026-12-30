@@ -46,7 +46,7 @@ Light, in sand and terracotta tones.
 <table>
 <tr>
 <td width="50%" align="center"><img src="docs/images/layouts.webp" alt="Window layouts"><br><b>Window layouts</b><br>Meta+Z and pick a zone</td>
-<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notifications and calendar"><br><b>Notifications and calendar</b><br>One panel, behind the clock</td>
+<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notifications and calendar"><br><b>Notifications and calendar</b><br>Side by side or stacked, behind the clock</td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="docs/images/islands.webp" alt="Your taskbar"><br><b>Your taskbar</b><br>Pill, islands or full width, on any edge</td>
@@ -130,10 +130,10 @@ It brings the Plasma panels back and keeps your settings in `~/.config/atolon`.
 
 ## Is it safe to try?
 
-- **What it changes when it opens:** the style of apps and windows. It saves what you had, and each part has its own switch in Settings → System look.
+- **What it changes when it opens:** the style of apps and windows. It saves what you had, and each part has its own switch in Settings → System look. Also the window that asks for the administrator password, which goes back to the Plasma one when Atolon closes.
 - **What it does not change until you ask:** the Plasma panel, the lock screen and the login screen.
 - **How to go back:** `atolon restore` brings your panels back, even if the taskbar does not open. Before replacing them, it copies the Plasma configuration to `~/.config/atolon/backup/`.
-- **Permissions:** only the login screen asks for the administrator password, because SDDM runs outside your account.
+- **Permissions:** only the login screen asks for the administrator password, because SDDM runs outside your account. When an app asks for administrator permission, Atolon shows its own window instead of the Plasma one: the system still checks the password, and Atolon does not store it. You can turn it off in Settings → Lock and login.
 - **What it connects to:** GitHub, once a day, to look for new versions; you can turn that off. Plasma downloads exchange rates when you convert currencies, and the cover art of the music comes from wherever the player says. It collects no data.
 
 ## Replacing the Plasma panel

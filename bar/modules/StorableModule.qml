@@ -1,11 +1,11 @@
 import QtQuick
+import qs.bar
 import qs.components
 
 // Módulo de la barra que se puede arrastrar al drawer de la bandeja.
-Pressable {
+BarButton {
     id: root
 
-    required property var bar
     required property string module
     readonly property var area: bar?.trayArea ?? null
 

@@ -54,8 +54,8 @@ def some(*values):
 
 
 COLOR = text(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
-# "wallpaper" es el color del fondo de quien lo usa, no una imagen.
-CHOSEN = text(r"(#[0-9a-fA-F]{6}|wallpaper)?")
+# "wallpaper" es el color del fondo de quien lo usa, no una imagen; "plasma", el de su Plasma.
+CHOSEN = text(r"(#[0-9a-fA-F]{6}|wallpaper|plasma)?")
 NAME = text(r"[A-Za-z0-9_-]{1,40}")
 MODULES = some("launcher", "search", "tasks", "tray", "clipboard", "keyboard", "battery", "status", "clock")
 DRAWER = some("clipboard", "battery", "keyboard")
@@ -81,7 +81,7 @@ SETTINGS = {
     "battery": {"view": one("icon", "levels")},
     "tiles": {"gap": whole(0, 32)},
     "quick": {"tiles": some("wifi", "bluetooth", "airplane", "nightlight", "dnd", "power"), "brightness": flag, "media": flag},
-    "notifications": {"position": one("bottom-right", "bottom-left", "top-right", "top-left"), "maxPopups": whole(1, 8)},
+    "notifications": {"position": one("bottom-right", "bottom-left", "top-right", "top-left"), "maxPopups": whole(1, 8), "panel": one("side", "top"), "panelStyle": one("separate", "joined")},
 }
 TOKENS = {
     **{key: COLOR for key in ("background", "surface", "surfaceHover", "surfacePressed", "border", "text", "textMuted", "accent", "attention", "popup")},

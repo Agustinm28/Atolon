@@ -10,7 +10,7 @@ root=$(dirname "$(readlink -f "$0")")
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 target=$data/atolon
 link=$HOME/.local/bin/atolon
-files="assets bar bin calendar clipboard components config i18n lock login menu notifications osd platform quick services settings themes tiles tray LICENSE releases.json settings.qml shell.qml"
+files="assets authorization bar bin calendar clipboard components config i18n lock login menu notifications osd platform quick services settings themes tiles tray LICENSE releases.json settings.qml shell.qml"
 
 say() { printf "%s\n" "$@"; }
 # Primero en español y después en inglés: se muestra el idioma del sistema.

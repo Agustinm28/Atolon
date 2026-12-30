@@ -10,6 +10,31 @@
 
 ##### Improvements
 
+#### [2026.12.30.2] ####
+
+# What’s Changed
+
+This update adds Atolon's own **window for administrator permissions**, lets you **drag files onto the taskbar icons**, makes the **taskbar buttons respond up to the edge of the screen**, and **keeps your Plasma colors** on new installs.
+
+# Changelog
+
+### Fixes
+
+- The show desktop button now minimizes every window, and pressing it again brings them back. Opening an app in between no longer brings back all the others.
+
+### New
+
+- Atolon now shows its own window when an app needs administrator permission, instead of the Plasma one, with a sound. The system still checks the password, and the Plasma window comes back if Atolon closes. It can be turned off in Settings → Lock and login.
+- Files can be dragged from other apps onto the taskbar icons. Waiting over an icon brings its window to the front, or shows the previews if there are several, and dropping the file opens it with that app. The hidden taskbar appears when the file reaches the edge.
+
+##### Improvements
+
+- The taskbar buttons now respond all the way to the edge of the screen, and in the gaps between them, so you can click them without aiming. They look the same.
+- New installs start with the accent and interface colors you already had in Plasma, and with a light or dark theme to match. In Settings → Appearance, anyone can choose the Plasma colors.
+- The calendar and the notifications are now separate panels. Settings → Menu and panels can put them side by side, or join both in one panel with a line between them.
+- The searches of the start menu and the clipboard have a button to clear them.
+- The live wallpapers can be searched and sorted by name, newest, size or type. A button reads them again after downloading a new one, without reopening the settings.
+
 #### [2026.12.30.1] ####
 
 # What’s Changed
