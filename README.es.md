@@ -46,7 +46,7 @@ Claro, en tonos arena y terracota.
 <table>
 <tr>
 <td width="50%" align="center"><img src="docs/images/layouts.webp" alt="Acomodar ventanas"><br><b>Acomodar ventanas</b><br>Meta+Z y se elige una zona</td>
-<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notificaciones y calendario"><br><b>Notificaciones y calendario</b><br>Un solo panel, detrás del reloj</td>
+<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notificaciones y calendario"><br><b>Notificaciones y calendario</b><br>Uno al lado del otro o apilados, detrás del reloj</td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="docs/images/islands.webp" alt="La barra, a tu manera"><br><b>La barra, a tu manera</b><br>Píldora, islas o ancho completo, en cualquier borde</td>

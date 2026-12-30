@@ -46,7 +46,7 @@ Light, in sand and terracotta tones.
 <table>
 <tr>
 <td width="50%" align="center"><img src="docs/images/layouts.webp" alt="Window layouts"><br><b>Window layouts</b><br>Meta+Z and pick a zone</td>
-<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notifications and calendar"><br><b>Notifications and calendar</b><br>One panel, behind the clock</td>
+<td width="50%" align="center"><img src="docs/images/notifications.webp" alt="Notifications and calendar"><br><b>Notifications and calendar</b><br>Side by side or stacked, behind the clock</td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="docs/images/islands.webp" alt="Your taskbar"><br><b>Your taskbar</b><br>Pill, islands or full width, on any edge</td>
