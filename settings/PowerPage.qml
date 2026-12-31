@@ -124,12 +124,29 @@ Column {
         title: I18n.tr("Baterías")
         visible: Batteries.list.length > 0
         Repeater {
-            model: Batteries.list
+            model: Batteries.groups
             Option {
+                id: battery
                 required property var modelData
-                title: Batteries.name(modelData)
-                note: modelData.state === UPowerDeviceState.Charging ? I18n.tr("Cargando") : modelData.healthSupported ? I18n.tr("Salud: ") + Math.round(modelData.healthPercentage) + I18n.tr(" %") : ""
-                Label { text: Math.round(modelData.percentage * 100) + I18n.tr(" %"); font.pixelSize: Theme.fontSize + 1; color: modelData.percentage < 0.2 ? Theme.attention : Theme.text }
+                readonly property var device: modelData.device
+                readonly property bool several: modelData.parts.length > 1
+                title: modelData.name
+                note: several ? "" : device.state === UPowerDeviceState.Charging ? I18n.tr("Cargando") : device.healthSupported ? I18n.tr("Salud: ") + Math.round(device.healthPercentage) + I18n.tr(" %") : ""
+                Row {
+                    spacing: 16
+                    Repeater {
+                        model: battery.modelData.parts
+                        Row {
+                            id: part
+                            required property var modelData
+                            readonly property color ink: !Batteries.known(modelData) ? Theme.textMuted : modelData.percentage < 0.2 ? Theme.attention : Theme.text
+                            spacing: 4
+                            Symbol { visible: battery.several; anchors.verticalCenter: parent.verticalCenter; text: visible ? Batteries.partIcon(part.modelData) : ""; font.pixelSize: 18; color: part.ink }
+                            Label { anchors.verticalCenter: parent.verticalCenter; text: Batteries.level(part.modelData); font.pixelSize: Theme.fontSize + 1; color: part.ink }
+                            Symbol { visible: battery.several && Batteries.charging(part.modelData); anchors.verticalCenter: parent.verticalCenter; text: "bolt"; font.pixelSize: 16; color: Theme.accent }
+                        }
+                    }
+                }
             }
         }
     }
