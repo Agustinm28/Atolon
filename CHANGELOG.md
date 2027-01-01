@@ -6,13 +6,13 @@
 
 ### Fixes
 
-- Devices that are off or put away no longer show a made-up 50% battery: a dash appears until they report their level.
+- Devices that are off or put away no longer show a made-up 50% battery: they appear once they report their level.
 
 ### New
 
 ##### Improvements
 
-- Earbuds that report the battery of each side and of the case now appear as a single device, with the three levels together.
+- Devices that report more than one battery, such as earbuds with their case, now appear as a single one with all their levels together.
 - Videos resized for the live wallpapers keep more detail when they are converted with an AMD or Intel graphics card. The ones you already have are converted again the next time you choose a wallpaper or a resolution.
 
 #### [2026.12.30.2] ####
