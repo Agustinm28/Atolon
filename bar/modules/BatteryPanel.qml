@@ -22,32 +22,15 @@ Column {
         color: Theme.textMuted
     }
     Repeater {
-        model: Batteries.list
-        Item {
-            id: row
+        model: Batteries.groups
+        Loader {
+            id: entry
             required property var modelData
-            readonly property bool low: Batteries.low(modelData)
             width: root.width
-            height: 52
+            sourceComponent: modelData.split ? several : single
 
-            Symbol { x: 10; anchors.verticalCenter: parent.verticalCenter; text: Batteries.icon(row.modelData) }
-            Label { x: 42; y: 10; width: level.x - x - 10; text: Batteries.name(row.modelData) }
-            Label {
-                id: level
-                x: parent.width - width - 10
-                y: 10
-                text: (Batteries.charging(row.modelData) ? I18n.tr("Cargando") + " · " : "") + Batteries.percent(row.modelData) + I18n.tr(" %")
-                color: row.low ? Theme.attention : Theme.textMuted
-            }
-            Rectangle {
-                x: 42
-                y: 34
-                width: parent.width - x - 10
-                height: 4
-                radius: 2
-                color: Theme.surfaceHover
-                Rectangle { width: Math.max(parent.height, parent.width * row.modelData.percentage); height: parent.height; radius: 2; color: row.low ? Theme.attention : Theme.accent }
-            }
+            Component { id: several; BatteryParts { group: entry.modelData } }
+            Component { id: single; BatteryRow { group: entry.modelData } }
         }
     }
     Pressable {

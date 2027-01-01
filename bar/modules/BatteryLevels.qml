@@ -3,7 +3,7 @@ import qs.components
 import qs.config
 import qs.services
 
-// Ícono y nivel de cada dispositivo, uno al lado del otro.
+// Ícono y nivel de cada dispositivo, uno al lado del otro. Si informa varios, el más bajo.
 Grid {
     id: root
 
@@ -17,20 +17,21 @@ Grid {
     verticalItemAlignment: Grid.AlignVCenter
 
     Repeater {
-        model: Batteries.list
+        model: Batteries.groups
         Grid {
             id: entry
             required property var modelData
-            readonly property color ink: Batteries.low(modelData) ? Theme.attention : Theme.text
+            readonly property var device: modelData.device
+            readonly property color ink: Batteries.low(device) ? Theme.attention : Theme.text
             rows: root.vertical ? -1 : 1
             columns: root.vertical ? 1 : -1
             spacing: root.vertical ? 0 : 4
             horizontalItemAlignment: Grid.AlignHCenter
             verticalItemAlignment: Grid.AlignVCenter
 
-            Symbol { text: Batteries.icon(entry.modelData); font.pixelSize: BarMetrics.glyph; color: entry.ink }
-            Label { text: Batteries.percent(entry.modelData) + (root.vertical ? "" : "%"); font.pixelSize: BarMetrics.text; color: entry.ink }
-            Symbol { visible: Batteries.charging(entry.modelData); text: "bolt"; font.pixelSize: BarMetrics.text + 2; color: Theme.accent }
+            Symbol { text: entry.modelData.icon; font.pixelSize: BarMetrics.glyph; color: entry.ink }
+            Label { text: Batteries.percent(entry.device) + (root.vertical ? "" : "%"); font.pixelSize: BarMetrics.text; color: entry.ink }
+            Symbol { visible: Batteries.charging(entry.device); text: "bolt"; font.pixelSize: BarMetrics.text + 2; color: Theme.accent }
         }
     }
 }
