@@ -19,7 +19,7 @@ Item {
         id: level
         x: parent.width - width - 10
         y: 10
-        text: (Batteries.charging(root.device) ? I18n.tr("Cargando") + " · " : "") + Batteries.level(root.device)
+        text: (Batteries.charging(root.device) ? I18n.tr("Cargando") + " · " : "") + Batteries.percent(root.device) + I18n.tr(" %")
         color: root.low ? Theme.attention : Theme.textMuted
     }
     Rectangle {
@@ -29,6 +29,6 @@ Item {
         height: 4
         radius: 2
         color: Theme.surfaceHover
-        Rectangle { visible: Batteries.known(root.device); width: Math.max(parent.height, parent.width * root.device.percentage); height: parent.height; radius: 2; color: root.low ? Theme.attention : Theme.accent }
+        Rectangle { width: Math.max(parent.height, parent.width * root.device.percentage); height: parent.height; radius: 2; color: root.low ? Theme.attention : Theme.accent }
     }
 }

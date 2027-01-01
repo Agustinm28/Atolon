@@ -3,7 +3,7 @@ import qs.components
 import qs.config
 import qs.services
 
-// Ícono y nivel de cada dispositivo, uno al lado del otro. De unos auriculares, el más bajo.
+// Ícono y nivel de cada dispositivo, uno al lado del otro. Si informa varios, el más bajo.
 Grid {
     id: root
 
@@ -30,7 +30,7 @@ Grid {
             verticalItemAlignment: Grid.AlignVCenter
 
             Symbol { text: entry.modelData.icon; font.pixelSize: BarMetrics.glyph; color: entry.ink }
-            Label { text: !Batteries.known(entry.device) ? "—" : Batteries.percent(entry.device) + (root.vertical ? "" : "%"); font.pixelSize: BarMetrics.text; color: entry.ink }
+            Label { text: Batteries.percent(entry.device) + (root.vertical ? "" : "%"); font.pixelSize: BarMetrics.text; color: entry.ink }
             Symbol { visible: Batteries.charging(entry.device); text: "bolt"; font.pixelSize: BarMetrics.text + 2; color: Theme.accent }
         }
     }

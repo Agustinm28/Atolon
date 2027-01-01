@@ -129,7 +129,7 @@ Column {
                 id: battery
                 required property var modelData
                 readonly property var device: modelData.device
-                readonly property bool several: modelData.parts.length > 1
+                readonly property bool several: modelData.split
                 title: modelData.name
                 note: several ? "" : device.state === UPowerDeviceState.Charging ? I18n.tr("Cargando") : device.healthSupported ? I18n.tr("Salud: ") + Math.round(device.healthPercentage) + I18n.tr(" %") : ""
                 Row {
@@ -139,11 +139,12 @@ Column {
                         Row {
                             id: part
                             required property var modelData
-                            readonly property color ink: !Batteries.known(modelData) ? Theme.textMuted : modelData.percentage < 0.2 ? Theme.attention : Theme.text
+                            readonly property color ink: modelData.device.percentage < 0.2 ? Theme.attention : Theme.text
                             spacing: 4
-                            Symbol { visible: battery.several; anchors.verticalCenter: parent.verticalCenter; text: visible ? Batteries.partIcon(part.modelData) : ""; font.pixelSize: 18; color: part.ink }
-                            Label { anchors.verticalCenter: parent.verticalCenter; text: Batteries.level(part.modelData); font.pixelSize: Theme.fontSize + 1; color: part.ink }
-                            Symbol { visible: battery.several && Batteries.charging(part.modelData); anchors.verticalCenter: parent.verticalCenter; text: "bolt"; font.pixelSize: 16; color: Theme.accent }
+                            Symbol { visible: part.modelData.icon !== ""; anchors.verticalCenter: parent.verticalCenter; text: part.modelData.icon; font.pixelSize: 18; color: part.ink }
+                            Label { visible: battery.several && part.modelData.icon === ""; anchors.verticalCenter: parent.verticalCenter; text: part.modelData.label; font.pixelSize: Theme.fontSize + 1; color: Theme.textMuted }
+                            Label { anchors.verticalCenter: parent.verticalCenter; text: Batteries.percent(part.modelData.device) + I18n.tr(" %"); font.pixelSize: Theme.fontSize + 1; color: part.ink }
+                            Symbol { visible: battery.several && Batteries.charging(part.modelData.device); anchors.verticalCenter: parent.verticalCenter; text: "bolt"; font.pixelSize: 16; color: Theme.accent }
                         }
                     }
                 }

@@ -27,7 +27,7 @@ Column {
             id: entry
             required property var modelData
             width: root.width
-            sourceComponent: modelData.parts.length > 1 ? several : single
+            sourceComponent: modelData.split ? several : single
 
             Component { id: several; BatteryParts { group: entry.modelData } }
             Component { id: single; BatteryRow { group: entry.modelData } }
