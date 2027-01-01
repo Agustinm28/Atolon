@@ -1,5 +1,18 @@
 [
     {
+        "version": "2027.01.01.1",
+        "es": [
+            "Los dispositivos con varias baterías, como unos auriculares y su estuche, se muestran como uno solo",
+            "Los dispositivos apagados o guardados ya no muestran un 50 % de batería inventado",
+            "Los fondos animados con menos resolución conservan más detalle con placas AMD e Intel"
+        ],
+        "en": [
+            "Devices with several batteries, such as earbuds and their case, appear as a single one",
+            "Devices that are off or put away no longer show a made-up 50% battery",
+            "Resized live wallpapers keep more detail with AMD and Intel graphics cards"
+        ]
+    },
+    {
         "version": "2026.12.30.2",
         "es": [
             "La contraseña de administrador se pide en una ventana de Atolon, con sonido; se apaga en Configuración → Bloqueo e inicio",

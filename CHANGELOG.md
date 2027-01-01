@@ -6,9 +6,21 @@
 
 ### Fixes
 
-- Devices that are off or put away no longer show a made-up 50% battery: they appear once they report their level.
-
 ### New
+
+##### Improvements
+
+#### [2027.01.01.1] ####
+
+# What’s Changed
+
+This update shows devices with **several batteries**, such as earbuds with their case, as a single one, hides the ones that **don't report a real level**, and keeps **more detail in resized live wallpapers**.
+
+# Changelog
+
+### Fixes
+
+- Devices that are off or put away no longer show a made-up 50% battery: they appear once they report their level.
 
 ##### Improvements
 
