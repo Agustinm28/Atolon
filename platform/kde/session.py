@@ -360,7 +360,7 @@ def unregister():
         run(sys.executable, str(ROOT / "platform/kde/login.py"), "splash-off")
     if read_json(STORE / "colors.json", {}).get("active"):
         run(sys.executable, str(ROOT / "platform/kde/colors.py"), "off")
-    if any(read_json(STORE / "look.json", {}).get(part) for part in ("fonts", "icons", "shape", "header", "opacity")):
+    if any(read_json(STORE / "look.json", {}).get(part) for part in ("fonts", "icons", "shape", "header", "opacity", "styles")):
         run(sys.executable, str(ROOT / "platform/kde/look.py"), "off")
     # Si se vuelve a instalar, empieza de nuevo con el estilo encendido.
     for name in ("colors.json", "look.json", "lock.json", "login.json", ".login.lock", "osd.json", "osd.lock"):

@@ -16,6 +16,12 @@ Singleton {
     readonly property alias opacity: adapter.opacity
     readonly property alias busy: adapter.busy
     readonly property alias error: adapter.error
+    // La instalación de Darkly y Klassy: para qué parte, en qué paso va y cuánto avanzó, de 0 a 100.
+    readonly property alias installing: setup.running
+    readonly property alias installingFor: setup.part
+    readonly property alias step: setup.step
+    readonly property alias progress: setup.progress
+    readonly property alias setupError: setup.error
     // Cambia cada vez que se cambian los íconos.
     readonly property alias redrawn: adapter.redrawn
     readonly property bool following: fonts || icons || shape || header || opacity
@@ -36,6 +42,10 @@ Singleton {
     }
     function choose(what: string, value: string): void {
         Quickshell.execDetached(command([what, value]));
+    }
+    // Instala lo que falte, lo pone en uso y enciende esa parte.
+    function install(part: string): void {
+        Quickshell.execDetached(["python3", "-B", Quickshell.shellPath("platform/kde/styles.py"), "install", part, style]);
     }
     function load(): void {
         reader.running = false;
@@ -87,6 +97,23 @@ Singleton {
         }
     }
 
+    FileView {
+        path: Config.dir + "/styles.json"
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: setup
+            property bool running: false
+            property string part: ""
+            property string step: ""
+            property int progress: 0
+            property string error: ""
+            onRunningChanged: if (!running) refresher.restart()
+        }
+    }
     Connections {
         target: Config
         function onReady() { file.reload(); }

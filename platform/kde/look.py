@@ -2,6 +2,7 @@
 """Aspecto de las apps y del escritorio de Plasma.
 
 Uso: look.py on|update|start ESTILO [PARTE…] | off [PARTE…] | info
+     look.py adopt ESTILO PARTE
      look.py icons|cursor|cursorsize|font|fontsize|mono|wallpaper VALOR
      look.py picture
 
@@ -9,7 +10,8 @@ ESTILO es un JSON con las medidas del tema: family, radius, radiusSmall, opacity
 accent y dark. PARTE es fonts, icons, shape, header u opacity; sin partes, todas las disponibles.
 on guarda lo que había y aplica el estilo; update lo pone al día en las partes
 encendidas; start es on la primera vez y update después, para no volver a encender
-lo que se apagó; off devuelve lo anterior. info describe lo que se puede elegir
+lo que se apagó; off devuelve lo anterior. adopt pone en uso Darkly o Klassy, los que
+esa parte necesite, y la enciende; off sin partes también devuelve los que había. info describe lo que se puede elegir
 y picture, la imagen de fondo: nada si no es una fija, error si Plasma no responde.
 """
 import fcntl
@@ -26,11 +28,15 @@ import icons  # noqa: E402
 from colors import CONFIG, DATA, HOME, Failure, light, parse, run  # noqa: E402
 from lock import image  # noqa: E402
 import live  # noqa: E402
+import styles  # noqa: E402
 
 STATE = CONFIG / "atolon/look.json"
 PARTS = ["fonts", "icons", "shape", "header", "opacity"]
 # Valor que está escrito pero vacío, distinto de uno que falta.
 EMPTY = "<empty>"
+# Cómo se pone en uso cada uno.
+ADOPT = {"darkly": [("kdeglobals", "KDE", "widgetStyle", "Darkly")],
+         "klassy": [("kwinrc", "org.kde.kdecoration2", "library", "org.kde.klassy"), ("kwinrc", "org.kde.kdecoration2", "theme", "Klassy")]}
 OWN_ICONS = DATA / "icons" / icons.NAME
 ICON_DIRS = [HOME / ".icons", DATA / "icons", Path("/usr/share/icons")]
 WALLPAPER_DIRS = [DATA / "wallpapers", Path("/usr/share/wallpapers")]
@@ -86,6 +92,40 @@ def klassy():
 def available():
     style = darkly()
     return {"fonts": True, "icons": True, "shape": style or klassy(), "header": klassy(), "opacity": style}
+
+
+def adopt(names):
+    """Pone en uso los que están instalados y guarda los que había."""
+    was = state().get("styles", {})
+    for name in names:
+        if {"darkly": darkly, "klassy": klassy}[name]():
+            continue
+        was[name] = [[f, g, k, get(f, g, k)] for f, g, k, _ in ADOPT[name]]
+        # Se anota antes de escribir: si algo falla, off lo puede deshacer.
+        state(styles=was)
+        for item in ADOPT[name]:
+            put(*item)
+        announce(name)
+
+
+def give_back():
+    """Devuelve los que había, salvo que se haya elegido otro mientras tanto."""
+    was = state().get("styles", {})
+    for name, items in was.items():
+        if {"darkly": darkly, "klassy": klassy}[name]():
+            for item in items:
+                put(*item)
+            announce(name)
+    # Si se vuelve a encender todo, se usan de nuevo.
+    if was:
+        state(styles={}, returned=list(was))
+
+
+def announce(name):
+    if name == "darkly":
+        emit("/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", 2, 0)
+    else:
+        emit("/KWin", "org.kde.KWin.reloadConfig")
 
 
 def font(group, key):
@@ -223,6 +263,9 @@ def use_icons(name):
 # --- Acciones -----------------------------------------------------------------
 
 def on(style, parts):
+    if not parts and state().get("returned"):
+        adopt([name for name in state()["returned"] if styles.present(name)])
+        state(returned=[])
     can = available()
     # Al encender todo, lo que este equipo no puede seguir se saltea.
     can_font = has_font(style["family"])
@@ -298,6 +341,8 @@ def off(parts):
         write(part, back)
         refresh([part])
         forget(part)
+    if not parts:
+        give_back()
 
 
 def choose(what, value):
@@ -435,6 +480,9 @@ def info():
     paper = wallpaper()
     return {
         "available": available(),
+        # Qué falta instalar para cada parte y si se puede hacer desde acá.
+        "missing": {part: [styles.STYLES[name][0] for name in styles.missing(part)] for part in styles.NEEDS},
+        "system": styles.Styles().status(),
         "icons": found, "icon": base_icons() if following else get("kdeglobals", "Icons", "Theme") or "breeze",
         "cursors": cursors, "cursor": get("kcminputrc", "Mouse", "cursorTheme") or "breeze_cursors",
         "cursorSize": int(get("kcminputrc", "Mouse", "cursorSize") or 24),
@@ -458,6 +506,15 @@ def main(args):
         return 0
     if len(args) >= 2 and args[0] in ("on", "update", "start") and known(args[2:]):
         action = lambda: {"on": on, "update": update}[args[0]](json.loads(args[1]), args[2:])
+    elif len(args) == 3 and args[0] == "adopt" and args[2] in styles.NEEDS:
+        def action():
+            style = json.loads(args[1])
+            if styles.missing(args[2]):
+                raise Failure(f"No está instalado: {', '.join(styles.STYLES[name][0] for name in styles.missing(args[2]))}")
+            adopt(styles.NEEDS[args[2]])
+            on(style, [args[2]])
+            # Las partes que ya se seguían también pueden usar lo nuevo.
+            update(style, [])
     elif args and args[0] == "off" and known(args[1:]):
         action = lambda: off(args[1:])
     elif len(args) == 2 and args[0] in ("icons", "cursor", "cursorsize", "font", "fontsize", "mono", "wallpaper"):

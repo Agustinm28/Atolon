@@ -31,13 +31,54 @@ Column {
         Live.load();
     }
 
-    component Follow: SwitchOption {
-        property bool possible: true
-        property string needs: ""
+    readonly property var steps: ({
+        needs: I18n.tr("Instalando lo que necesita…"), download: I18n.tr("Descargando…"),
+        build: I18n.tr("Compilando… Podés cerrar esta ventana"), install: I18n.tr("Instalando…")
+    })
+
+    // Interruptor o, si falta lo que usa, un botón para instalarlo.
+    component Follow: Column {
+        id: follow
+
+        property string title: ""
         property string about: ""
-        note: possible ? about : needs
-        enabled: possible && !root.busy
-        opacity: possible ? 1 : 0.5
+        property bool checked: false
+        // La parte de look.py y qué usa; vacías, si no necesita nada.
+        property string part: ""
+        property string needs: ""
+        readonly property bool possible: !part || (root.can[part] ?? true)
+        readonly property bool present: (root.info?.missing?.[part] ?? []).length === 0
+        readonly property bool installing: SystemLook.installing && SystemLook.installingFor === part
+        readonly property string failure: !present && SystemLook.installingFor === part ? SystemLook.setupError : ""
+        signal toggled(bool value)
+
+        width: parent ? parent.width : 0
+
+        SwitchOption {
+            visible: follow.possible
+            title: follow.title
+            note: follow.about
+            enabled: !root.busy
+            checked: follow.checked
+            onToggled: v => follow.toggled(v)
+        }
+        Option {
+            visible: !follow.possible
+            title: follow.title
+            note: follow.installing ? root.steps[SystemLook.step] ?? ""
+                : follow.failure ? I18n.error(follow.failure)
+                : follow.needs + (follow.present ? "" : ". " + (root.info?.system ? I18n.tr("Se instala desde acá: puede tardar varios minutos y pide la contraseña") : I18n.tr("En este sistema hay que instalarlo a mano")))
+            ProgressButton {
+                visible: follow.present || Boolean(root.info?.system)
+                width: 120
+                enabled: !SystemLook.installing && !root.busy
+                opacity: enabled || running ? 1 : 0.5
+                running: follow.installing
+                progress: SystemLook.progress / 100
+                text: follow.installing ? SystemLook.progress + " %" : follow.failure ? I18n.tr("Reintentar") : follow.present ? I18n.tr("Activar") : I18n.tr("Instalar")
+                onClicked: SystemLook.install(follow.part)
+            }
+        }
     }
 
     Group {
@@ -64,24 +105,24 @@ Column {
             Follow {
                 title: I18n.tr("Bordes redondeados")
                 about: I18n.tr("El redondeo de las ventanas y los botones acompaña al del tema")
-                possible: root.can.shape ?? true
-                needs: I18n.tr("Necesita el estilo Darkly o los bordes Klassy")
+                part: "shape"
+                needs: I18n.tr("Usa los bordes de ventana Klassy y el estilo de apps Darkly")
                 checked: SystemLook.shape
                 onToggled: v => SystemLook.set(v, ["shape"])
             }
             Follow {
                 title: I18n.tr("Barras de título")
                 about: I18n.tr("Más livianas: sin el ícono de la app y con botones sin fondo")
-                possible: root.can.header ?? true
-                needs: I18n.tr("Necesita los bordes Klassy")
+                part: "header"
+                needs: I18n.tr("Usa los bordes de ventana Klassy")
                 checked: SystemLook.header
                 onToggled: v => SystemLook.set(v, ["header"])
             }
             Follow {
                 title: I18n.tr("Transparencia")
                 about: I18n.tr("La de los menús, las barras y el panel lateral de las apps")
-                possible: root.can.opacity ?? true
-                needs: I18n.tr("Necesita el estilo Darkly")
+                part: "opacity"
+                needs: I18n.tr("Usa el estilo de apps Darkly")
                 checked: SystemLook.opacity
                 onToggled: v => SystemLook.set(v, ["opacity"])
             }
