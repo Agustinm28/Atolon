@@ -8,6 +8,10 @@ entrar, así que todo lo que necesita se copia a su carpeta de temas: eso pide l
 contraseña de administrador. El tema anterior sigue instalado y configurado; el de
 Atolon se elige con un archivo aparte, y al borrarlo vuelve el otro.
 
+Si el sistema usa otro programa para entrar, como el de Plasma, que no admite temas,
+on instala SDDM y lo deja elegido desde el próximo arranque. El otro no se quita: off
+lo vuelve a elegir. La sesión abierta no se toca.
+
 La pantalla de SDDM usa además la configuración de monitores de la sesión: si la
 resolución o la frecuencia cambiaran al entrar, el monitor quedaría en negro.
 
@@ -27,6 +31,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from colors import CONFIG, Failure  # noqa: E402
 from lock import desktop_wallpaper, image  # noqa: E402
+from plugin import CACHE, system  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = CONFIG / "atolon/login.json"
@@ -35,6 +40,8 @@ BASE = Path(os.environ.get("ATOLON_LOGIN_ROOT") or "/")
 THEME = BASE / "usr/share/sddm/themes/atolon"
 CONF = BASE / "etc/sddm.conf.d/zz-atolon.conf"
 MAIN = BASE / "etc/sddm.conf"
+MANAGER = BASE / "etc/systemd/system/display-manager.service"
+SDDM = "sddm.service"
 GREETER = "sddm-greeter-qt6"
 OUTPUTS = CONFIG / "kwinoutputconfig.json"
 SPLASH_ID = "org.atolon.splash"
@@ -44,6 +51,14 @@ SHARED = ["LockView.qml", "PasswordSync.qml", "qmldir"]
 
 # Lo único que corre como administrador. Va escrito acá, y no en un archivo que
 # otro programa pueda cambiar antes de que se use. $1: raíz; $2: archivos listos.
+# $3: de dónde instalar SDDM, o vacío si ya está.
+PACKAGE = r"""
+set -eu
+case "$3" in
+    arch) pacman -S --needed --noconfirm sddm;;
+    fedora) dnf -y install sddm;;
+esac || exit 4
+"""
 INSTALL = r"""
 set -eu
 umask 022
@@ -72,8 +87,29 @@ if [ -f "$outputs" ] && [ -n "$home" ] && [ -d "$1$home" ]; then
     ' sh "$1$home/.config" "$outputs" || true
 fi
 """
+# Lo último: si algo falla antes, se sigue entrando como siempre. $4: el que se usaba,
+# que queda anotado para volver. Sin otra indicación, SDDM abre X11: acá usa KWin.
+USE = r"""
+setup="$1/etc/sddm.conf.d/zz-atolon-setup.conf"
+rm -f "$setup"
+{
+    printf '# Atolon: %s\n' "$4"
+    grep -qsE '^[[:space:]]*DisplayServer[[:space:]]*=' "$1/etc/sddm.conf" "$1"/etc/sddm.conf.d/*.conf "$1"/usr/lib/sddm/sddm.conf.d/*.conf || printf '%s\n' \
+        '[General]' 'DisplayServer=wayland' 'GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell' \
+        '[Wayland]' 'CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1'
+} > "$setup.new"
+mv "$setup.new" "$setup"
+systemctl enable --force sddm.service || { rm -f "$setup" "$1/etc/sddm.conf.d/zz-atolon.conf"; exit 5; }
+"""
 REMOVE = r"""
 set -eu
+setup="$1/etc/sddm.conf.d/zz-atolon-setup.conf"
+if [ -f "$setup" ]; then
+    was=$(sed -n 's/^# Atolon: \([A-Za-z0-9@_.-]*\.service\)$/\1/p' "$setup")
+    # Si el anterior ya no está, sigue SDDM con su tema: nunca queda el equipo sin inicio de sesión.
+    if [ "$(basename "$(readlink "$1/etc/systemd/system/display-manager.service")")" != sddm.service ]; then rm -f "$setup"
+    elif [ -n "$was" ] && systemctl enable --force "$was"; then rm -f "$setup"; fi
+fi
 rm -f "$1/etc/sddm.conf.d/zz-atolon.conf"
 home=$(getent passwd sddm | cut -d: -f6)
 if [ -f "$1/usr/share/sddm/themes/atolon/outputs.json" ] && [ -n "$home" ]; then
@@ -95,7 +131,7 @@ def read_state():
 
 
 def save(**changes):
-    current = {"available": False, "enabled": False, "stale": False, "splash": False, "busy": False, "error": "", **read_state(), **changes}
+    current = {"available": False, "installed": False, "system": "", "pending": False, "enabled": False, "stale": False, "splash": False, "busy": False, "error": "", **read_state(), **changes}
     text = json.dumps(current, indent=4) + "\n"
     if not STATE.exists() or STATE.read_text() != text:
         STATE.parent.mkdir(parents=True, exist_ok=True)
@@ -110,6 +146,10 @@ def admin(script, *args):
     if done.returncode == 126 and asks:
         return False
     if done.returncode:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        (CACHE / "login.log").write_text(done.stdout + done.stderr)
+        if script.startswith(PACKAGE) and done.returncode in (4, 5):
+            raise Failure("No se pudo instalar SDDM. Actualizá el sistema y probá de nuevo" if done.returncode == 4 else "No se pudo activar SDDM")
         raise Failure((done.stderr or done.stdout).strip() or "No se pudo obtener permiso de administrador")
     return True
 
@@ -183,9 +223,19 @@ def reserve():
     return held
 
 
+def manager():
+    """El servicio elegido para iniciar sesión; el que está corriendo puede ser otro."""
+    if MANAGER.is_symlink():
+        return os.path.basename(os.readlink(MANAGER))
+    return systemctl("show", "--property=Id", "--value", "display-manager.service")
+
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", *args], capture_output=True, text=True, timeout=10).stdout.strip()
+
+
 def available():
-    shown = subprocess.run(["systemctl", "show", "--property=Id", "--value", "display-manager.service"], capture_output=True, text=True, timeout=10)
-    return shown.stdout.strip() == "sddm.service" and bool(shutil.which(GREETER)) and bool(shutil.which("pkexec"))
+    return manager() == SDDM and bool(shutil.which(GREETER)) and bool(shutil.which("pkexec"))
 
 
 def installed():
@@ -202,7 +252,9 @@ def check(data):
     splash = splashing()
     if splash:
         write_splash(data)
-    save(available=available(), enabled=enabled, stale=stale, splash=splash, busy=False)
+    usable = available()
+    save(available=usable, installed=bool(shutil.which(GREETER)), system=system(build=False),
+         pending=enabled and usable and systemctl("is-active", SDDM) != "active", enabled=enabled, stale=stale, splash=splash, busy=False)
 
 
 def overridden():
@@ -216,12 +268,16 @@ def overridden():
 
 
 def on(data):
+    script, extra = INSTALL, []
     if not available():
-        raise Failure("El inicio de sesión de Atolon necesita SDDM")
+        kind = "" if shutil.which(GREETER) else system(build=False)
+        if not kind and not shutil.which(GREETER):
+            raise Failure("En este sistema hay que instalarlo a mano")
+        script, extra = PACKAGE + INSTALL + USE, [kind, manager()]
     if overridden():
         raise Failure("Otro tema está elegido en /etc/sddm.conf")
     with runtime() as folder:
-        admin(INSTALL, str(stage(Path(folder) / "theme", data)))
+        admin(script, str(stage(Path(folder) / "theme", data)), *extra)
     check(data)
 
 
@@ -229,7 +285,7 @@ def off(_=None):
     if (CONF.exists() or THEME.exists()) and not admin(REMOVE):
         save(busy=False)
         return
-    save(enabled=False, stale=False, busy=False)
+    save(available=available(), enabled=False, stale=False, pending=False, busy=False)
 
 
 def splash_keys():

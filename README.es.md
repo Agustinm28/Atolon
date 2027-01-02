@@ -118,7 +118,7 @@ En Arch también se puede armar un paquete, con `makepkg -si` dentro de `packagi
 - **Qué cambia al abrirse:** el estilo de las apps y las ventanas. Guarda lo que tenías, y cada parte tiene su interruptor en Configuración → Aspecto del sistema. También la ventana que pide la contraseña de administrador, que vuelve a ser la de Plasma cuando Atolon se cierra.
 - **Qué no cambia hasta que se lo pidas:** el panel de Plasma, la pantalla de bloqueo y el inicio de sesión.
 - **Cómo volver atrás:** `atolon restore` devuelve tus paneles, incluso si la barra no abre. Antes de reemplazarlos, copia la configuración de Plasma a `~/.config/atolon/backup/`.
-- **Permisos:** solo el inicio de sesión pide la contraseña de administrador, porque SDDM corre fuera de tu cuenta.
+- **Permisos:** la contraseña de administrador solo la piden el inicio de sesión, porque SDDM corre fuera de tu cuenta, y los botones que instalan paquetes del sistema.
 - **A qué se conecta:** a GitHub, una vez por día, para buscar versiones nuevas; se puede apagar. Plasma descarga las cotizaciones al convertir monedas, y la tapa de la música viene de donde indique el reproductor. No junta datos.
 
 ## Uso
@@ -220,6 +220,8 @@ En Configuración → Bloqueo e inicio, «Usar la de Atolon» cambia el aspecto 
 ### Inicio de sesión
 
 En la misma página, «Usar el de Atolon» instala un tema de SDDM con el mismo aspecto y elección de usuario y de sesión. SDDM corre fuera de tu cuenta, así que se copian ahí el fondo, la fuente y los colores: instalarlo, actualizarlo y quitarlo pide la contraseña de administrador. El tema anterior no se toca y vuelve al apagarlo. Si el de Atolon no carga, SDDM muestra su pantalla integrada. También copia a SDDM la configuración de monitores, para que no cambien de modo al entrar; al apagarlo vuelve la que tenía.
+
+Si tu sistema usa otro inicio de sesión, como Plasma Login Manager, que no admite temas, aparece un botón que instala SDDM y lo deja elegido desde el próximo reinicio. El anterior no se quita y vuelve al apagarlo. Si tenías el ingreso automático activado, SDDM pide la contraseña igual. En Arch y Fedora se instala desde los repositorios del sistema.
 
 «Mostrar el fondo mientras carga el escritorio» reemplaza la pantalla de carga de Plasma por el mismo fondo.
 
@@ -341,6 +343,8 @@ Los colores con transparencia usan el formato `#AARRGGBB`.
 - **Bordes redondeados:** las ventanas con Klassy y los botones con Darkly.
 - **Barras de título:** con Klassy, sin el ícono de la app y con botones livianos, que muestran el fondo al pasar el puntero.
 - **Transparencia:** menús, barras y panel lateral de las apps con Darkly.
+
+  Si faltan Klassy o Darkly, esas tres partes muestran un botón para instalarlos: en Arch desde AUR y en Fedora desde Copr. Al apagar el seguimiento vuelven el estilo y los bordes que había; los paquetes quedan instalados.
 - **Tipografía:** la familia de Atolon; el tamaño se elige aparte.
 - **Íconos:** carpetas y lugares propios con el color de acento, en un tema llamado `Atolon`. El resto viene de tus íconos, en su versión clara u oscura. Los símbolos son de [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); `dev/icons.py` los vuelve a generar.
 

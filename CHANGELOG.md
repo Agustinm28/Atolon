@@ -10,6 +10,24 @@
 
 ##### Improvements
 
+#### [2027.01.02.1] ####
+
+# What’s Changed
+
+This update can **install what the system look and the login screen need** with a button, replaces the **Plasma volume indicator** with Atolon's, and removes the **border around windows** when hovering their buttons.
+
+# Changelog
+
+### Fixes
+
+- The volume keys no longer show the Plasma indicator together with the Atolon one. Turning off the Atolon indicator in Settings → Sound, going back to the Plasma panels or uninstalling brings it back.
+- With Klassy, hovering the window buttons no longer draws a colored border around the whole window.
+
+### New
+
+- Rounded corners, title bars and transparency for apps and windows can be set up from Settings → System look. An Install button gets Klassy and Darkly, which draw them, from the packages each project recommends, and starts using them. Turning off Atolon's style or uninstalling brings back the ones you had.
+- The Atolon login screen can now be set up on systems that use another one, such as Plasma Login Manager, which does not support themes. A button in Settings → Lock and login installs SDDM and uses it from the next restart. Turning it off or uninstalling brings back the login screen you had.
+
 #### [2027.01.01.1] ####
 
 # What’s Changed

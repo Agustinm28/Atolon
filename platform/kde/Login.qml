@@ -12,6 +12,11 @@ Singleton {
     // El sistema usa SDDM.
     readonly property alias available: adapter.available
     readonly property alias enabled: adapter.enabled
+    // SDDM está instalado, aunque se use otro; si no, system dice si se puede instalar desde acá.
+    readonly property alias installed: adapter.installed
+    readonly property alias system: adapter.system
+    // Recién elegido: se ve al reiniciar.
+    readonly property alias pending: adapter.pending
     // Lo instalado no tiene los últimos cambios de aspecto.
     readonly property alias stale: adapter.stale
     // La pantalla de carga de Plasma muestra el fondo de Atolon.
@@ -63,6 +68,9 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool available: false
+            property bool installed: false
+            property string system: ""
+            property bool pending: false
             property bool enabled: false
             property bool stale: false
             property bool splash: false

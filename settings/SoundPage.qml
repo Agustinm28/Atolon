@@ -169,7 +169,7 @@ Column {
         }
         SwitchOption {
             title: I18n.tr("Indicador en pantalla")
-            note: I18n.tr("Muestra el volumen al usar las teclas")
+            note: I18n.tr("Muestra el volumen al usar las teclas, en lugar del aviso de Plasma")
             checked: Config.osd.enabled
             onToggled: v => Config.osd.enabled = v
         }
