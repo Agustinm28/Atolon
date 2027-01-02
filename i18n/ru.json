@@ -524,7 +524,7 @@
   "Indicador en pantalla": "Индикатор на экране",
   "Teclas de brillo": "Клавиши яркости",
   "Muestra el brillo al usar las teclas": "Показывает яркость при нажатии клавиш",
-  "Muestra el volumen al usar las teclas": "Показывает громкость при нажатии клавиш",
+  "Muestra el volumen al usar las teclas, en lugar del aviso de Plasma": "Показывает громкость при нажатии клавиш вместо индикатора Plasma",
   "Indicador en todos los monitores": "Индикатор на всех мониторах",
   "Si no, aparece solo en el que estás usando": "Иначе появляется только на том, который вы используете",
   "Sonido al cambiar el volumen": "Звук при изменении громкости",

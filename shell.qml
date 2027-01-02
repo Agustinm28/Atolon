@@ -32,6 +32,7 @@ ShellRoot {
         Lock.follow();
         Login.follow();
         Updates.follow();
+        PlasmaOsd.follow();
     }
 
     Variants {

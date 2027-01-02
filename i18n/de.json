@@ -524,7 +524,7 @@
   "Indicador en pantalla": "Anzeige auf dem Bildschirm",
   "Teclas de brillo": "Helligkeitstasten",
   "Muestra el brillo al usar las teclas": "Zeigt die Helligkeit beim Drücken der Tasten",
-  "Muestra el volumen al usar las teclas": "Zeigt die Lautstärke beim Drücken der Tasten",
+  "Muestra el volumen al usar las teclas, en lugar del aviso de Plasma": "Zeigt die Lautstärke beim Drücken der Tasten, statt der Anzeige von Plasma",
   "Indicador en todos los monitores": "Anzeige auf allen Monitoren",
   "Si no, aparece solo en el que estás usando": "Sonst erscheint sie nur auf dem, den Sie gerade nutzen",
   "Sonido al cambiar el volumen": "Ton beim Ändern der Lautstärke",

@@ -524,7 +524,7 @@
   "Indicador en pantalla": "Indicatore sullo schermo",
   "Teclas de brillo": "Tasti della luminosità",
   "Muestra el brillo al usar las teclas": "Mostra la luminosità quando usi i tasti",
-  "Muestra el volumen al usar las teclas": "Mostra il volume quando usi i tasti",
+  "Muestra el volumen al usar las teclas, en lugar del aviso de Plasma": "Mostra il volume quando usi i tasti, al posto dell’indicatore di Plasma",
   "Indicador en todos los monitores": "Indicatore su tutti i monitor",
   "Si no, aparece solo en el que estás usando": "Altrimenti appare solo su quello che stai usando",
   "Sonido al cambiar el volumen": "Suono al cambio del volume",

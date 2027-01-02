@@ -524,7 +524,7 @@
   "Indicador en pantalla": "Indicador na tela",
   "Teclas de brillo": "Teclas de brilho",
   "Muestra el brillo al usar las teclas": "Mostra o brilho ao usar as teclas",
-  "Muestra el volumen al usar las teclas": "Mostra o volume ao usar as teclas",
+  "Muestra el volumen al usar las teclas, en lugar del aviso de Plasma": "Mostra o volume ao usar as teclas, no lugar do indicador do Plasma",
   "Indicador en todos los monitores": "Indicador em todos os monitores",
   "Si no, aparece solo en el que estás usando": "Se não, aparece só no que você está usando",
   "Sonido al cambiar el volumen": "Som ao alterar o volume",

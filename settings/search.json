@@ -153,7 +153,7 @@
   {"page": "sound", "title": "Perfiles de los dispositivos", "group": "", "notes": []},
   {"page": "sound", "title": "Teclas de volumen", "group": "", "notes": []},
   {"page": "sound", "title": "Cambio por pulsación", "group": "Teclas de volumen", "notes": []},
-  {"page": "sound", "title": "Indicador en pantalla", "group": "Teclas de volumen", "notes": ["Muestra el volumen al usar las teclas"]},
+  {"page": "sound", "title": "Indicador en pantalla", "group": "Teclas de volumen", "notes": ["Muestra el volumen al usar las teclas, en lugar del aviso de Plasma"]},
   {"page": "sound", "title": "Indicador en todos los monitores", "group": "Teclas de volumen", "notes": ["Si no, aparece solo en el que estás usando"]},
   {"page": "sound", "title": "Sonido al cambiar el volumen", "group": "Teclas de volumen", "notes": []},
   {"page": "displays", "title": "Usar esta pantalla", "group": "", "notes": ["Ahora duplica a otra pantalla; se cambia desde Más opciones"]},

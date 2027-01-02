@@ -351,6 +351,7 @@ def unregister():
             meta(False)
         if state().get("tiles"):
             tiles(False)
+    osd_back()
     if read_json(STORE / "lock.json", {}).get("enabled"):
         run(sys.executable, str(ROOT / "platform/kde/lock.py"), "off")
     if read_json(STORE / "login.json", {}).get("enabled"):
@@ -362,7 +363,7 @@ def unregister():
     if any(read_json(STORE / "look.json", {}).get(part) for part in ("fonts", "icons", "shape", "header", "opacity")):
         run(sys.executable, str(ROOT / "platform/kde/look.py"), "off")
     # Si se vuelve a instalar, empieza de nuevo con el estilo encendido.
-    for name in ("colors.json", "look.json", "lock.json", "login.json", ".login.lock"):
+    for name in ("colors.json", "look.json", "lock.json", "login.json", ".login.lock", "osd.json", "osd.lock"):
         (STORE / name).unlink(missing_ok=True)
     # autostart(False) deja la unidad para poder volver a activarla.
     UNIT.unlink(missing_ok=True)
@@ -477,6 +478,13 @@ def restore():
     autostart(False)
     meta(False)
     tiles(False)
+    osd_back()
+
+
+def osd_back():
+    """Devuelve el aviso de volumen de Plasma: sin Atolon no habría ninguno."""
+    if read_json(STORE / "osd.json", {}).get("active"):
+        run(sys.executable, str(ROOT / "platform/kde/osd.py"), "off", check=False)
 
 
 def main(args):
