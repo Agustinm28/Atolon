@@ -1,5 +1,20 @@
 [
     {
+        "version": "2027.01.02.1",
+        "es": [
+            "Los bordes redondeados, las barras de título y la transparencia se pueden instalar con un botón desde la configuración",
+            "El inicio de sesión de Atolon se puede instalar con un botón si tu sistema usa otro",
+            "Las teclas de volumen ya no muestran también el aviso de Plasma",
+            "Con Klassy, pasar el puntero por los botones de una ventana ya no le dibuja un borde de color"
+        ],
+        "en": [
+            "Rounded corners, title bars and transparency can be installed with a button from the settings",
+            "Atolon's login screen can be installed with a button if your system uses another one",
+            "The volume keys no longer show the Plasma indicator too",
+            "With Klassy, hovering the buttons of a window no longer draws a colored border around it"
+        ]
+    },
+    {
         "version": "2027.01.01.1",
         "es": [
             "Los dispositivos con varias baterías, como unos auriculares y su estuche, se muestran como uno solo",
