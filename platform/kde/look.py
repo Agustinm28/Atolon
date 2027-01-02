@@ -34,9 +34,11 @@ STATE = CONFIG / "atolon/look.json"
 PARTS = ["fonts", "icons", "shape", "header", "opacity"]
 # Valor que está escrito pero vacío, distinto de uno que falta.
 EMPTY = "<empty>"
+# De fábrica, Klassy pinta el contorno de la ventana con el color del botón bajo el puntero.
+OUTLINE = ("klassy/klassyrc", "WindowOutlineStyle", "ColorizeWindowOutlineWithButton", "false")
 # Cómo se pone en uso cada uno.
 ADOPT = {"darkly": [("kdeglobals", "KDE", "widgetStyle", "Darkly")],
-         "klassy": [("kwinrc", "org.kde.kdecoration2", "library", "org.kde.klassy"), ("kwinrc", "org.kde.kdecoration2", "theme", "Klassy")]}
+         "klassy": [("kwinrc", "org.kde.kdecoration2", "library", "org.kde.klassy"), ("kwinrc", "org.kde.kdecoration2", "theme", "Klassy"), OUTLINE]}
 OWN_ICONS = DATA / "icons" / icons.NAME
 ICON_DIRS = [HOME / ".icons", DATA / "icons", Path("/usr/share/icons")]
 WALLPAPER_DIRS = [DATA / "wallpapers", Path("/usr/share/wallpapers")]
@@ -172,6 +174,7 @@ def header():
             (rc, "Windeco", "ButtonShape", "SmallRoundedSquare"),
             (rc, "Windeco", "BoldTitle", "false"),
             (rc, "Windeco", "DrawTitleBarSeparator", "false"),
+            OUTLINE,
             (rc, "ButtonSizing", "ScaleBackgroundPercent", "130"),
             (rc, "ButtonSizing", "ButtonCornerRadius", "Custom"),
             (rc, "ButtonSizing", "ButtonCustomCornerRadius", "7"),

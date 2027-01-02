@@ -90,6 +90,27 @@ case "$*" in *klassy-1*) touch "{self.plugins}/org.kde.kdecoration3/org.kde.klas
         self.python(STYLES, "install", "opacity", STYLE)
         self.assertEqual((len(self.admin()), self.now()["widgetStyle"]), (count, "Darkly"))
 
+    def test_no_window_border_when_hovering_its_buttons(self):
+        self.arch()
+        border = self.values / "ColorizeWindowOutlineWithButton"
+        # Alcanza con usar Klassy, aunque Atolon no siga las barras de título.
+        self.python(STYLES, "install", "shape", STYLE)
+        self.assertEqual(border.read_text(), "false")
+        self.python(LOOK, "off")
+        self.assertFalse(border.exists())
+
+        # Quien ya las seguía con una versión anterior lo recibe al actualizar.
+        self.python(LOOK, "adopt", STYLE, "header")
+        border.unlink()
+        file = self.home / "config/atolon/look.json"
+        old = json.loads(file.read_text())
+        for kind in ("applied", "previous"):
+            old[kind]["header"] = [item for item in old[kind]["header"] if item[2] != border.name]
+        file.write_text(json.dumps(old))
+        self.python(LOOK, "update", STYLE)
+        self.assertEqual(border.read_text(), "false")
+        self.assertTrue(self.state("look")["header"])
+
     def test_another_choice_is_respected(self):
         self.arch()
         self.python(STYLES, "install", "header", STYLE)
