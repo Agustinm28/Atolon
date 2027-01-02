@@ -101,7 +101,7 @@
   {"page": "lock", "title": "Usar la de Atolon", "group": "Pantalla de bloqueo", "notes": ["Lista. Se usa desde la próxima vez que inicies sesión", "Plasma sigue bloqueando y comprobando la contraseña. Al apagarla, vuelve la de Plasma"]},
   {"page": "lock", "title": "Vista previa", "group": "Pantalla de bloqueo", "notes": ["Ocupa la pantalla 15 segundos y se cierra sola, sin bloquear la sesión"]},
   {"page": "lock", "title": "Inicio de sesión", "group": "", "notes": []},
-  {"page": "lock", "title": "Usar el de Atolon", "group": "Inicio de sesión", "notes": ["Aplicando los cambios…", "Necesita SDDM, y este sistema usa otro inicio de sesión", "Pide la contraseña de administrador. SDDM sigue comprobando la tuya, y al apagarlo vuelve el tema anterior"]},
+  {"page": "lock", "title": "Usar el de Atolon", "group": "Inicio de sesión", "notes": ["Aplicando los cambios…", "Usa SDDM en lugar del inicio de sesión actual, que vuelve al apagarlo. Pide la contraseña de administrador y se ve al reiniciar", "Necesita SDDM, y este sistema usa otro inicio de sesión", "En este sistema hay que instalarlo a mano", "Listo. Se ve la próxima vez que reinicies", "Pide la contraseña de administrador. SDDM sigue comprobando la tuya, y al apagarlo vuelve el que había"]},
   {"page": "lock", "title": "Vista previa", "group": "Inicio de sesión", "notes": ["Ocupa la pantalla 15 segundos y se cierra sola. No comprueba la contraseña"]},
   {"page": "lock", "title": "Mostrar el fondo mientras carga el escritorio", "group": "Inicio de sesión", "notes": ["Reemplaza la pantalla de carga de Plasma, para no esperar en negro. No pide contraseña"]},
   {"page": "lock", "title": "Permisos de administrador", "group": "", "notes": []},

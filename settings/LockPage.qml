@@ -44,18 +44,32 @@ Column {
     Group {
         title: I18n.tr("Inicio de sesión")
         enabled: !Login.busy
-        SwitchOption {
-            enabled: Login.available || Login.enabled
-            opacity: enabled ? 1 : 0.5
+        Option {
+            id: setup
+            readonly property bool possible: Login.installed || Login.system !== ""
+            visible: !Login.available && !Login.enabled
             title: I18n.tr("Usar el de Atolon")
             note: Login.busy ? I18n.tr("Aplicando los cambios…")
-                : !Login.available && !Login.enabled ? I18n.tr("Necesita SDDM, y este sistema usa otro inicio de sesión")
-                : I18n.tr("Pide la contraseña de administrador. SDDM sigue comprobando la tuya, y al apagarlo vuelve el tema anterior")
+                : possible ? I18n.tr("Usa SDDM en lugar del inicio de sesión actual, que vuelve al apagarlo. Pide la contraseña de administrador y se ve al reiniciar")
+                : I18n.tr("Necesita SDDM, y este sistema usa otro inicio de sesión") + ". " + I18n.tr("En este sistema hay que instalarlo a mano")
+            ActionButton {
+                visible: setup.possible
+                enabled: !Login.busy
+                text: Login.installed ? I18n.tr("Activar") : I18n.tr("Instalar")
+                onClicked: Login.set(true)
+            }
+        }
+        SwitchOption {
+            visible: Login.available || Login.enabled
+            title: I18n.tr("Usar el de Atolon")
+            note: Login.busy ? I18n.tr("Aplicando los cambios…")
+                : Login.pending ? I18n.tr("Listo. Se ve la próxima vez que reinicies")
+                : I18n.tr("Pide la contraseña de administrador. SDDM sigue comprobando la tuya, y al apagarlo vuelve el que había")
             checked: Login.enabled
             onToggled: v => Login.set(v)
         }
         Option {
-            visible: Login.enabled && Login.stale
+            visible: Login.available && Login.enabled && Login.stale
             title: I18n.tr("Hay cambios sin aplicar")
             note: I18n.tr("El inicio de sesión guarda una copia del aspecto. Actualizarla pide la contraseña de administrador")
             ActionButton { text: I18n.tr("Actualizar"); enabled: !Login.busy; onClicked: Login.set(true) }
